@@ -82,6 +82,18 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #modal{position:absolute;inset:0;z-index:50;background:#000c;display:none;align-items:center;justify-content:center;padding:8px}
 #modal.on{display:flex}
 #modal .box{width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.sm-gold{font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sm-gold .ic{width:16px;height:16px;color:var(--gold,#e8c27a)}
+.sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.sm-card{position:relative;display:flex;gap:8px;align-items:center;padding:5px;border:1px solid var(--line);background:linear-gradient(#141312,#0b0a09)}
+.sm-card.mvp{border-color:var(--bone);box-shadow:inset 0 0 0 1px #e8c27a55}
+.sm-card .por{width:56px;height:56px}
+.sm-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.sm-n{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}.sm-n .up{color:#9fe0a8;font-size:11px}
+.sm-card .mvp-t{position:absolute;top:3px;right:4px;color:#0b0a09;background:#e8c27a;font-size:9px;padding:0 4px;letter-spacing:.06em}
+.sm-xr{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--dim)}.sm-xr .bar2{flex:1}
+.sm-x{height:4px}
+.sm-s{display:flex;gap:8px;font-size:11px;color:var(--dim)}.sm-s b{color:var(--bone);font-weight:600}
+.sm-lost{font-size:13px;color:var(--blood2)}
 #modal .body{overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 #modal .row{display:flex;gap:6px;flex-wrap:wrap}
 #modal .row .btn{flex:1}
@@ -1523,6 +1535,28 @@ async function levelUpScene(hs) {
       { who: h.name, t: line }]);
   }
 }
+/* ---- after a descent: what it earned, who carried it, who it cost ---- */
+function runSummary(R) {
+  return new Promise(res => {
+    const best = R.ps.slice().sort((a, b) => ((R.st[b.h.uid] || {}).dmg || 0) - ((R.st[a.h.uid] || {}).dmg || 0))[0];
+    const card = ({ h, up }) => {
+      const t = R.st[h.uid] || { dmg: 0, kills: 0, dd: 0, torn: 0 }, nx = XP_LV[h.lvl + 1], pv = XP_LV[h.lvl] || 0, pct = nx ? Math.round((h.xp - pv) / (nx - pv) * 100) : 100;
+      const mvp = best && best.h === h && t.dmg > 0;
+      return `<div class="sm-card${mvp ? ' mvp' : ''}">${mvp ? '<b class="mvp-t">MVP</b>' : ''}<div class="por" style="${portrait(h.id, h.cloth, h.clothMax, 56)}"></div>
+        <div class="sm-b"><div class="sm-n"><b>${h.name}</b> ${up ? `<b class="up">Lv${h.lvl} ▲</b>` : `<span class="dim">Lv${h.lvl}</span>`}</div>
+        <div class="sm-xr"><div class="bar2 sm-x"><i style="width:${pct}%;background:var(--bone)"></i></div><span>${nx ? `XP ${h.xp}/${nx}` : 'XP สูงสุด'}</span></div>
+        <div class="sm-s"><span>ดาเมจ <b>${t.dmg}</b></span><span>ล้ม <b>${t.kills}</b></span><span>ผ้าขาด <b>${t.torn}</b></span>${t.dd ? `<span class="red-t">ปางตาย <b>${t.dd}</b></span>` : ''}</div></div></div>`;
+    };
+    modal(`<h3 class="${R.wipe ? 'red-t' : R.success ? 'bone' : ''}">${R.title} <span class="dim" style="font-size:12px">· ${R.area}</span></h3>
+      <div class="body">
+        <div class="sm-gold"><b>${gold(R.total)}</b> <span class="dim">เก็บได้ ${R.gold}${R.bonus ? ` · โบนัส ${R.bonus}` : ''}${R.mult > 1 ? ` · ระยะกลาง ×${R.mult}` : ''} · XP +${R.xp} ทุกคน</span></div>
+        <div class="sm-grid">${R.ps.map(card).join('')}</div>
+        ${R.lost.length ? `<div class="sm-lost">${R.lost.map(n => `✝ ${n} <span class="dim">ไม่ได้กลับขึ้นมา</span>`).join('<br>')}</div>` : ''}
+      </div><div class="row"><button class="btn hi" id="smOk">กลับค่าย</button></div>`,
+      b => b.querySelector('#smOk').onclick = () => { closeModal(); res(); });
+    sfx(R.wipe ? 'dread' : 'coin');
+  });
+}
 function endRun(success, wipe) {
   const ps = partyHeroes(), area = AREAS.find(a => a.id === RUN.area);
   let bonus = 0;
@@ -1542,9 +1576,11 @@ function endRun(success, wipe) {
     delete h.hp; delete h.dd; delete h.blessed;
   });
   const lost = RUN.lost.map(n => `<span class="red-t">✝ ${n}</span>`).join('<br>');
+  const sum = { title: wipe ? 'ทีมถูกหอกลืนทั้งหมด' : success ? 'ภารกิจสำเร็จ' : 'ถอยกลับค่าย', area: area.n, gold: RUN.gold, bonus, mult: success ? mult : 1, total,
+    xp: RUN.xp + (success ? 2 : 0), st: RUN.st || {}, ps: ps.map(h => ({ h, up: ups.includes(h) })), lost: RUN.lost.slice(), wipe, success };
   S.week++; S.prog = (S.prog || 0) + 1; S.pendingStory = true; rollRecruits(); RUN = null; save();
   const ending = success && area.id === 'casino' && S.beaten.length === AREAS.length;
-  ask(wipe ? 'ทีมถูกหอกลืนทั้งหมด' : success ? 'ภารกิจสำเร็จ' : 'ถอยกลับค่าย', `ได้รับทอง ${total}${success && mult > 1 ? ' (รวมโบนัสระยะกลาง)' : ''}<br>${lines.join('<br>')}${lost ? '<br>' + lost : ''}`, [{ t: 'กลับค่าย', cls: 'red' }]).then(() => {
+  runSummary(sum).then(() => {
     renderTown();
     if (!ending && ups.length) levelUpScene(ups);
     if (ending) ask('ราชันล้มลง', 'หน้ากากของวาเอลร้าวเป็นเสี่ยง ภายใต้นั้นคือใบหน้าที่คุณคุ้นเคยที่สุด... ใบหน้าของตัวคุณเอง<br><br><span class="dim">ขอบคุณที่เล่น · เล่นต่อเพื่อฟาร์มและปลดปล่อยหนุ่มๆ ได้</span>', [{ t: 'จบ' }]);
@@ -2284,6 +2320,7 @@ async function applySkill(u, sk, t0) {
   renderUnits();
 }
 async function tearCloth(t) {
+  if (t.side === 'h') tally(t.uid, 'torn');
   const from = t.cloth; t.cloth--; sfx('tear');
   const el = unitEl(t), flip = el.querySelector('.flip');
   const parts = t.clothMax === 1 ? ['c1', 'c0'] : [from === 2 ? 'c1' : 'c0'];
@@ -2302,6 +2339,7 @@ async function tearCloth(t) {
   }
   renderUnits();
 }
+const tally = (uid, k, n = 1) => { if (!RUN || !uid) return; const r = (RUN.st = RUN.st || {})[uid] || (RUN.st[uid] = { dmg: 0, kills: 0, dd: 0, torn: 0 }); r[k] += n; };
 function dealRaw(t, dmg, bleedTick) {
   if (bleedTick) { floater(t, String(dmg), '#ff3b3b'); sfx('hit'); }
   if (t.side === 'h') {
@@ -2311,10 +2349,11 @@ function dealRaw(t, dmg, bleedTick) {
     }
     t.hp -= dmg;
     if (t.hp <= 0) {
-      t.hp = 0; t.dd = true; narr('dd'); tipLater('dd'); bark(t, 'dd', true); setTimeout(() => { const o = alive('h').filter(a => a !== t); if (o.length) bark(pick(o), 'allyDown', true); }, 1500); floater(t, 'ปางตาย', '#ff3b3b', 's'); sfx('heart'); alive('h').forEach(a => a !== t && addFade(a, 6, true));
+      t.hp = 0; t.dd = true; tally(t.uid, 'dd'); narr('dd'); tipLater('dd'); bark(t, 'dd', true); setTimeout(() => { const o = alive('h').filter(a => a !== t); if (o.length) bark(pick(o), 'allyDown', true); }, 1500); floater(t, 'ปางตาย', '#ff3b3b', 's'); sfx('heart'); alive('h').forEach(a => a !== t && addFade(a, 6, true));
       alive('h').forEach(a => { if (a !== t && bondLv(a.ref, t.ref) >= 2) { a.fx.push({ k: 'buff', dmg: .3, t: 3 }); floater(a, 'แค้นแทน', '#ff7a5a', 's'); } });
     }
   } else {
+    if (!bleedTick && B.active && B.active.side === 'h') tally(B.active.uid, 'dmg', Math.min(dmg, Math.max(0, t.hp)));
     t.hp -= dmg;
     if (t.story && t.hp < 1) t.hp = 1;          // can't be killed — only woken
     if (t.hp <= 0) {
@@ -2322,7 +2361,7 @@ function dealRaw(t, dmg, bleedTick) {
       if (t.corpse || t.boss) { t.hp = 0; t.dead = true; el.classList.add(t.corpse ? 'dust' : 'dying'); setTimeout(() => el.classList.add('gone'), 700); if (t.corpse) floater(t, 'วิญญาณสลาย', '#dfe8f5', 's'); }
       else { // the body stays in the line and blocks the rank until it is smashed
         tipLater('corpse'); if (B.active && B.active.side === 'h') bark(B.active, 'kill'); t.corpse = true; t.hpMax = Math.max(4, Math.round(t.hpMax * .35)); t.hp = t.hpMax; t.fx = []; t.dodge = 0; t.prot = 0;
-        floater(t, 'ล้มลง', '#ff3b3b', 's'); const killer = B.active; if (killer && killer.side === 'h') killer.ref.kills++;
+        floater(t, 'ล้มลง', '#ff3b3b', 's'); const killer = B.active; if (killer && killer.side === 'h') { killer.ref.kills++; tally(killer.uid, 'kills'); }
       }
     }
   }
