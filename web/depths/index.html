@@ -82,6 +82,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #modal{position:absolute;inset:0;z-index:50;background:#000c;display:none;align-items:center;justify-content:center;padding:8px}
 #modal.on{display:flex}
 #modal .box{width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.npc{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);background:linear-gradient(90deg,#1a1512,#0d0b0a)}
+.npc .por{width:52px;height:52px}
+.npc-b{min-width:0;font-size:12px}.npc-l{color:var(--ink);font-style:italic;margin-top:2px}
 .hs{display:flex;gap:12px;min-height:0;flex:1}
 .hs-l{width:122px;flex:none;display:flex;flex-direction:column;gap:6px}
 .hs-spr{width:122px;aspect-ratio:128/180;object-fit:contain}
@@ -837,7 +840,7 @@ function newGame() {
 const STORY_IDS = ['tiger', 'dave', 'jay', 'non'];
 const storyLocked = id => STORY_IDS.includes(id) && !(S.flags || {})[id === 'non' ? 'jay' : id];
 function rollRecruits() {
-  const have = new Set(S.roster.map(h => h.id).concat(S.dead.map(d => d.id), STORY_IDS.filter(storyLocked), Object.keys(CAST)));
+  const have = new Set(S.roster.map(h => h.id).concat(S.dead.map(d => d.id), STORY_IDS.filter(storyLocked), Object.keys(CAST), NPC_IDS));
   S.recruits = shuffle(ROSTER.filter(r => r.tribe !== 'warden' && !have.has(r.id))).slice(0, 3).map(r => r.id);
 }
 
@@ -880,8 +883,8 @@ function pips(use, tgt) {
   if (!Array.isArray(tgt)) return `<span class="pips">${u}<em>›</em><span class="dim" style="font-size:10px">${tgt === 'self' ? 'ตัวเอง' : tgt === 'ally' ? 'เพื่อน' : 'ทั้งทีม'}</span></span>`;
   return `<span class="pips">${u}<em>›</em>${[1, 2, 3].map(r => `<i class="${tgt.includes(r) ? 'pt' : ''}"></i>`).join('')}</span>`;
 }
-function portrait(id, cloth, max, size = 64) {
-  const key = sprKey(cloth, max), rg = regOf(id, key), hd = rg && rg.head ? rg.head : [64, 30], k = size / 34;
+function portrait(id, cloth, max, size = 64, face) {
+  const key = sprKey(cloth, max), rg = regOf(id, key), hd = face || (rg && rg.head ? rg.head : [64, 30]), k = size / 34;
   return `background-image:url(${art(id, key)});background-size:${128 * k}px ${180 * k}px;background-position:${-(hd[0] * k - size / 2)}px ${-(hd[1] * k - size * .45)}px`;
 }
 
@@ -1028,22 +1031,63 @@ function heroSheet(h) {
     };
   });
 }
-function heroPickModal(title, sub, onPick, extra = () => '') {
-  modal(`<h3>${title}</h3><div class="dim">${sub}</div><div class="body"><div class="rgrid">${S.roster.map(h => heroCard(h, extra(h))).join('')}</div></div><div class="row"><button class="btn red" data-close>ปิด</button></div>`,
+function heroPickModal(title, sub, onPick, extra = () => '', head = '') {
+  modal(`<h3>${title}</h3>${head}<div class="dim">${sub}</div><div class="body"><div class="rgrid">${S.roster.map(h => heroCard(h, extra(h))).join('')}</div></div><div class="row"><button class="btn red" data-close>ปิด</button></div>`,
     b => b.querySelectorAll('.hcard').forEach(el => el.onclick = () => onPick(S.roster.find(x => x.uid === el.dataset.u))));
 }
-$('#bOnsen').onclick = () => {
+/* ---- the people who keep the camp running: one face per place, a first meeting, and a line every visit ---- */
+const NPC = {
+  onsen: { id: 'ming', nm: 'เฮียหมิง', role: 'คนเฝ้าออนเซ็น', face: [51, 21],   // he stands with his back turned; frame his profile, not the back of his head
+    lines: g => g < 50 ? ['ไม่มีตังค์ก็นั่งดูไอน้ำไปก่อนละกัน ดูฟรี', 'ห้าสิบเหรียญเองนะ เฮียไม่ได้ขูดรีดใครหรอก'] :
+      ['ถอดเกราะไว้ข้างนอก ไอน้ำมันกัดเหล็ก', 'แช่ให้นานๆ ความจำมันลอยกลับมากับไอน้ำ', 'ใครแช่แล้วหน้าแดง ไม่ใช่เพราะน้ำร้อนอย่างเดียวหรอก', 'เฮียเห็นมาหมดแล้ว ไม่ต้องอาย'],
+    intro: () => [{ bg: '../art/bg/onsen.png', dim: .45, blur: 0, eyes: 'open', mood: 'warm', steam: 1, ch: NPCCH('ming'), t: 'ชายวัยกลางคนเปลือยท่อนบนนั่งสับไพ่อยู่ริมบ่อ ผ้าขนหนูพาดบ่า ไม่เงยหน้าขึ้นมามองด้วยซ้ำ' },
+      { who: 'เฮียหมิง', t: 'มาแช่หรือมาดู ถ้ามาดูเฮียคิดเงินเหมือนกันนะ' },
+      { who: 'เฮียหมิง', t: 'เฮียเคยเปิดโรงอาบน้ำอยู่ข้างบน... ตื่นมาก็อยู่ใต้หอแล้ว เจอบ่อน้ำร้อนนี่เลยต้มต่อ คนเราทำได้อย่างเดียวก็ทำไปอย่างนั้นแหละ' },
+      { who: 'เฮียหมิง', t: 'ห้าสิบเหรียญต่อหัว แช่แล้วความหลงลืมจะจางลง ส่วนเรื่องที่เกิดในไอน้ำ... เฮียไม่เห็นอะไรทั้งนั้น' }] },
+  tailor: { id: 'ton', nm: 'ลุงต้น', role: 'ช่างตัดเสื้อ',
+    lines: () => ['ผ้าคือสายใยกับบ้านนะหลานเอ๊ย ขาดแล้วต้องรีบเย็บ', 'ขาดมาอีกแล้วรึ... ข้าว่าพวกเอ็งตั้งใจ', 'เอามานี่ ข้าเย็บให้ ระหว่างนั้นก็ใส่ผ้าห่มไปก่อน', 'เสื้อตัวไหนเย็บซ้ำบ่อย ข้าจำได้หมดว่าของใคร'] },
+  gym: { id: 'ek', nm: 'ครูเอก', role: 'โค้ชประจำลาน',
+    lines: () => ['วอร์มก่อน! ใครไม่วอร์มเดี๋ยวเอ็นขาด', 'ท่าดีแต่ไม่ซ้อม ก็เหมือนดาบดีที่ขึ้นสนิม', 'ข้าจดไว้หมดแล้วว่าใครอ่อนตรงไหน', 'เป่านกหวีดแล้วต้องวิ่งนะ ไม่ใช่ยืนเบ่งกล้าม'],
+    intro: () => [{ bg: CAMP_BG, dim: .5, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('ek'), t: 'เสียงนกหวีดดังลั่นลานหลังค่าย ชายในชุดวอร์มแดงยืนจดอะไรบางอย่างลงคลิปบอร์ด' },
+      { who: 'ครูเอก', t: 'มาสายสามนาที ข้าจดไว้แล้ว' },
+      { who: 'ครูเอก', t: 'ข้าเคยเป็นครูพละ เด็กร้อยคนข้ายังคุมได้ พวกเอ็งไม่กี่คนสบายมาก' },
+      { who: 'ครูเอก', t: 'จ่ายค่าเรียนมา ข้าจะทำให้ท่าที่พวกเอ็งใช้อยู่คมขึ้น ฝึกขั้นสองแล้วจะเลือกได้ว่าอยากโตไปทางไหน แต่เลือกแล้วห้ามเปลี่ยน' }] },
+  gate: { id: 'singh', nm: 'ยามสิงห์', role: 'คนเฝ้าประตูมิติ',
+    lines: n => n ? ['สัปดาห์นี้มีคนหลุดมาอีกแล้ว ไปดูหน้าเขาหน่อย', 'บางคนยังตกใจอยู่ พูดดีๆ กับเขานะ'] : ['สัปดาห์นี้เงียบ ไม่มีใครหลุดมา', 'ประตูหลับอยู่ ข้าก็เฝ้าต่อไป'],
+    intro: () => [{ bg: CAMP_BG, dim: .35, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('singh'), t: 'ไฟฉายส่องมาที่หน้าคุณจนตาพร่า ชายร่างหนาในชุดยามถือกระบองยืนขวางประตูหินอยู่' },
+      { who: 'ยามสิงห์', t: '...อ้อ คนของลุงต้น ขอโทษที ข้านึกว่าพวกที่หลุดมาใหม่' },
+      { who: 'ยามสิงห์', t: 'ทุกสัปดาห์ประตูนี้จะคายคนออกมา งงบ้าง ร้องไห้บ้าง บางคนก็ยังใส่ชุดทำงานอยู่เลย ข้าเป็นยามมาทั้งชีวิต ที่นี่ข้าก็ยังเป็นยาม' },
+      { who: 'ยามสิงห์', t: 'ใครที่หลุดมา มาดูที่นี่ ถ้าเอ็งอยากชวนใครเข้าค่าย ข้าจะพาเขาไปเอง' }] },
+  supply: { id: 'boon', nm: 'เชฟบุญ', role: 'คนคุมเสบียง',
+    lines: () => ['ห่อข้าวไว้ให้แล้ว อย่าเอาไปแลกกับใครล่ะ', 'น้ำมันตะเกียงนี่เอาไปให้ครบ ข้างล่างมืดกว่าที่คิด', 'กลับมาแล้วข้าจะทำของร้อนๆ รอ ถ้ากลับมาครบนะ', 'ใครกินเสบียงหมดก่อนครึ่งทาง ข้าจะรู้'],
+    intro: () => [{ bg: CAMP_BG, dim: .45, blur: 0, eyes: 'open', mood: 'warm', ch: NPCCH('boon'), t: 'ชายใส่หมวกเชฟนั่งบนลังเสบียง มีดอีโต้วางพาดเข่า กลิ่นซุปลอยมาจากหม้อข้างหลัง' },
+      { who: 'เชฟบุญ', t: 'จะลงไปข้างล่างรึ ไม่มีใครลงไปท้องว่างจากครัวข้าหรอก' },
+      { who: 'เชฟบุญ', t: 'ข้าแบ่งเสบียงพื้นฐานให้ทุกทีมฟรี น้ำมัน ข้าว ผ้าพันแผล ใครอยากได้มากกว่านั้นก็จ่ายเพิ่มเอา' },
+      { who: 'เชฟบุญ', t: 'กลับมาด้วยนะ หม้อซุปข้าต้มไว้เผื่อทุกคน ข้าไม่อยากเททิ้ง' }] },
+};
+const NPCCH = (id, pos = 'c') => ({ id, pos, nm: (Object.values(NPC).find(n => n.id === id) || {}).nm || BYID[id].name });
+const NPC_IDS = Object.values(NPC).map(n => n.id);
+function npcHead(key, arg) {
+  const n = NPC[key], L = n.lines(arg);
+  return `<div class="npc"><div class="por" style="${portrait(n.id, 2, 2, 52, n.face)}"></div><div class="npc-b"><div><b class="bone">${n.nm}</b> <span class="dim">${n.role}</span></div><div class="npc-l">“${pick(L)}”</div></div></div>`;
+}
+async function npcMeet(key) {
+  const n = NPC[key]; S.npcMet = S.npcMet || {}; if (S.npcMet[key] || !n.intro) return;
+  S.npcMet[key] = 1; save(); await vn(n.intro());
+}
+$('#bOnsen').onclick = async () => {
+  await npcMeet('onsen');
   const cost = 50;
   heroPickModal('ออนเซ็น', `แช่น้ำร้อน ลดความหลงลืม 60 ล้างอาการผิดปกติ · ${cost} ทอง · คนที่แช่ต้องพักหนึ่งรอบ`, async h => {
     if (h.busy === S.week) return;
     if (S.gold < cost) return ask('ทองไม่พอ', 'ต้องมี ' + cost, [{ t: 'ต่อ' }]);
     if (!await ask('แช่ออนเซ็น', `${h.name}: ความหลงลืม ${h.fade} → ${Math.max(0, h.fade - 60)}`, [{ t: 'ยกเลิก' }, { t: `จ่าย ${cost}`, cls: 'hi' }])) return;
     S.gold -= cost; h.fade = Math.max(0, h.fade - 60); h.mood = null; h.busy = S.week; sfx('heal'); save(); renderTown(); $('#bOnsen').onclick();
-  });
+  }, () => '', npcHead('onsen', S.gold));
 };
 $('#bTailor').onclick = () => {
   const up = [250, 500][S.tailor];
-  modal(`<h3>ร้านตัดเสื้อลุงต้น</h3><div class="dim">"ผ้าคือสายใยกับบ้านนะหลานเอ๊ย ขาดแล้วต้องรีบเย็บ" · ซ่อม 50 ทองต่อชั้น</div>
+  modal(`<h3>ร้านตัดเสื้อลุงต้น</h3>${npcHead('tailor')}<div class="dim">ซ่อมเสื้อผ้า 20 ทองต่อชั้น · แตะตัวละครที่ผ้าขาดเพื่อซ่อม</div>
     <div class="body"><div class="item"><div><b class="bone">ผ้าเหนียวพิเศษ</b> ระดับ ${S.tailor}/2<div class="dim" style="font-size:11px">ทุกคน: เสื้อผ้าแต่ละชั้นกันดาเมจเพิ่ม 5% และขาดยากขึ้น</div></div>
     ${up ? `<button class="btn hi" id="tUp">${gold(up)}</button>` : '<span class="dim">สูงสุด</span>'}</div>
     <div class="rgrid">${S.roster.map(h => heroCard(h)).join('')}</div></div><div class="row"><button class="btn red" data-close>ปิด</button></div>`,
@@ -1058,7 +1102,7 @@ $('#bTailor').onclick = () => {
     const u = b.querySelector('#tUp'); if (u) u.onclick = () => { if (S.gold < up) return; S.gold -= up; S.tailor++; sfx('coin'); save(); renderTown(); $('#bTailor').onclick(); };
   });
 };
-$('#bGym').onclick = () => heroPickModal('ยิม', 'ฝึกกล้าม (พลังทุกท่า · 150/300/600) หรือฝึกท่า (อัปทีละท่า ขั้น 2 เลือกได้ว่าจะโตไปทางไหน)', async h => {
+$('#bGym').onclick = async () => { await npcMeet('gym'); heroPickModal('ยิม', 'ฝึกกล้าม (พลังทุกท่า · 150/300/600) หรือฝึกท่า (อัปทีละท่า ขั้น 2 เลือกได้ว่าจะโตไปทางไหน)', async h => {
   const pick2 = await ask(h.name, `Lv${h.lvl} · ทอง ${S.gold}`, [{ t: 'ปิด' }, { t: `ฝึกกล้าม (${h.gear}/3)` }, { t: 'ฝึกท่า', cls: 'hi' }]);
   if (pick2 === 2) return trainSkills(h);
   if (pick2 !== 1) return;
@@ -1067,7 +1111,7 @@ $('#bGym').onclick = () => heroPickModal('ยิม', 'ฝึกกล้าม 
   if (S.gold < cost) return ask('ทองไม่พอ', 'ต้องมี ' + cost, [{ t: 'ต่อ' }]);
   if (!await ask('ฝึกกล้าม', `${h.name} ขั้น ${h.gear} → ${h.gear + 1}`, [{ t: 'ยกเลิก' }, { t: `จ่าย ${cost}`, cls: 'hi' }])) return;
   S.gold -= cost; h.gear++; sfx('coin'); save(); renderTown(); $('#bGym').onclick();
-}, h => `<span class="badge" style="background:var(--blood);color:#fff">${h.gear}</span>`);
+}, h => `<span class="badge" style="background:var(--blood);color:#fff">${h.gear}</span>`, npcHead('gym')); };
 async function trainSkills(h) {
   h.sku = h.sku || {};
   const ks = baseKit(h), cur = kit(h);
@@ -1086,9 +1130,10 @@ async function trainSkills(h) {
   }
   S.gold -= cost; sfx('buff'); save(); renderTown(); return trainSkills(h);
 }
-$('#bGate').onclick = () => {
+$('#bGate').onclick = async () => {
+  await npcMeet('gate');
   const full = S.roster.length >= ROSTER_MAX;
-  modal(`<h3>ประตูมิติ</h3><div class="dim">วาเอลดึงชายจากหลายยุคมาที่หอทุกสัปดาห์ · รับเข้าค่ายฟรี ${full ? '<span class="red-t">(ค่ายเต็ม)</span>' : ''}</div>
+  modal(`<h3>ประตูมิติ</h3>${npcHead('gate', S.recruits.length)}<div class="dim">วาเอลดึงชายจากหลายยุคมาที่หอทุกสัปดาห์ · รับเข้าค่ายฟรี ${full ? '<span class="red-t">(ค่ายเต็ม)</span>' : ''}</div>
     <div class="body"><div class="rgrid">${S.recruits.map(id => { const h = mkHero(BYID[id]); h.uid = id; return heroCard(h); }).join('') || '<p class="dim">สัปดาห์นี้ไม่มีใครมาแล้ว</p>'}</div></div>
     <div class="row"><button class="btn red" data-close>ปิด</button></div>`,
   b => b.querySelectorAll('.hcard').forEach(el => el.onclick = async () => {
@@ -1139,6 +1184,7 @@ const ARMORY = () => [
 ];
 $('#bEmbark').onclick = async () => {
   if (!(S.flags || {}).armory) { S.flags.armory = 1; save(); await vn(ARMORY()); }
+  await npcMeet('supply');
   await tip('embark');
   const areas = AREAS.slice(0, Math.min(S.unlocked, AREAS.length));
   let area = areas[areas.length - 1].id, len = 'short';
@@ -1151,7 +1197,7 @@ $('#bEmbark').onclick = async () => {
   const gift = S.gold < 60 && S.giftWeek !== S.week ? { food: 4, oil: 1 } : null;
   const draw = () => {
     const cost = costOf();
-    modal(`<h3>เตรียมออกสำรวจ</h3><div class="body">
+    modal(`<h3>เตรียมออกสำรวจ</h3>${npcHead('supply')}<div class="body">
       <div class="row">${areas.map(a => `<button class="btn ${a.id === area ? 'hi' : ''}" data-a="${a.id}">${a.n}${S.beaten.includes(a.id) ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="row"><button class="btn ${len === 'short' ? 'hi' : ''}" data-l="short">สั้น · 6 ห้อง</button><button class="btn ${len === 'med' ? 'hi' : ''}" data-l="med">กลาง · 9 ห้อง · รางวัล x1.6</button></div>
       <div><b class="bone">ทีม</b> <span class="dim">แตะตามลำดับ แถว 1 (หน้าสุด) → 3 · ${party.length}/3</span>
@@ -1974,7 +2020,7 @@ function enemyGroup(area, boss) {
   const n = Math.min(ps, lv >= 2 ? R(2, 3) : chance(.5) ? 2 : 3), out = [];
   for (let i = 0; i < n; i++) out.push(mkEnemy(pick(area.pool), lv, false));
   if ((S.flags || {}).jay && chance(.45)) {        // random enthralled men only after the gate has been explained
-    const have = new Set(S.roster.map(h => h.id).concat(STORY_IDS, Object.keys(CAST))), cand = ROSTER.filter(r => r.tribe !== 'warden' && !have.has(r.id));
+    const have = new Set(S.roster.map(h => h.id).concat(STORY_IDS, Object.keys(CAST), NPC_IDS)), cand = ROSTER.filter(r => r.tribe !== 'warden' && !have.has(r.id));
     const own = cand.find(r => PAINT[r.id] && PAINT[r.id].area === area.id);
     out.splice(R(0, out.length), out.length >= Math.min(RANKS, ps) ? 1 : 0, mkThrall((own && chance(.6) ? own : pick(cand)).id, lv));
   }
