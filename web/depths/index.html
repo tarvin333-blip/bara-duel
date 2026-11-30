@@ -328,6 +328,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #vn .vsteam i{position:absolute;width:46%;height:70%;border-radius:50%;background:radial-gradient(closest-side,#f3ece2b0,#f3ece255 55%,transparent);filter:blur(10px);animation:vmist 9s ease-in-out infinite;opacity:.9}
 #vn .vsteam i.th{opacity:0;transition:opacity 1.6s}
 #vn.thick .vsteam i.th{opacity:.9}
+#vn.veil-gold .vsteam::before{background:linear-gradient(to top,#f2c860d9,#e8b04a99 30%,#d89a3a33 62%,transparent)}
+#vn.veil-gold.thick .vsteam::before{background:linear-gradient(to top,#f2c860f0,#e8b04ac0 45%,#d89a3a66 80%,#d89a3a22)}
+#vn.veil-gold .vsteam i{background:radial-gradient(closest-side,#ffd88ab0,#f2c86055 55%,transparent)}
+#vn.veil-honey .vsteam::before{background:linear-gradient(to top,#e8a23ad0,#d88a2a88 30%,#c0702233 62%,transparent)}
+#vn.veil-honey .vsteam i{background:radial-gradient(closest-side,#ffc870a0,#e8a23a44 55%,transparent)}
 @keyframes vmist{0%{transform:translate(0,12%) scale(.9);opacity:0}30%{opacity:.9}100%{transform:translate(6%,-28%) scale(1.25);opacity:0}}
 /* ---------- narrator / banner / CG ---------- */
 #narr{position:absolute;left:12%;right:12%;top:38px;z-index:40;text-align:center;padding:6px 24px;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(90deg,transparent,#000e 20%,#000e 80%,transparent)}
@@ -1345,8 +1350,65 @@ const TALES = [
     const g = R(120, 200); RUN.gold += g; RUN.items.sew = (RUN.items.sew || 0) + 1; sfx('coin');
     return `อิฐถล่มลงเผยห้องลับเล็กๆ ของใครสักคนที่เคยซ่อนตัวอยู่ที่นี่ ทอง ${g} ชุดเย็บผ้า 1` + (RUN.ambush ? '<br><b class="red-t">...แต่เสียงฝีเท้าหนักๆ กำลังมา</b>' : ''); },
 ];
+/* ---- rooms of desire: the tower feeds on wanting, and some of its rooms are built to be wanted in.
+   Two men from the team, a build-up, a veil at the right moment, and a price or a gift afterwards. ---- */
+const pair = ps => { const s2 = shuffle(ps.slice()); return [s2[0], s2[1] || null]; };
+const DESIRE = [
+  async ps => { const [a, b] = pair(ps); if (!b) return null;
+    await vn([{ bg: AREA_BG(), dim: .3, blur: 0, eyes: 'open', mood: 'dark', ch: null, t: 'ห้องนี้หอมหวานจนเวียนหัว กลางห้องมีแอ่งหินที่เต็มไปด้วยน้ำผึ้งสีอำพัน อุ่นเหมือนเพิ่งออกจากรัง ผิวน้ำผึ้งกระเพื่อมช้าๆ ราวกับมีอะไรหายใจอยู่ข้างใต้' },
+      { ch: CH(a, 'l'), ch2: CH(b, 'r'), who: a.name, t: a.tribe === 'jock' ? 'กลิ่นแบบนี้... ผมว่ามันไม่ใช่ของกินแน่ๆ' : '...อย่าเพิ่งแตะ' },
+      { t: `ช้าไปแล้ว ${b.name}สะดุดขอบแอ่ง ทั้งตัวจมลงไปถึงอก พอลุกขึ้นมาได้ น้ำผึ้งเหนียวข้นก็ไหลย้อยลงตามไหล่ ร่องอก ไปจนถึงขอบกางเกง` },
+      { mood: 'warm', ch2: { ...CH(b, 'r'), glaze: 'honey' }, who: b.name, t: b.tribe === 'otter' ? '...ไม่ต้องหัวเราะ ช่วยดึงขึ้นไป' : 'ช่วยหน่อยสิ มันเหนียวไปหมดแล้ว' }]);
+    const i = await ask('แอ่งน้ำผึ้ง', `${a.name}ยื่นมือไปช่วย... หรือจะเก็บน้ำผึ้งใส่ขวดไว้ใช้`, [{ t: 'เก็บใส่ขวด' }, { t: `ให้${a.name}ช่วยเช็ด`, cls: 'hi' }]);
+    if (i !== 1) { RUN.items.wine = (RUN.items.wine || 0) + 1; return `ได้น้ำผึ้งเข้มข้นหนึ่งขวด (นับเป็นสาเกอุ่น 1) ${b.name}เดินเหนียวหนึบตามมาอีกทั้งชั้น`; }
+    await vn([{ bg: AREA_BG(), dim: .26, mood: 'warm', ch: CH(a, 'l'), ch2: { ...CH(b, 'r', b.cloth > 0 ? undefined : 'B'), glaze: 'honey' }, t: `${a.name}ใช้นิ้วปาดน้ำผึ้งออกจากไหล่ ไล่ลงมาตามแนวกล้าม... นิ้วช้าลงเรื่อยๆ จนเกือบหยุด` },
+      { who: a.name, t: cl(a, 'tease', bondLv(a, b)) },
+      { steam: 1, veil: 'honey', dim: .2, sfx: 'heart', t: 'ความร้อนจากแอ่งลอยขึ้นมาเป็นไอหวาน ภาพตรงหน้าค่อยๆ พร่า เหลือแค่เสียงหายใจกับเสียงนิ้วที่ลากผ่านผิวเหนียวๆ' },
+      { steam: 2, t: 'กว่าจะเช็ดออกหมด ไม่มีใครพูดอะไรอีกเลย' }]);
+    addBond(a, b, 3); fadeDown(a, 10); fadeDown(b, 15); healH(b, 5);
+    return `${a.name} × ${b.name} สนิทกันขึ้น · ${b.name} HP +5 · ความหลงลืมทั้งคู่ลดลง`; },
+
+  async ps => { const [a] = pair(ps);
+    await vn([{ bg: AREA_BG(), dim: .28, blur: 0, eyes: 'open', mood: 'dark', ch: null, t: 'กระจกบานสูงจรดเพดานตั้งอยู่กลางห้อง กรอบสลักเป็นรูปผู้ชายเปลือยกายนับร้อย กอดรัดกันจนไม่รู้ว่าแขนไหนเป็นของใคร' },
+      { ch: CH(a, 'c'), t: `${a.name}เดินเข้าไปใกล้ เงาในกระจกไม่ได้ทำตามเขา มันค่อยๆ ปลดเสื้อทีละเม็ด แล้วยิ้มให้เขาอย่างรู้ทัน` },
+      { who: a.name, t: a.tribe === 'daddy' ? 'ข้า... ไม่เคยมองตัวเองแบบนั้น' : a.tribe === 'jock' ? 'เฮ้ย... นั่นผมเหรอ ทำไมดูดีกว่าตัวจริงอีก' : '...หยุดมองแบบนั้นสิ' },
+      { mood: 'warm', t: 'เงาในกระจกยื่นมือออกมา ปลายนิ้วทะลุผิวกระจกเหมือนผิวน้ำ ชวนให้เข้าไปหา' }]);
+    const i = await ask('กระจกปรารถนา', `จะให้${a.name}จับมือเงาของตัวเองไหม`, [{ t: 'ทุบกระจก' }, { t: 'จับมือ', cls: 'red' }]);
+    if (i !== 1) { sfx('hit'); RUN.gold += 70; return `กระจกแตกเป็นเสี่ยง เศษกรอบที่ร่วงลงมาเป็นทองแท้ ได้ทอง 70`; }
+    await vn([{ bg: AREA_BG(), dim: .22, mood: 'warm', ch: CH(a, 'c', a.cloth > 0 ? 'A1' : 'B'), t: `เงาดึง${a.name}เข้าไปกอดไว้ทั้งตัว ผิวกระจกเย็นเฉียบแนบแผ่นอก แต่ร่างที่กอดเขาอยู่อุ่นเหมือนคนจริง` },
+      { steam: 2, dim: .16, sfx: 'heart', t: 'กระจกฝ้าขึ้นจากลมหายใจ... เสียงหัวเราะเบาๆ สองเสียงซ้อนกัน แล้วก็เงียบไป' },
+      { steam: 0, t: `พอฝ้าจางลง ${a.name}ยืนอยู่หน้ากระจกคนเดียว เสื้อหลุดไปชั้นหนึ่ง ตาเป็นประกายกว่าเดิม` }]);
+    a.cloth = Math.max(0, a.cloth - 1); a.blessed = true; fadeDown(a, 20);
+    return `${a.name} รู้จักตัวเองมากขึ้น: พลัง +25% ในการต่อสู้ครั้งหน้า · ความหลงลืม −20 · เสื้อผ้า −1 ชั้น`; },
+
+  async ps => { const [a, b] = pair(ps); if (!b) return null;
+    await vn([{ bg: AREA_BG(), dim: .3, blur: 0, eyes: 'open', mood: 'dark', ch: null, t: 'ห้องนี้มีรูปปั้นหินขนาดยักษ์ เทพนักรบเปลือยกายยืนเบ่งกล้ามอยู่บนแท่น ข้างเท้ามีไหน้ำมันหอม และป้ายหินเขียนว่า "ชโลมกันและกัน แล้วเราจะให้พร"' },
+      { ch: CH(a, 'l'), ch2: CH(b, 'r'), who: b.name, t: b.tribe === 'bear' ? '...ให้ทำอะไรนะ' : 'ฟังดูเป็นกับดักชัดๆ' },
+      { who: a.name, t: a.tribe === 'jock' ? 'ถ้ากับดักมันหน้าตาแบบนี้ ผมยอมติดกับ' : 'พรของหอมันมีราคาเสมอ... แต่บางทีก็คุ้ม' }]);
+    const i = await ask('รูปปั้นเทพนักรบ', 'ทำตามป้ายไหม', [{ t: 'เดินผ่าน' }, { t: 'ชโลมน้ำมัน', cls: 'hi' }]);
+    if (i !== 1) return 'รูปปั้นมองตามจนพ้นประตู... หรืออาจเป็นแค่แสงตะเกียง';
+    await vn([{ bg: AREA_BG(), dim: .25, mood: 'warm', ch: { ...CH(a, 'l', a.cloth > 0 ? 'A1' : 'B'), glaze: 'oil' }, ch2: { ...CH(b, 'r', b.cloth > 0 ? 'A1' : 'B'), glaze: 'oil' }, t: 'น้ำมันอุ่นไหลจากฝ่ามือลงบนไหล่กว้าง มือหนาๆ ไล่ตามแนวกล้ามหลัง ข้อศอก ซอกแขน จนผิวทั้งตัวเงาวับใต้แสงตะเกียง' },
+      { who: b.name, t: cl(b, 'moan') },
+      { who: a.name, t: cl(a, 'tease', bondLv(a, b)) },
+      { steam: 2, veil: 'gold', dim: .18, t: 'ตาของรูปปั้นเรืองแสงทองวาบหนึ่ง... ไอร้อนพุ่งขึ้นจากพื้นห้อง กลบทุกอย่างไว้ในม่านสีทอง' }]);
+    [a, b].forEach(h => { h.blessed = true; fadeDown(h, 8); }); addBond(a, b, 2);
+    return `${a.name} กับ ${b.name} ได้พรเทพนักรบ: พลัง +25% ในการต่อสู้ครั้งหน้าทั้งคู่ · คู่หูสนิทขึ้น`; },
+
+  async ps => { const [a] = pair(ps);
+    await vn([{ bg: AREA_BG(), dim: .26, blur: 0, eyes: 'open', mood: 'dark', ch: CH(a, 'c'), t: 'ทางเดินแคบลงจนต้องเบียดตัวผ่าน ผนังสองข้างมีเถาวัลย์สีม่วงเข้มเลื้อยอยู่ ปลายเถาขยับตามความร้อนของตัวคน' },
+      { t: `เถาวัลย์เส้นหนึ่งพันข้อเท้า${a.name} แล้วไต่ขึ้นมาช้าๆ อย่างอยากรู้อยากเห็น มันไม่ได้รัดแน่น... มันแค่หาตะเข็บเสื้อ` },
+      { who: a.name, t: a.tribe === 'otter' ? '...มันจั๊กจี้' : a.tribe === 'daddy' ? 'ไอ้ต้นไม้ทะลึ่ง' : 'เฮ้ย! มือ... เถา... อะไรก็ช่าง เอาออกไป!' }]);
+    const i = await ask('เถาวัลย์ซุกซน', `จะฟันเถาออก หรือปล่อยให้มันเล่นอีกนิด`, [{ t: 'ฟันออก' }, { t: 'ปล่อยมัน', cls: 'red' }]);
+    if (i !== 1) { addFadeQuiet(a, 4); return `${a.name}ฟันเถาขาด ยางสีม่วงกระเซ็นเต็มตัว เหนียวและหอมจนเขาบ่นไปตลอดทาง`; }
+    await vn([{ bg: AREA_BG(), dim: .2, mood: 'warm', ch: CH(a, 'c', a.cloth > 1 ? 'A1' : 'B'), t: 'เถาวัลย์ค่อยๆ แกะตะเข็บออกทีละเส้น เสื้อผ้าหลุดร่วงลงพื้นเงียบๆ ส่วนเถาเส้นอื่นพันรอบเอวไว้หลวมๆ เหมือนกอด' },
+      { steam: 1, dim: .16, sfx: 'heart', t: `${a.name}หยุดดิ้น... ลมหายใจเขาช้าลง แล้วก็ถี่ขึ้น` },
+      { steam: 0, t: 'พอเถาคลายออก มันทิ้งผลไม้สีม่วงลูกหนึ่งไว้ในมือเขา อุ่นและนุ่มเหมือนหัวใจที่ยังเต้น' }]);
+    a.cloth = Math.max(0, a.cloth - 1); healH(a, 8); fadeDown(a, 12); RUN.items.food = (RUN.items.food || 0) + 3;
+    return `${a.name} เสื้อผ้า −1 ชั้น · HP +8 · ความหลงลืม −12 · ได้ผลไม้ม่วง (เสบียง +3)`; },
+];
 async function tale() {
-  const msg = await pick(TALES)(partyHeroes());
+  const ps = partyHeroes();
+  const msg = (chance(.5) && (await pick(DESIRE)(ps))) || await pick(TALES)(ps);
   await ask('เรื่องเล่าในห้องมืด', msg, [{ t: RUN.ambush ? 'ตั้งท่า' : 'ไปต่อ', cls: RUN.ambush ? 'red' : '' }]);
   if (RUN.ambush) { RUN.ambush = false; return doEvent('battle'); }
   renderExplore(); return true;
@@ -2367,7 +2429,9 @@ function vn(steps) {
       let sl = slots[k];
       if (!sl || sl.src !== src) { if (sl) clear(k); const el = document.createElement('div'); el.className = 'vch'; el.innerHTML = `<img src="${src}" alt="">`; v.insertBefore(el, v.querySelector('.lid')); sl = slots[k] = { el, src }; requestAnimationFrame(() => el.classList.add('on')); }
       sl.nm = c.nm; sl.el.classList.toggle('close', !!c.close); place(sl.el, c);
-      sl.el.querySelector('img').style.filter = c.blur ? `blur(${c.blur}px) brightness(.8)` : c.tint ? 'sepia(.5) hue-rotate(215deg) saturate(1.7) brightness(.72)' : '';
+      sl.el.querySelector('img').style.filter = c.blur ? `blur(${c.blur}px) brightness(.8)` : c.tint ? 'sepia(.5) hue-rotate(215deg) saturate(1.7) brightness(.72)'
+        : c.glaze === 'honey' ? 'sepia(.55) saturate(1.9) hue-rotate(-8deg) brightness(1.08) contrast(1.12) drop-shadow(0 0 6px #ffb84a88)'
+        : c.glaze === 'oil' ? 'saturate(1.25) contrast(1.18) brightness(1.1) drop-shadow(0 0 5px #fff3d088)' : '';
     };
     const light = who => {
       const ks = Object.keys(slots), speaker = ks.find(k => slots[k].nm && slots[k].nm === who);
@@ -2395,6 +2459,7 @@ function vn(steps) {
       if (s.ch2) put(s.ch2);
       if (s.out) clear(s.out);
       if (s.steam !== undefined) { v.classList.toggle('steamy', !!s.steam); v.classList.toggle('thick', s.steam === 2); }
+      if (s.veil !== undefined) { v.classList.remove('veil-gold', 'veil-honey'); if (s.veil) v.classList.add('veil-' + s.veil); }
       if (s.shake) { v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake'); }
       light(s.who);
       nm.textContent = s.who || '';
