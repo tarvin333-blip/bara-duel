@@ -1369,7 +1369,7 @@ function bossOpen(areaId) { const f = S.flags || {}; return areaId === 'prison' 
 const runDone = () => RUN.bossDown || (RUN.goal === 'explore' && roomsDone() >= 3);
 function startRun(areaId, len, party, items) {
   const area = AREAS.find(a => a.id === areaId);
-  party.forEach(h => { h.hp = hStats(h).hpMax; h.dd = false; h.runs++; });
+  party.forEach(h => { h.hp = hStats(h).hpMax; h.dd = false; h.runs++; preArt(h, ['crit', 'tear']); });
   RUN = { area: areaId, len, party: party.map(h => h.uid), items, light: 100, gold: 0, steps: 0, map: placeCast(genMap(len === 'med' ? 9 : 6), areaId), bossDown: false, freedHunks: [], xp: 0, lost: [], battles: 0, safe: (S.prog || 0) < 2, goal: bossOpen(areaId) ? 'boss' : 'explore' };
   [$('#xBg'), $('#bBg')].forEach(e => e.style.backgroundImage = `url(../art/bg/${area.bg}.png)`);
   $('#xParty').dataset.sig = '';
@@ -2153,6 +2153,7 @@ function battle(boss) {
     RUN.battles = (RUN.battles || 0) + 1;
     const units = RUN.foes || enemyGroup(area, boss);
     B = { units: [...partyHeroes().map(mkHU), ...units], round: 0, resolve, boss, over: false, focusH: null, logs: [] };
+    partyHeroes().forEach(h => preArt(h, ['crit', 'tear']));
     show('battle'); buildBattleDOM(); if (boss && !RUN.spar) narr('boss'); if (RUN.spar) log(`<span class="o">ประลองกับ ${units[0].name} · ไม่มีใครตาย</span>`);
     const f = S.flags || {};
     (async () => {
@@ -3377,9 +3378,16 @@ const SHOW_T = {
     ['เขาเอนหลังลง ชันขาข้างหนึ่งขึ้น หลับตาพริ้มอยู่ใต้ปีกหมวก', 'มานี่มา... คืนนี้ป๋าไม่อยากเป็นคนเข้มแข็งแล้ว'],
   ],
 };
+/* fetch a man's painted art ahead of time so a cut-in never slides in empty */
+const ART_IMG = {};
+function artImg(src) { if (!ART_IMG[src]) { const im = new Image(); im.src = src; ART_IMG[src] = im.decode().catch(() => {}); } return ART_IMG[src]; }
+function preArt(h, kinds) { const A = ARTS[h.id]; if (!A) return; kinds.forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && artImg(x))); }
 async function cutIn(u, kind, label) {
   const a = ARTS[u.id] && ARTS[u.id][kind]; if (!a || window.SPEED === 0 || window.AUTO || !B) return;
-  B.ci = B.ci || {}; if (B.ci[u.uid + kind]) return; B.ci[u.uid + kind] = 1;
+  B.ci = B.ci || {}; if (B.ci[u.uid + kind]) return;
+  // still downloading (slow phone data): skip this time rather than slide in an empty band; it plays on a later hit
+  if (!await Promise.race([artImg(a[0]).then(() => 1), sleep(350).then(() => 0)])) return;
+  B.ci[u.uid + kind] = 1;
   const d = document.createElement('div'), from = u.side === 'h' ? -1 : 1;
   d.className = 'cutin'; d.innerHTML = `<div class="ci-band"><div class="ci-img" style="background-image:url(${a[0]});background-position:${a[2] == null ? 50 : a[2]}% ${a[1]}%"></div><b class="ci-n">${label || u.name}</b></div>`;
   $('#battle').appendChild(d); sfx(kind === 'crit' ? 'crit' : 'tear');
@@ -3414,6 +3422,7 @@ function campWatch(a) {
 }
 async function camp() {
   RUN.camped = true; RUN.busy = true;
+  partyHeroes().forEach(h => preArt(h, ['camp', 'show', 'night']));
   let tp = 5, watch = false;
   partyHeroes().forEach(h => fadeDown(h, 8));
   await campIntro(partyHeroes());
