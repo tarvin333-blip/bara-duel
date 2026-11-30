@@ -145,7 +145,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .u .st .ic.r{color:var(--blood2)} .u .st .ic.p{color:var(--fade)}
 #blog .fxl{font-size:11px;line-height:1.3;max-height:3.9em;overflow-y:auto;border-top:1px solid var(--line);padding-top:2px}
 #blog .fxl .ic{width:11px;height:11px;vertical-align:-2px;margin-right:3px}
-.u .cl{position:absolute;bottom:20px;left:0;font-size:9px;color:var(--bone);background:#000b;padding:0 3px;border:1px solid var(--line);z-index:3}
+.u .cl{display:none!important}
 .u.dd .spb img{filter:grayscale(.7) brightness(.75) drop-shadow(0 0 5px #9b1111)}
 .u.lunge.h{transform:translateX(26px) scale(1.07)}
 .u.lunge.e{transform:translateX(-26px) scale(1.07)}
@@ -335,8 +335,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #vn.veil-honey .vsteam i{background:radial-gradient(closest-side,#ffc870a0,#e8a23a44 55%,transparent)}
 @keyframes vmist{0%{transform:translate(0,12%) scale(.9);opacity:0}30%{opacity:.9}100%{transform:translate(6%,-28%) scale(1.25);opacity:0}}
 /* ---------- narrator / banner / CG ---------- */
-#narr{position:absolute;left:12%;right:12%;top:38px;z-index:40;text-align:center;padding:6px 24px;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(90deg,transparent,#000e 20%,#000e 80%,transparent)}
+#narr{position:absolute;left:14%;right:14%;top:58px;z-index:40;text-align:center;padding:6px 24px;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(90deg,transparent,#000e 20%,#000e 80%,transparent)}
 #narr.on{opacity:1}
+#app[data-scr=explore] #narr{left:37%;right:37%;top:70px;padding:6px 8px;background:linear-gradient(90deg,transparent,#000d 15%,#000d 85%,transparent)}
 #narr p{margin:0;font-weight:600;font-size:15px;color:var(--bone);font-style:italic;text-shadow:0 0 14px #9b1111}
 #narr small{display:block;color:var(--mute);font-size:10.5px;margin-top:2px}
 #banner{position:absolute;left:0;right:0;top:38%;z-index:41;text-align:center;pointer-events:none;opacity:0;transform:scale(.8);transition:all .35s}
@@ -797,7 +798,7 @@ function rollRecruits() {
 }
 
 /* ---------------- UI helpers ---------------- */
-function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); musicForScreen(); }
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); $('#app').dataset.scr = id; musicForScreen(); }
 function modal(html, onBind) {
   const m = $('#modal'), b = m.querySelector('.box'); b.innerHTML = html; m.classList.add('on');
   b.querySelectorAll('[data-close]').forEach(x => x.onclick = closeModal);
@@ -1933,6 +1934,7 @@ function renderUnits() {
       if (side === 'h') el.querySelector('.fd i').style.width = (u.ref.fade / 2) + '%';
       el.querySelector('.cl').textContent = 'BARE'; el.querySelector('.cl').style.display = u.cloth ? 'none' : '';
       const fx = [];
+      if (!u.cloth && !u.corpse) fx.push(I('flex'));
       if (u.dd) fx.push(I('skull', 'r')); if (hasFx(u, 'stun')) fx.push(I('stun')); if (hasFx(u, 'bleed')) fx.push(I('drop', 'r')); if (hasFx(u, 'mark')) fx.push(I('mark', 'r'));
       if (hasFx(u, 'guarded') || hasFx(u, 'guarding')) fx.push(I('shield')); u.fx.filter(f => f.k === 'buff').forEach(f => { if (f.dmg > 0) fx.push(I('fist')); if (f.dodge) fx.push(I('swirl')); if (f.acc) fx.push(I('eye')); });
       if (hasFx(u, 'weak')) fx.push(I('down', 'r')); if (u.remember || u.thrall) fx.push(I('mask', 'p'));
