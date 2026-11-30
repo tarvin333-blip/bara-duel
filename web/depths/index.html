@@ -397,6 +397,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #cgv.on{display:flex}
 #cgv .pic{height:100%;aspect-ratio:176/128;max-width:62%;background:#000 center/contain no-repeat;image-rendering:pixelated;transition:opacity .5s;border:1px solid var(--line2);flex:none}
 #cgv .pic.port{aspect-ratio:128/180}
+#cgv .pic.art{image-rendering:auto;aspect-ratio:3/4}
+.cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
+.ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
+.ci-img{position:absolute;left:16%;width:38%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
+.ci-n{position:absolute;right:10%;top:50%;transform:translateY(-50%) skewX(10deg);font:900 clamp(22px,4vw,40px)/1 var(--hd,serif);color:#fff3df;text-shadow:0 3px 0 #000,0 0 18px #ff5a1a88;letter-spacing:.04em}
 #grade{position:absolute;inset:0;z-index:30;pointer-events:none}
 #grade::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0e1a66,transparent 38%,transparent 66%,#1a050566);mix-blend-mode:multiply;transition:opacity 1s}
 #grade::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.07;mix-blend-mode:overlay;animation:grain .9s steps(5) infinite}
@@ -2498,6 +2503,7 @@ async function applySkill(u, sk, t0) {
     }
   }
   if (dmg) {
+    if (crit && heroAtk) await cutIn(u, 'crit', sk.n);
     const tel = unitEl(t); tel.classList.remove('hit'); void tel.offsetWidth; tel.classList.add('hit');
     await hitStop(crit ? 120 : 55);
     kick(t.uid, crit ? 34 : 20);
@@ -2556,6 +2562,7 @@ function ateMash(u, part, ms = 1700, label = 'กดรัวๆ!') {
 }
 async function tearCloth(t) {
   if (t.side === 'h') tally(t.uid, 'torn');
+  if (t.side === 'h' && t.cloth === t.clothMax) await cutIn(t, 'tear', 'เสื้อขาด!');
   const from = t.cloth; t.cloth--; sfx('tear');
   const el = unitEl(t), flip = el.querySelector('.flip');
   const parts = t.clothMax === 1 ? ['c1', 'c0'] : [from === 2 ? 'c1' : 'c0'];
@@ -2671,7 +2678,7 @@ function scene(steps) {
       i++; if (i >= steps.length) return close();
       const st = steps[i];
       if (st.black) pic.style.opacity = 0;
-      else if (st.img) { pic.style.opacity = 1; pic.style.backgroundImage = `url(${st.img})`; pic.classList.toggle('port', !!st.port); if (!st.port) seeCG(st.img); }
+      else if (st.img) { pic.style.opacity = 1; pic.style.backgroundImage = `url(${st.img})`; pic.classList.toggle('port', !!st.port); pic.classList.toggle('art', !!st.art); if (!st.port || st.art) seeCG(st.img); }
       if (st.steam !== undefined) v.classList.toggle('steamy', !!st.steam);
       if (st.warm !== undefined) { $('#app').classList.toggle('warm', !!st.warm); if (st.warm) music('warm'); }
       tx.innerHTML = st.who ? `<b>${st.who}</b>${st.t}` : `<i>${st.t}</i>`; sfx('ui');
@@ -2723,6 +2730,7 @@ async function loveScene(h) {
   Object.assign(steps[0], { bg: CAMP_BG, dim: .4, blur: 0, eyes: 'open', mood: 'dark', ch: { id: h.id, pos: 'c', nm: h.name, k: sprKey(h.cloth, h.clothMax) } });
   await vn(steps);
   await scene([
+    ...((ARTS[h.id] || {}).night ? [{ img: ARTS[h.id].night, art: true, port: true, warm: true, t: `${h.name}นั่งพิงโซฟาหนังเก่าในมุมมืดของค่าย เสื้อพาดไหล่ไว้ข้างเดียว มือหนาวางนิ่งบนหัวเข็มขัด` }, { who: h.name, t: '...มานี่สิ' }] : []),
     { img: L.cg[0], warm: true, t: L.a[0] }, { who: h.name, t: L.a[1] }, { who: h.name, t: L.a[2] },
     { steam: true, t: 'ไอน้ำจากกาต้มบนกองไฟลอยขึ้นเป็นม่านบางๆ... ภาพตรงหน้าค่อยๆ พร่ามัว เหลือแค่เสียงลมหายใจที่ใกล้ขึ้นเรื่อยๆ' },
     { black: true, steam: false, t: 'ตะเกียงถูกหรี่ลง... จังหวะหายใจสองจังหวะค่อยๆ กลายเป็นจังหวะเดียว' },
@@ -3315,6 +3323,20 @@ function campCuddle(a, b, lv) {
     { eyes: 'half', dim: .18, sfx: 'heart', t: 'เสียงหัวใจสองดวงเต้นไม่ตรงจังหวะกัน... แล้วค่อยๆ ช้าลง ช้าลง' },
     { eyes: 'shut', t: `ทั้งคู่หลับลึกเป็นครั้งแรกตั้งแต่ลงมาใต้หอ · ความหลงลืม −15 หายหลงทาง · ${pairTag(a, b)}` }]);
 }
+/* painted art the owner made for a man ([image, focus y% for his face]); cut-ins play once per battle */
+const ARTS = {
+  ben: { crit: ['../art/paint/ben_art2.webp', 4], tear: ['../art/paint/ben_art1.webp', 5], camp: '../art/paint/ben_art3.webp', night: '../art/paint/ben_art4.webp' },
+};
+async function cutIn(u, kind, label) {
+  const a = ARTS[u.id] && ARTS[u.id][kind]; if (!a || window.SPEED === 0 || window.AUTO || !B) return;
+  B.ci = B.ci || {}; if (B.ci[u.uid + kind]) return; B.ci[u.uid + kind] = 1;
+  const d = document.createElement('div'), from = u.side === 'h' ? -1 : 1;
+  d.className = 'cutin'; d.innerHTML = `<div class="ci-band"><div class="ci-img" style="background-image:url(${a[0]});background-position:50% ${a[1]}%"></div><b class="ci-n">${label || u.name}</b></div>`;
+  $('#battle').appendChild(d); sfx(kind === 'crit' ? 'crit' : 'tear');
+  const band = d.querySelector('.ci-band');
+  band.animate([{ transform: `translateX(${from * 110}%) skewX(-10deg)` }, { transform: 'translateX(0) skewX(-10deg)', offset: .22 }, { transform: 'translateX(0) skewX(-10deg)', offset: .78 }, { transform: `translateX(${-from * 110}%) skewX(-10deg)` }], { duration: 1150, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+  await sleep(1150); d.remove();
+}
 async function campNight(a) {
   const L = LOVE[a.id], lv = hearts(a);
   await vn([
@@ -3324,6 +3346,8 @@ async function campNight(a) {
     { who: a.name, t: cl(a, 'home') },
     { mood: 'warm', dim: .24, t: `แล้วศีรษะหนักๆ ก็เอนมาพิงไหล่คุณ... ${a.name}ไม่ได้หลับ คุณรู้ เพราะลมหายใจของเขาไม่ได้ช้าลงเลย` },
     ...(L ? [] : [{ eyes: 'half', dim: .16, t: 'ไฟมอดลงช้าๆ ไม่มีใครลุกไปเติมฟืน' }, { eyes: 'shut', t: `ความสนิทกับ ${a.name} <span class="hearts">${heartStr(hearts(a))}</span>` }])]);
+  const A = ARTS[a.id] || {};
+  if (A.camp) await scene([{ img: A.camp, art: true, port: true, warm: true, t: `${a.name}ปลดกระดุมเสื้อทีละเม็ด ลูบเคราช้าๆ แล้วยิ้มมุมปาก เหมือนรู้ว่าคุณมองอยู่ตั้งแต่แรก` }, { who: a.name, t: '...มองนานแบบนี้ ผมเขินนะ' }]);
   if (L) await scene([{ img: L.mid, warm: true, t: L.m[0] }, { steam: true, who: a.name, t: L.m[1] },
     { black: true, steam: false, t: 'ไฟมอดลงช้าๆ ไม่มีใครลุกไปเติมฟืน' }, { black: true, t: `ความสนิทกับ ${a.name} <span class="hearts">${heartStr(hearts(a))}</span>` }]);
 }
@@ -3361,7 +3385,7 @@ async function camp() {
   renderExplore();
 }
 /* ---- gallery & bonds ---- */
-function allCG() { const out = []; Object.values(LOVE).forEach(L => out.push(L.cg[0], L.mid, L.cg[1])); return Object.values(BOSS_CG).map(n => `../art/cg/st_boss${n}.png`).concat(['../art/cg/st_intro1.png', '../art/cg/st_intro2.png', '../art/cg/st_intro3.png'], out); }
+function allCG() { const out = []; Object.values(LOVE).forEach(L => out.push(L.cg[0], L.mid, L.cg[1])); Object.values(ARTS).forEach(A => ['crit', 'tear'].forEach(k => A[k] && out.push(A[k][0])) || ['camp', 'night'].forEach(k => A[k] && out.push(A[k]))); return Object.values(BOSS_CG).map(n => `../art/cg/st_boss${n}.png`).concat(['../art/cg/st_intro1.png', '../art/cg/st_intro2.png', '../art/cg/st_intro3.png'], out); }
 $('#bGallery').onclick = () => {
   let tab = 'spr';
   const draw = () => {
