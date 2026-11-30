@@ -82,6 +82,23 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #modal{position:absolute;inset:0;z-index:50;background:#000c;display:none;align-items:center;justify-content:center;padding:8px}
 #modal.on{display:flex}
 #modal .box{width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.hs{display:flex;gap:12px;min-height:0;flex:1}
+.hs-l{width:122px;flex:none;display:flex;flex-direction:column;gap:6px}
+.hs-spr{width:122px;aspect-ratio:128/180;object-fit:contain}
+.hs-kv{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:11px;color:var(--dim)}.hs-kv b{color:var(--bone);font-weight:600;text-align:right}
+.hs-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+.hs-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.hs-h h3{border:0;padding:0;margin:0}
+.hs-xp{display:flex;align-items:center;gap:8px;font-size:11px}.hs-xp .bar2{flex:1;height:4px}
+.hs-m{display:flex;gap:12px;flex-wrap:wrap;font-size:11px}
+.hs-sk{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.hs-c{display:flex;gap:6px;padding:5px 6px;border:1px solid var(--line);background:#0e0d0c;font-size:11px;line-height:1.35}
+.hs-c.sig{border-color:#8a6a3a}
+.hs-c>.ic{width:18px;height:18px;flex:none;margin-top:1px}
+.hs-cn{font-size:12px;color:var(--bone)}.hs-cn .tier{color:#e8c27a;font-size:9px}
+.hs-cd{color:var(--dim);margin-top:1px}
+.hs-b{font-size:11px}
+.hs-row{align-items:center}.hs-dis{flex:none!important;min-height:30px;font-size:11px;padding:0 10px;opacity:.7}
+.hs-note{flex:1;font-size:10px;text-align:center}.hs-close{flex:none!important;min-width:120px}
 .sm-gold{font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sm-gold .ic{width:16px;height:16px;color:var(--gold,#e8c27a)}
 .sm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
 .sm-card{position:relative;display:flex;gap:8px;align-items:center;padding:5px;border:1px solid var(--line);background:linear-gradient(#141312,#0b0a09)}
@@ -967,19 +984,22 @@ function heroCard(h, extra = '') {
     <div class="bar2"><i style="width:${h.fade / 2}%;background:var(--fade)"></i></div>${fadeTag(h)}</div>`;
 }
 function heroSheet(h) {
-  const st = hStats(h), t = trait(h), nextXp = XP_LV[h.lvl + 1];
-  modal(`<div style="display:flex;gap:12px;min-height:0;flex:1;overflow:hidden">
-      <div style="width:${paintOf(h) ? 132 : 120}px;flex:none;text-align:center">${paintOf(h) ? `<img id="mPaint" src="${paintOf(h)}" style="width:132px;aspect-ratio:424/692;object-fit:cover;border:1px solid var(--line2);cursor:zoom-in">` : `<img class="px" src="${art(h.id, sprKey(h.cloth, h.clothMax))}" style="width:120px;aspect-ratio:128/180;object-fit:contain">`}</div>
-      <div class="body" style="flex:1">
-        <div><h3 style="border:0;padding:0">${h.name}</h3><div class="dim">${CLS[h.tribe].n} · Lv${h.lvl} ${nextXp ? `(XP ${h.xp}/${nextXp})` : '(สูงสุด)'} ${fadeTag(h)}</div></div>
-        <div class="fade-t">ความหลงลืม ${h.fade}/200 · <span class="dim">สนิทกับคุณ</span> <span class="hearts">${heartStr(hearts(h))}</span> <span class="dim">${h.love}/10</span></div>
-        <div class="kv"><b>HP</b><span>${st.hpMax}</span><b>พลัง</b><span>${st.dmin}-${st.dmax}</span><b>เร็ว</b><span>${st.spd}</span><b>หลบ</b><span>${st.dodge}</span>
-          <b>คริ</b><span>${st.crit}%</span><b>เสื้อผ้า</b><span>${h.cloth}/${h.clothMax}</span><b>นิสัย</b><span style="grid-column:span 3">${t.n} <span class="dim">— ${t.d}</span></span></div>
-        ${kit(h).map(s => `<div class="sk">${I(s.ic)}<div style="flex:1"><b class="bone">${s.n}</b> ${pips(s.use, s.tgt)}<div class="dim">${s.d}</div></div></div>`).join('')}
-        ${bondList(h)}
-        <div class="dim" style="font-size:11px">ช่องขาว = แถวที่ยืนใช้ได้ (3·2·1) · ช่องแดง = แถวศัตรูที่ตีได้ (1·2·3) · ออกสำรวจ ${h.runs} ครั้ง · ล้มศัตรู ${h.kills}</div>
+  const st = hStats(h), t = trait(h), nextXp = XP_LV[h.lvl + 1], pv = XP_LV[h.lvl] || 0, xpPct = nextXp ? Math.round((h.xp - pv) / (nextXp - pv) * 100) : 100;
+  const bonds = S.roster.filter(o => o !== h && bondLv(h, o) > 0).sort((a, b) => bondLv(h, b) - bondLv(h, a));
+  modal(`<div class="hs">
+      <div class="hs-l">
+        <img class="px hs-spr" src="${art(h.id, sprKey(h.cloth, h.clothMax))}" alt="">
+        <div class="hs-kv"><span>HP</span><b>${st.hpMax}</b><span>พลัง</span><b>${st.dmin}-${st.dmax}</b><span>เร็ว</span><b>${st.spd}</b>
+          <span>หลบ</span><b>${st.dodge}</b><span>คริ</span><b>${st.crit}%</b><span>ผ้า</span><b>${h.cloth}/${h.clothMax}</b></div>
+      </div>
+      <div class="hs-r">
+        <div class="hs-h"><h3>${h.name}</h3><span class="dim">${CLS[h.tribe].n} · Lv${h.lvl}</span> ${fadeTag(h)}</div>
+        <div class="hs-xp"><div class="bar2"><i style="width:${xpPct}%;background:var(--bone)"></i></div><span class="dim">${nextXp ? `XP ${h.xp}/${nextXp}` : 'XP สูงสุด'}</span></div>
+        <div class="hs-m"><span class="fade-t">หลงลืม ${h.fade}/200</span><span>สนิทกับคุณ <span class="hearts">${heartStr(hearts(h))}</span></span><span>นิสัย <b class="bone">${t.n}</b> <span class="dim">${t.d}</span></span></div>
+        <div class="hs-sk">${kit(h).map(s => `<div class="hs-c${s.sig ? ' sig' : ''}">${I(s.ic)}<div><div class="hs-cn"><b>${s.n}</b>${s.tier ? ` <span class="tier">${'◆'.repeat(s.tier)}</span>` : ''}</div>${pips(s.use, s.tgt)}<div class="hs-cd">${s.d}</div></div></div>`).join('')}</div>
+        ${bonds.length ? `<div class="hs-b"><b class="bone">คู่หู</b> ${bonds.map(o => `${o.name} <span class="hearts">${heartStr(bondLv(h, o))}</span>`).join(' · ')} <span class="dim">· ยืนติดกันแรงขึ้น</span></div>` : ''}
       </div></div>
-    <div class="row"><button class="btn" id="mDis">ไล่ออก</button>${hearts(h) >= 3 && LOVE[h.id] ? `<button class="btn hi" id="mLove" ${h.busy === S.week ? 'disabled' : ''}>${I('moon')} ค่ำคืนพิเศษ</button>` : ''}<button class="btn red" data-close>ปิด</button></div>`,
+    <div class="row hs-row"><button class="btn hs-dis" id="mDis">ไล่ออก</button><span class="dim hs-note">ออกสำรวจ ${h.runs} · ล้ม ${h.kills} · ช่องขาว = แถวที่ยืนใช้ได้ · แดง = แถวที่ตีได้</span>${hearts(h) >= 3 && LOVE[h.id] ? `<button class="btn hi" id="mLove" ${h.busy === S.week ? 'disabled' : ''}>${I('moon')} ค่ำคืนพิเศษ</button>` : ''}<button class="btn red hs-close" data-close>ปิด</button></div>`,
   b => {
     const mp = b.querySelector('#mPaint'); if (mp) mp.onclick = async () => { closeModal(); await scene([{ img: paintOf(h), port: true, t: h.name }]); heroSheet(h); };
     const lv = b.querySelector('#mLove');
