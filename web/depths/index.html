@@ -3332,9 +3332,9 @@ const ARTS = {
     show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/ben_s${n}.webp`), strip: true,
     campT: ['ปลดกระดุมเสื้อทีละเม็ด ลูบเคราช้าๆ แล้วยิ้มมุมปาก เหมือนรู้ว่าคุณมองอยู่ตั้งแต่แรก', '...มองนานแบบนี้ ผมเขินนะ'],
     nightT: 'นั่งพิงโซฟาหนังเก่าในมุมมืดของค่าย เสื้อพาดไหล่ไว้ข้างเดียว มือหนาวางนิ่งบนหัวเข็มขัด' },
-  tiger: { crit: ['../art/paint/tiger_art2.webp', 24, 22], tear: ['../art/paint/tiger_art4.webp', 6, 52], camp: '../art/paint/tiger_art3.webp', night: '../art/paint/tiger_art6.webp',
+  tiger: { crit: ['../art/paint/tiger_art2.webp', 24, 22], tear: ['../art/paint/tiger_art8.webp', 7, 55], camp: ['../art/paint/tiger_art3.webp', '../art/paint/tiger_art7.webp'], night: '../art/paint/tiger_art6.webp',
     show: [1, 4, 5, 6].map(n => `../art/paint/tiger_art${n}.webp`),
-    campT: ['นั่งบนลังไม้ พันผ้าที่ข้อมือใหม่ทีละรอบอย่างตั้งใจ แล้วเงยหน้าขึ้นมาสบตาคุณ', 'มาช่วยผูกปมให้หน่อยสิ... มือเดียวมันผูกไม่ถนัด'],
+    campT: ['นั่งพันผ้าที่ข้อมือใหม่ทีละรอบอย่างตั้งใจ แล้วเงยหน้าขึ้นมาสบตาคุณ', 'มาช่วยผูกปมให้หน่อยสิ... มือเดียวมันผูกไม่ถนัด'],
     nightT: 'เอนหลังลงบนเสื้อฮู้ดที่ถอดกองไว้ ยกแขนประสานหลังศีรษะ เหงื่อเป็นเม็ดไหลผ่านรอยแผลเป็นบนหน้าท้อง' },
 };
 /* the woodshed nights: each camp night with him plays the next two panels, panning from his face down */
@@ -3380,7 +3380,7 @@ async function campNight(a) {
     const k = a.show || 0; a.show = k + 2;
     await scene([k, k + 1].flatMap(j => [{ img: A.show[j], art: true, strip: !!A.strip, warm: true, t: SHOW_T[a.id][j][0] }, { who: a.name, t: SHOW_T[a.id][j][1] }])
       .concat(a.show >= A.show.length ? [] : [{ black: true, t: 'เขาดับตะเกียงก่อนจะไปไกลกว่านั้น... "พอก่อน ไว้คืนหน้านะ"' }]));
-  } else if (A.camp) await scene([{ img: A.camp, art: true, port: true, warm: true, t: a.name + A.campT[0] }, { who: a.name, t: A.campT[1] }]);
+  } else if (A.camp) await scene([{ img: [].concat(A.camp)[(a.camps = (a.camps || 0) + 1) % [].concat(A.camp).length], art: true, port: true, warm: true, t: a.name + A.campT[0] }, { who: a.name, t: A.campT[1] }]);
   if (L) await scene([{ img: L.mid, warm: true, t: L.m[0] }, { steam: true, who: a.name, t: L.m[1] },
     { black: true, steam: false, t: 'ไฟมอดลงช้าๆ ไม่มีใครลุกไปเติมฟืน' }, { black: true, t: `ความสนิทกับ ${a.name} <span class="hearts">${heartStr(hearts(a))}</span>` }]);
 }
@@ -3419,7 +3419,7 @@ async function camp() {
 }
 /* ---- gallery & bonds ---- */
 function allCG() { return [...new Set(allCG0())]; }
-function allCG0() { const out = []; Object.values(LOVE).forEach(L => out.push(L.cg[0], L.mid, L.cg[1])); Object.values(ARTS).forEach(A => ['crit', 'tear'].forEach(k => A[k] && out.push(A[k][0])) || ['camp', 'night'].forEach(k => A[k] && out.push(A[k])) || (A.show || []).forEach(x => out.push(x))); return Object.values(BOSS_CG).map(n => `../art/cg/st_boss${n}.png`).concat(['../art/cg/st_intro1.png', '../art/cg/st_intro2.png', '../art/cg/st_intro3.png'], out); }
+function allCG0() { const out = []; Object.values(LOVE).forEach(L => out.push(L.cg[0], L.mid, L.cg[1])); Object.values(ARTS).forEach(A => ['crit', 'tear'].forEach(k => A[k] && out.push(A[k][0])) || ['camp', 'night'].forEach(k => A[k] && out.push(...[].concat(A[k]))) || (A.show || []).forEach(x => out.push(x))); return Object.values(BOSS_CG).map(n => `../art/cg/st_boss${n}.png`).concat(['../art/cg/st_intro1.png', '../art/cg/st_intro2.png', '../art/cg/st_intro3.png'], out); }
 $('#bGallery').onclick = () => {
   let tab = 'spr';
   const draw = () => {
