@@ -1817,7 +1817,7 @@ function fxFist(t) {
   }
 }
 function fxCrush(t, dir = 1) {
-  fxFist(t);
+  sfxSprite('fx_impact', t, { fitW: .5, delay: 520 });
   const el = unitEl(t); if (el) setTimeout(() => { el.classList.remove('squeeze'); void el.offsetWidth; el.classList.add('squeeze'); setTimeout(() => el.classList.remove('squeeze'), 600); }, 520);
   const A = anchorOf(t, 'chest'), x = A.x / PX, y = A.y / PX, w = A.bw / PX, h = A.bh / PX;
   for (let i = 0; i < 20; i++) {                                      // sweat wrung out of him
