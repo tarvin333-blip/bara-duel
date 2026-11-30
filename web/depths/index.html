@@ -150,6 +150,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .u.lunge.h{transform:translateX(26px) scale(1.07)}
 .u.lunge.e{transform:translateX(-26px) scale(1.07)}
 .u.hit .body{animation:hitk .32s}
+@keyframes squeeze{0%{transform:scale(1,1)}35%{transform:scale(.88,1.07)}60%{transform:scale(.91,1.05)}100%{transform:scale(1,1)}}
+.u.squeeze .spb{animation:squeeze .55s ease-out}
 @keyframes hitk{0%{filter:brightness(3) saturate(0)}20%{transform:translateX(-5px)}45%{transform:translateX(4px);filter:none}70%{transform:translateX(-2px)}100%{transform:none}}
 .u.e.hit .body{animation-name:hitke}
 @keyframes hitke{0%{filter:brightness(3) saturate(0)}20%{transform:translateX(5px)}45%{transform:translateX(-4px);filter:none}70%{transform:translateX(2px)}100%{transform:none}}
@@ -1795,6 +1797,27 @@ function fxTwinkle(t) {
   for (let i = 0; i < 26; i++) add({ x: x + (Math.random() - .5) * w, y: y + (Math.random() - .3) * h * .6, vy: -10 - Math.random() * 14, life: .7 + Math.random() * .5, delay: Math.random() * .4,
     draw(p, k, dt) { p.y += p.vy * dt; const c = pal(['#ffffff', '#c8f5d0', '#7fd68e', '#3f8a52'], k); dot(p.x, p.y, 1, c); if ((p.age * 10 | 0) % 2 === 0 && k < .6) { dot(p.x - 1, p.y, 1, c); dot(p.x + 1, p.y, 1, c); dot(p.x, p.y - 1, 1, c); dot(p.x, p.y + 1, 1, c); } } });
 }
+/* a bear hug: rings of pressure close around his chest, his whole body compresses,
+   stitches give way, and the air is forced out of him in a white puff */
+function fxCrush(t) {
+  const el = unitEl(t); if (el) { el.classList.remove('squeeze'); void el.offsetWidth; el.classList.add('squeeze'); setTimeout(() => el.classList.remove('squeeze'), 600); }
+  const A = anchorOf(t, 'chest'), x = A.x / PX, y = A.y / PX, w = A.bw / PX, h = A.bh / PX;
+  for (const side of [-1, 1]) for (let n = 0; n < 5; n++) {        // short pressure lines driving inward from outside him, never covering him
+    const oy = (n - 2) * h * .13;
+    add({ life: .4, delay: n * .03, draw(p, k) { const e = 1 - Math.pow(1 - k, 2), L = 9 * (1 - e * .55), x0 = x + side * (w * (.95 - .28 * e));
+      for (let d = 0; d < L; d++) dot(x0 + side * d, y + oy, 1, pal(['#ffffff', '#ece6d6', '#8b7f66'], k)); } });
+  }
+  for (let i = 0; i < 20; i++) {                                      // sweat wrung out of him
+    const a = Math.random() * Math.PI * 2, sp = 26 + Math.random() * 40;
+    add({ x: x + (Math.random() - .5) * w * .5, y: y + (Math.random() - .5) * h * .4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 18, g: 110, life: .5 + Math.random() * .35, delay: .1 + Math.random() * .14,
+      draw(p, k, dt) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; dot(p.x, p.y, Math.random() < .25 ? 2 : 1, pal(['#ffffff', '#dceaf5', '#9fb3c8', '#5b6f84'], k)); } });
+  }
+  const hd = anchorOf(t, 'head');                                     // the air forced out of him
+  for (let i = 0; i < 9; i++) add({ x: hd.x / PX + (Math.random() - .5) * 5, y: hd.y / PX - 2, vx: (Math.random() - .5) * 7, vy: -8 - Math.random() * 9, life: .55 + Math.random() * .3, delay: .22 + Math.random() * .14,
+    draw(p, k, dt) { p.x += p.vx * dt; p.y += p.vy * dt; dot(p.x, p.y, 1, pal(['#ffffff', '#e8eef5', '#9fb3c8'], k)); } });
+  kick(t.uid, 34, 'belly'); sfx('tear');
+}
+
 async function playFx(u, sk, targets) {
   if (window.SPEED === 0 || !VF.cx) return;
   const kind = fxKind(sk), [k, sub] = kind.split(':'), A = vp(u), dir = u.side === 'h' ? 1 : -1; B.kind = k;
@@ -1822,8 +1845,7 @@ async function playFx(u, sk, targets) {
     if (k === 'pierce') sfxSprite('fx_thrust', t, { fitW: .85, flip: dir < 0, speed: 1.1 });
     if (k === 'charge') sfxSprite('fx_impact', t, { fitW: .7 });
     if (k === 'blunt') sfxSprite('fx_impact', t, { fitW: .6 });
-    if (k === 'grab') sfxSprite('fx_impact', t, { fitW: .5 });
-    if (k === 'grab') { for (const s2 of [-1, 1]) add({ life: .45, draw(p, kk) { const off = (1 - kk) * T.w * .5; for (let i = -8; i <= 8; i++) dot(T.x + s2 * (off + Math.abs(i) * .4), T.y + i * 2, 2, pal(COL.bone, kk)); } }); sfxSprite('detonate', t, { fitW: .5, delay: 200, speed: .6 }); }
+    if (k === 'grab') fxCrush(t);
     if (k === 'heal') { sfxSprite('fx_heal', t, { at: 'center', fitH: .75 }); glow(t, '#7fd68e', 900); }
     if (k === 'buff') {
       const [fx, col] = AURA[sub] || AURA.fury;
