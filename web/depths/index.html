@@ -1543,8 +1543,8 @@ const GRAVE = (() => {
 })();
 
 /* ========================= ATTACK FX ========================= */
-const FX_IC = { hammer: 'blunt', hammerw: 'blunt', fist: 'blunt', hand: 'blunt', wrench: 'blunt', ball: 'blunt', bell: 'blunt', board: 'blunt', staff: 'blunt', dash: 'charge',
-  grab: 'grab', roar: 'roar', axe: 'slash:heavy', sword: 'slash:blade', cleaver: 'slash:heavy', dagger: 'slash:blade', rip: 'slash:claw', stone: 'shot:stone', bow: 'shot:arrow', gun: 'shot:bullet',
+const FX_IC = { hammer: 'blunt', hammerw: 'blunt', fist: 'blunt', hand: 'blunt', wrench: 'blunt', ball: 'blunt', bell: 'blunt', board: 'blunt', staff: 'blunt', dash: 'charge', flask: 'heal:aid', drop: 'magic', fire: 'slash:heavy', door: 'buff:evade',
+  grab: 'grab', roar: 'roar', axe: 'slash:heavy', sword: 'slash:blade', cleaver: 'slash:heavy', dagger: 'pierce', rip: 'slash:claw', stone: 'shot:stone', bow: 'shot:arrow', gun: 'shot:bullet',
   cue: 'shot:stone', rope: 'magic', eye: 'mark', heart: 'heal:comfort', cross: 'heal:aid', banner: 'buff:fury', shield: 'guard', flex: 'buff:fury', swirl: 'buff:evade' };
 const FX_EN = { 'ฟาดโซ่': 'blunt', 'ล่ามโซ่': 'grab', 'เข็มเย็บผิว': 'shot:needle', 'เย็บความทรงจำ': 'dark', 'กระแทกพุง': 'blunt', 'กอดอุ่น': 'heal:comfort', 'ตบซูโม่': 'blunt', 'สะเทือนพื้น': 'quake',
   'เสิร์ฟชาเย็นชา': 'dark', 'จัดระเบียบ': 'buff:fury', 'ทุ่ม': 'blunt', 'ทุบอก': 'roar', 'แย็บ': 'blunt', 'อัปเปอร์คัต': 'blunt', 'ยิงแม่น': 'shot:bullet', 'ยิงกราด': 'shot:bullet',
@@ -1697,6 +1697,29 @@ function glow(u, col, ms = 900) {
 }
 const AURA = { fury: ['fury', '#ff5a1a'], evade: ['evade', '#9fd6ff'], comfort: ['comfort', '#ff8fb8'], aid: ['firstaid', '#9fe0a8'] };
 // --- composite effects per attack type
+/* simple hit marks: a diagonal cut, a thrust glint, a thump, green twinkles — read at a glance, never louder than the men */
+function fxCut(T, dir, heavy) {
+  const L = T.w * (heavy ? .9 : .75);
+  add({ life: .32, draw(p, k) { const g = Math.min(1, k * 3.5), n = Math.round(L * g);
+    for (let i = 0; i < n; i++) { const x = T.x + dir * (L / 2 - i) * .9, y = T.y - L / 2 + i; dot(x, y, heavy ? 3 : 2, pal(['#ffffff', '#ffffff', '#e8dcc0', '#b04040'], k)); } } });
+  burst(T.x, T.y, 6, { dir: dir > 0 ? .8 : Math.PI - .8, spread: .6, speed: 60, life: .25, col: COL.spark });
+}
+function fxThrust(T, dir) {
+  const L = T.w * .9;
+  add({ life: .3, draw(p, k) { const tip = T.x + dir * (L * (Math.min(1, k * 4) - .5));
+    for (let i = 0; i < L * .6; i++) dot(tip - dir * i, T.y, 1, pal(['#ffffff', '#ece6d6', '#8b857a'], k + i / L));
+    if (k > .2) { const r = 6 * (1 - k); for (let a = 0; a < 4; a++) { const an = a * Math.PI / 2 + .4; for (let j = 1; j < r; j++) dot(tip + Math.cos(an) * j, T.y + Math.sin(an) * j, 1, '#ffffff'); } } } });
+}
+function fxThump(T) {
+  [0, .09].forEach((d, i) => add({ life: .26, delay: d, draw(p, k) { const x = T.x + (i ? 5 : -4), y = T.y + (i ? -6 : 3), r = 3 + k * 7;
+    for (let a = 0; a < 8; a++) { const an = a * Math.PI / 4; dot(x + Math.cos(an) * r, y + Math.sin(an) * r, 2, pal(['#ffffff', '#f2d48a', '#e8c27a', '#8a6a2a'], k)); } } }));
+  flashDot(T.x, T.y, 4, .1, COL.bone);
+}
+function fxTwinkle(t) {
+  const A = anchorOf(t, 'center'), x = A.x / PX, y = A.y / PX, w = A.bw / PX * .8, h = A.bh / PX * .8;
+  for (let i = 0; i < 26; i++) add({ x: x + (Math.random() - .5) * w, y: y + (Math.random() - .3) * h * .6, vy: -10 - Math.random() * 14, life: .7 + Math.random() * .5, delay: Math.random() * .4,
+    draw(p, k, dt) { p.y += p.vy * dt; const c = pal(['#ffffff', '#c8f5d0', '#7fd68e', '#3f8a52'], k); dot(p.x, p.y, 1, c); if ((p.age * 10 | 0) % 2 === 0 && k < .6) { dot(p.x - 1, p.y, 1, c); dot(p.x + 1, p.y, 1, c); dot(p.x, p.y - 1, 1, c); dot(p.x, p.y + 1, 1, c); } } });
+}
 async function playFx(u, sk, targets) {
   if (window.SPEED === 0 || !VF.cx) return;
   const kind = fxKind(sk), [k, sub] = kind.split(':'), A = vp(u), dir = u.side === 'h' ? 1 : -1; B.kind = k;
@@ -1707,7 +1730,7 @@ async function playFx(u, sk, targets) {
     else { burst(from.x, from.y, 5, { dir: dir > 0 ? 0 : Math.PI, spread: .8, speed: 50, life: .2, col: sub === 'bullet' ? COL.spark : COL.dust }); if (sub === 'bullet') flashDot(from.x, from.y, 3, .08, COL.spark); sfx(sub === 'arrow' ? 'arrow' : sub === 'bullet' ? 'gun' : 'miss'); }
     await Promise.all(targets.map(t => { const B2 = vp(t); return projectile(from, { x: B2.x, y: B2.y }, k === 'magic' ? .38 : sub === 'bullet' ? .12 : .26, k === 'magic' ? 'orb' : sub, COL.spark); }));
     targets.forEach(t => {
-      if (k === 'magic') sfxSprite('beam_head', t, { fitW: .9 });
+      if (k === 'magic') { const T = vp(t); ring(T.x, T.y, 2, T.w * .35, .35, COL.magic); burst(T.x, T.y, 10, { speed: 50, life: .35, col: COL.magic }); }
       else sfxSprite('detonate', t, { fitW: .55, speed: .6 });
     });
     return;
@@ -1720,16 +1743,15 @@ async function playFx(u, sk, targets) {
   if (k === 'quake') { const y = floorY(); add({ life: .6, draw(p, kk) { for (let x = 0; x < VF.w; x += 2) if (Math.random() < .5 - kk * .4) dot(x, y - R(0, 3), 1, pal(COL.dust, kk)); } }); burst(A.x, y, 30, { dir: -Math.PI / 2, spread: 2.4, speed: 60, g: 160, life: .6, col: COL.dust }); shake(); await sleep(260); return; }
   for (const t of targets) {
     const T = vp(t);
-    if (k === 'slash') {
-      const fx = sub === 'blade' ? 'riposte' : sub === 'claw' ? 'crossclaw' : 'cleave';
-      sfxSprite(fx, t, { fitW: fx === 'cleave' ? 1.05 : .95, flip: dir < 0 });
-      burst(T.x, T.y, 10, { dir: dir > 0 ? -.3 : Math.PI + .3, spread: 1, speed: 70, life: .3, col: COL.spark });
-    }
-    if (k === 'charge') { sfxSprite('crescent', t, { fitW: 1.3, flip: dir < 0 }); burst(T.x, T.y, 14, { speed: 90, life: .3, col: COL.bone }); }
-    if (k === 'blunt') { sfxSprite('detonate', t, { fitW: .8, speed: .6 }); flashDot(T.x, T.y, 6, .12, COL.bone); burst(T.x, T.y, 14, { speed: 110, life: .35, col: COL.bone, size: 2 }); burst(T.x, floorY(), 10, { dir: -Math.PI / 2, spread: 2.4, speed: 40, g: 120, life: .5, col: COL.dust }); }
+    if (k === 'slash') fxCut(T, dir, sub === 'heavy');
+    if (k === 'pierce') fxThrust(T, dir);
+    if (k === 'charge') fxThump(T);
+    if (k === 'blunt') fxThump(T);
+    if (k === 'grab') fxThump(T);
     if (k === 'grab') { for (const s2 of [-1, 1]) add({ life: .45, draw(p, kk) { const off = (1 - kk) * T.w * .5; for (let i = -8; i <= 8; i++) dot(T.x + s2 * (off + Math.abs(i) * .4), T.y + i * 2, 2, pal(COL.bone, kk)); } }); sfxSprite('detonate', t, { fitW: .5, delay: 200, speed: .6 }); }
-    if (k === 'heal' || k === 'buff') {
-      const [fx, col] = AURA[sub] || (k === 'heal' ? AURA.aid : AURA.fury);
+    if (k === 'heal') { fxTwinkle(t); glow(t, '#7fd68e', 900); }
+    if (k === 'buff') {
+      const [fx, col] = AURA[sub] || AURA.fury;
       glow(t, col, 1100);
       sfxSprite(fx, t, { at: 'feet', fitH: .95, back: fx === 'fury', alpha: fx === 'fury' ? .9 : 1 });
     }
