@@ -398,6 +398,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #cgv .pic{height:100%;aspect-ratio:176/128;max-width:62%;background:#000 center/contain no-repeat;image-rendering:pixelated;transition:opacity .5s;border:1px solid var(--line2);flex:none}
 #cgv .pic.port{aspect-ratio:128/180}
 #cgv .pic.art{image-rendering:auto;aspect-ratio:3/4}
+#cgv .pic.strip{aspect-ratio:3/5;background-size:100% auto;background-position:50% 0}
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
 .ci-img{position:absolute;left:16%;width:38%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
@@ -2678,7 +2679,9 @@ function scene(steps) {
       i++; if (i >= steps.length) return close();
       const st = steps[i];
       if (st.black) pic.style.opacity = 0;
-      else if (st.img) { pic.style.opacity = 1; pic.style.backgroundImage = `url(${st.img})`; pic.classList.toggle('port', !!st.port); pic.classList.toggle('art', !!st.art); if (!st.port || st.art) seeCG(st.img); }
+      else if (st.img) { pic.style.opacity = 1; pic.style.backgroundImage = `url(${st.img})`; pic.classList.toggle('port', !!st.port); pic.classList.toggle('art', !!st.art); pic.classList.toggle('strip', !!st.strip);
+        pic.getAnimations().forEach(a => a.cancel()); pic.style.backgroundPosition = '';
+        if (st.strip) pic.animate([{ backgroundPosition: '50% 0%' }, { backgroundPosition: '50% 68%' }], { duration: 6000, delay: 600, easing: 'ease-in-out', fill: 'forwards' }); if (!st.port || st.art) seeCG(st.img); }
       if (st.steam !== undefined) v.classList.toggle('steamy', !!st.steam);
       if (st.warm !== undefined) { $('#app').classList.toggle('warm', !!st.warm); if (st.warm) music('warm'); }
       tx.innerHTML = st.who ? `<b>${st.who}</b>${st.t}` : `<i>${st.t}</i>`; sfx('ui');
@@ -3325,7 +3328,21 @@ function campCuddle(a, b, lv) {
 }
 /* painted art the owner made for a man ([image, focus y% for his face]); cut-ins play once per battle */
 const ARTS = {
-  ben: { crit: ['../art/paint/ben_art2.webp', 4], tear: ['../art/paint/ben_art1.webp', 5], camp: '../art/paint/ben_art3.webp', night: '../art/paint/ben_art4.webp' },
+  ben: { crit: ['../art/paint/ben_art2.webp', 4], tear: ['../art/paint/ben_art1.webp', 5], camp: '../art/paint/ben_art3.webp', night: '../art/paint/ben_art4.webp',
+    show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/ben_s${n}.webp`) },
+};
+/* the woodshed nights: each camp night with him plays the next two panels, panning from his face down */
+const SHOW_T = {
+  ben: [
+    ['เบนพาคุณเลี่ยงออกมาที่โรงเก็บฟืนหลังค่าย แสงตะเกียงลอดหน้าต่างเข้ามาเป็นเส้นสีทอง เขากอดอกยืนพิงเสา', 'ที่นี่เงียบดี... ไม่มีใครตามมาหรอก'],
+    ['เขายกมือเกาท้ายทอย อีกมือล้วงกระเป๋ากางเกง ท่าทางเขินเกินกว่าคนตัวใหญ่ขนาดนั้นควรจะเป็น', 'มองอะไรนักหนา... ผมก็แค่คนตัดไม้ธรรมดานะ'],
+    ['นิ้วหนาๆ ดึงคอเสื้อกล้ามลงช้าๆ จนเห็นขนอกแน่นเป็นแผง เหงื่อเม็ดหนึ่งไหลหายลงไปใต้ผ้า', 'ร้อนเนอะคืนนี้... หรือเพราะนายมองอยู่กันแน่'],
+    ['เขานั่งลงบนลังไม้ เสื้อเชิ้ตลายสก็อตไหลลงจากไหล่ข้างหนึ่ง แต่เขาไม่คิดจะดึงกลับขึ้นไป', 'บอกนะถ้าอยากให้หยุด... เพราะผมไม่อยากหยุดแล้ว'],
+    ['เสื้อกล้ามถูกรั้งขึ้นพ้นหน้าท้อง กระดุมกางเกงหลุดไปเม็ดหนึ่ง เข็มขัดห้อยหลวมอยู่ข้างสะโพก', 'ไหนว่าจะมาคุยกันไง... ทำไมเงียบไปล่ะ'],
+    ['เสื้อตัวสุดท้ายหลุดจากไหล่ เขาจับมันไว้หลวมๆ อีกมือดึงขอบกางเกงต่ำลงเลยแนวขนใต้สะดือ', 'หน้าแดงเชียว... ยังไหวอยู่นะ'],
+    ['เบนเอนหลังพิงเสาไม้ ยกแขนทั้งสองไขว้ไว้หลังศีรษะ ไม่ปิดบังอะไรอีกแล้ว', 'ดูให้พอ... คืนนี้ทั้งตัวผมเป็นของนาย'],
+    ['เขานั่งลงบนลังไม้ ขวานคู่ใจปักอยู่บนตอไม้ข้างตัว แสงตะเกียงไล้ไปทั่วร่างที่ชื้นเหงื่อ', 'มานี่สิ... ไม่ต้องรีบ คืนยังอีกยาว'],
+  ],
 };
 async function cutIn(u, kind, label) {
   const a = ARTS[u.id] && ARTS[u.id][kind]; if (!a || window.SPEED === 0 || window.AUTO || !B) return;
@@ -3347,7 +3364,11 @@ async function campNight(a) {
     { mood: 'warm', dim: .24, t: `แล้วศีรษะหนักๆ ก็เอนมาพิงไหล่คุณ... ${a.name}ไม่ได้หลับ คุณรู้ เพราะลมหายใจของเขาไม่ได้ช้าลงเลย` },
     ...(L ? [] : [{ eyes: 'half', dim: .16, t: 'ไฟมอดลงช้าๆ ไม่มีใครลุกไปเติมฟืน' }, { eyes: 'shut', t: `ความสนิทกับ ${a.name} <span class="hearts">${heartStr(hearts(a))}</span>` }])]);
   const A = ARTS[a.id] || {};
-  if (A.camp) await scene([{ img: A.camp, art: true, port: true, warm: true, t: `${a.name}ปลดกระดุมเสื้อทีละเม็ด ลูบเคราช้าๆ แล้วยิ้มมุมปาก เหมือนรู้ว่าคุณมองอยู่ตั้งแต่แรก` }, { who: a.name, t: '...มองนานแบบนี้ ผมเขินนะ' }]);
+  if (A.show && (a.show || 0) < A.show.length) {
+    const k = a.show || 0; a.show = k + 2;
+    await scene([k, k + 1].flatMap(j => [{ img: A.show[j], art: true, strip: true, warm: true, t: SHOW_T[a.id][j][0] }, { who: a.name, t: SHOW_T[a.id][j][1] }])
+      .concat(a.show >= A.show.length ? [] : [{ black: true, t: 'เขาดับตะเกียงก่อนจะไปไกลกว่านั้น... "พอก่อน ไว้คืนหน้านะ"' }]));
+  } else if (A.camp) await scene([{ img: A.camp, art: true, port: true, warm: true, t: `${a.name}ปลดกระดุมเสื้อทีละเม็ด ลูบเคราช้าๆ แล้วยิ้มมุมปาก เหมือนรู้ว่าคุณมองอยู่ตั้งแต่แรก` }, { who: a.name, t: '...มองนานแบบนี้ ผมเขินนะ' }]);
   if (L) await scene([{ img: L.mid, warm: true, t: L.m[0] }, { steam: true, who: a.name, t: L.m[1] },
     { black: true, steam: false, t: 'ไฟมอดลงช้าๆ ไม่มีใครลุกไปเติมฟืน' }, { black: true, t: `ความสนิทกับ ${a.name} <span class="hearts">${heartStr(hearts(a))}</span>` }]);
 }
@@ -3385,7 +3406,7 @@ async function camp() {
   renderExplore();
 }
 /* ---- gallery & bonds ---- */
-function allCG() { const out = []; Object.values(LOVE).forEach(L => out.push(L.cg[0], L.mid, L.cg[1])); Object.values(ARTS).forEach(A => ['crit', 'tear'].forEach(k => A[k] && out.push(A[k][0])) || ['camp', 'night'].forEach(k => A[k] && out.push(A[k]))); return Object.values(BOSS_CG).map(n => `../art/cg/st_boss${n}.png`).concat(['../art/cg/st_intro1.png', '../art/cg/st_intro2.png', '../art/cg/st_intro3.png'], out); }
+function allCG() { const out = []; Object.values(LOVE).forEach(L => out.push(L.cg[0], L.mid, L.cg[1])); Object.values(ARTS).forEach(A => ['crit', 'tear'].forEach(k => A[k] && out.push(A[k][0])) || ['camp', 'night'].forEach(k => A[k] && out.push(A[k])) || (A.show || []).forEach(x => out.push(x))); return Object.values(BOSS_CG).map(n => `../art/cg/st_boss${n}.png`).concat(['../art/cg/st_intro1.png', '../art/cg/st_intro2.png', '../art/cg/st_intro3.png'], out); }
 $('#bGallery').onclick = () => {
   let tab = 'spr';
   const draw = () => {
