@@ -1,0 +1,23 @@
+{
+ "meta": {
+  "effect_id": "0c244587-7aaa-4196-8b93-dab4b1b16441",
+  "canvas": {
+   "h": 156,
+   "w": 228
+  },
+  "frames": 24,
+  "fps": 16,
+  "loop": false,
+  "anchor": {
+   "x": 0,
+   "y": 0,
+   "kind": "origin"
+  },
+  "message": "Created a 24-frame hand animation: spread fingers reach in from the right, curl inward, and hold a crushing grip. It has tanned shading, dark outlines, joint creases, pale nails, and coarse hand and wrist hair on a transparent background."
+ },
+ "files": {
+  "bd-fx-grip2.gif": "https://api.pixellab.ai/mcp/pixel-tools/e062a501-28f1-414c-a27e-7cc01a4f9ac9/bd-fx-grip2.gif",
+  "bd-fx-grip2.png": "https://api.pixellab.ai/mcp/pixel-tools/e062a501-28f1-414c-a27e-7cc01a4f9ac9/bd-fx-grip2.png",
+  "bd-fx-grip2.json": "https://api.pixellab.ai/mcp/pixel-tools/e062a501-28f1-414c-a27e-7cc01a4f9ac9/bd-fx-grip2.json"
+ }
+}

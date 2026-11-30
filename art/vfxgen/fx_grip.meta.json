@@ -1,0 +1,23 @@
+{
+ "meta": {
+  "effect_id": "acec64f8-bae3-4ad5-9a26-7ad2f2241c16",
+  "canvas": {
+   "h": 40,
+   "w": 56
+  },
+  "frames": 6,
+  "fps": 10,
+  "loop": false,
+  "anchor": {
+   "x": 28,
+   "y": 20,
+   "kind": "origin"
+  },
+  "message": "A huge hand slides in from the right with its fingers spread, then closes into a tight fist over 6 frames on a transparent background. The first frame is cut off at the right edge on purpose, since the arm is entering from off-canvas. It's a simple shape-based hand, so it reads more as a crude silhouette than detailed dark-fantasy pixel art, and the knuckle creases barely show. Try the sliders to adjust it, or ask me to redraw it as hand-drawn pixels for more detail."
+ },
+ "files": {
+  "bd-fx-grip.gif": "https://api.pixellab.ai/mcp/pixel-tools/49e36de4-cb67-4cf3-a6eb-e8a7dc161fb8/bd-fx-grip.gif",
+  "bd-fx-grip.png": "https://api.pixellab.ai/mcp/pixel-tools/49e36de4-cb67-4cf3-a6eb-e8a7dc161fb8/bd-fx-grip.png",
+  "bd-fx-grip.json": "https://api.pixellab.ai/mcp/pixel-tools/49e36de4-cb67-4cf3-a6eb-e8a7dc161fb8/bd-fx-grip.json"
+ }
+}

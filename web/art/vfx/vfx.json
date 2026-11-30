@@ -329,5 +329,13 @@
   "fps": 16,
   "loop": false,
   "name": "fx_magic"
+ },
+ "fx_grip": {
+  "w": 228,
+  "h": 156,
+  "n": 12,
+  "fps": 10,
+  "loop": false,
+  "name": "fx_grip"
  }
 }

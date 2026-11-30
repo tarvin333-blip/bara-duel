@@ -1735,7 +1735,7 @@ function projectile(a, b, dur, kind, col) {
 }
 function hitStop(ms) { return sleep(ms); }
 // --- hand-made PixelLab effects (the user's own library, web/art/vfx/*.png strips) played as crisp DOM sprites
-const VFXM = {"fx_slash":[47,50,8,16],"fx_thrust":[106,37,7,16],"fx_impact":[49,61,12,16],"fx_heal":[40,60,12,12],"fx_magic":[46,42,12,16],"blast":[64,64,16,12],"steam":[64,64,13,10],"detonate":[64,64,12,9],"riposte":[64,64,19,15],"formation":[96,96,16,12],"parry":[64,64,16,13],"toxic":[64,64,8,12],"beam_body":[64,48,16,8],"beam_head":[96,96,16,8],"weak":[66,70,16,16],"weak2":[48,48,10,12],"barrier":[104,112,24,10],"barrier2":[128,128,16,10],"target":[64,64,16,8],"rain":[111,107,16,10],"leaves":[113,108,24,10],"holyhand":[76,109,16,8],"armorbreak":[155,129,24,10],"fist":[80,131,12,14],"poisonfog":[171,63,19,14],"bloodpillar":[96,189,16,8],"whirl":[128,112,24,12],"crossclaw":[62,61,9,16],"crescent":[189,71,16,16],"cleave":[96,96,8,16],"rip":[96,96,10,12],"firstaid":[64,128,12,12],"comfort":[64,128,12,12],"evade":[96,96,8,12],"dread":[64,64,12,12],"weaken":[64,128,12,12],"bleed":[48,48,8,12],"death":[96,128,14,12],"crit":[96,96,9,16],"fury":[64,128,12,12]};
+const VFXM = {"fx_grip":[228,156,12,10],"fx_slash":[47,50,8,16],"fx_thrust":[106,37,7,16],"fx_impact":[49,61,12,16],"fx_heal":[40,60,12,12],"fx_magic":[46,42,12,16],"blast":[64,64,16,12],"steam":[64,64,13,10],"detonate":[64,64,12,9],"riposte":[64,64,19,15],"formation":[96,96,16,12],"parry":[64,64,16,13],"toxic":[64,64,8,12],"beam_body":[64,48,16,8],"beam_head":[96,96,16,8],"weak":[66,70,16,16],"weak2":[48,48,10,12],"barrier":[104,112,24,10],"barrier2":[128,128,16,10],"target":[64,64,16,8],"rain":[111,107,16,10],"leaves":[113,108,24,10],"holyhand":[76,109,16,8],"armorbreak":[155,129,24,10],"fist":[80,131,12,14],"poisonfog":[171,63,19,14],"bloodpillar":[96,189,16,8],"whirl":[128,112,24,12],"crossclaw":[62,61,9,16],"crescent":[189,71,16,16],"cleave":[96,96,8,16],"rip":[96,96,10,12],"firstaid":[64,128,12,12],"comfort":[64,128,12,12],"evade":[96,96,8,12],"dread":[64,64,12,12],"weaken":[64,128,12,12],"bleed":[48,48,8,12],"death":[96,128,14,12],"crit":[96,96,9,16],"fury":[64,128,12,12]};
 Object.keys(VFXM).forEach(k => { const im = new Image(); im.src = `../art/vfx/${k}.png`; });
 // Where a body part of a unit is on the stage, from the sprite's own data (REG regions, FOOT rows) and the foot-alignment transform.
 function anchorOf(u, part = 'chest') {
@@ -1799,14 +1799,10 @@ function fxTwinkle(t) {
 }
 /* a bear hug: rings of pressure close around his chest, his whole body compresses,
    stitches give way, and the air is forced out of him in a white puff */
-function fxCrush(t) {
+function fxCrush(t, dir = 1) {
+  sfxSprite('fx_grip', t, { at: 'center', fitW: 1.0, flip: dir > 0, speed: .6 });
   const el = unitEl(t); if (el) { el.classList.remove('squeeze'); void el.offsetWidth; el.classList.add('squeeze'); setTimeout(() => el.classList.remove('squeeze'), 600); }
   const A = anchorOf(t, 'chest'), x = A.x / PX, y = A.y / PX, w = A.bw / PX, h = A.bh / PX;
-  for (const side of [-1, 1]) for (let n = 0; n < 5; n++) {        // short pressure lines driving inward from outside him, never covering him
-    const oy = (n - 2) * h * .13;
-    add({ life: .4, delay: n * .03, draw(p, k) { const e = 1 - Math.pow(1 - k, 2), L = 9 * (1 - e * .55), x0 = x + side * (w * (.95 - .28 * e));
-      for (let d = 0; d < L; d++) dot(x0 + side * d, y + oy, 1, pal(['#ffffff', '#ece6d6', '#8b7f66'], k)); } });
-  }
   for (let i = 0; i < 20; i++) {                                      // sweat wrung out of him
     const a = Math.random() * Math.PI * 2, sp = 26 + Math.random() * 40;
     add({ x: x + (Math.random() - .5) * w * .5, y: y + (Math.random() - .5) * h * .4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 18, g: 110, life: .5 + Math.random() * .35, delay: .1 + Math.random() * .14,
@@ -1845,7 +1841,7 @@ async function playFx(u, sk, targets) {
     if (k === 'pierce') sfxSprite('fx_thrust', t, { fitW: .85, flip: dir < 0, speed: 1.1 });
     if (k === 'charge') sfxSprite('fx_impact', t, { fitW: .7 });
     if (k === 'blunt') sfxSprite('fx_impact', t, { fitW: .6 });
-    if (k === 'grab') fxCrush(t);
+    if (k === 'grab') fxCrush(t, dir);
     if (k === 'heal') { sfxSprite('fx_heal', t, { at: 'center', fitH: .75 }); glow(t, '#7fd68e', 900); }
     if (k === 'buff') {
       const [fx, col] = AURA[sub] || AURA.fury;
