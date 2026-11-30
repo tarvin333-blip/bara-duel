@@ -7,3 +7,4 @@
 
 ## Painted character sheets
 - `web/art/paint/*` and the pixel sprites made from them (`web/art/dorin_*.png`): character sheets supplied by the owner (made with ChatGPT), cut into stages; the pixel sprite is cut out with rembg and pixelized locally.
+- `web/art/vfx/fx_slash.png`, `fx_thrust.png`, `fx_impact.png`, `fx_heal.png`, `fx_magic.png`: generated with PixelLab /vfx for this project.

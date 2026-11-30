@@ -1,0 +1,3 @@
+fx_heal quote 1 job d607b459-0236-492a-83e9-82c55bafe2b2
+fx_heal done; gens used 6.0 | canvas {'h': 60, 'w': 40} frames 12 fps 12 | anchor {'x': 13, 'y': 30, 'kind': 'origin'}
+  artist: A looping healing effect: soft green twinkling sparkles around a spot, with small green plus signs drifting up through it. Try the Plus count and the sparkle colours on the sliders to make it denser or softer. No body was attached, so it sits on the canvas centre; drop your sprite in to have it surr

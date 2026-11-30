@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "bd-fx-impact 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 1.png",
+   "frame": {
+    "x": 49,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 2.png",
+   "frame": {
+    "x": 98,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 3.png",
+   "frame": {
+    "x": 147,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 4.png",
+   "frame": {
+    "x": 0,
+    "y": 61,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 5.png",
+   "frame": {
+    "x": 49,
+    "y": 61,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 6.png",
+   "frame": {
+    "x": 98,
+    "y": 61,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 7.png",
+   "frame": {
+    "x": 147,
+    "y": 61,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 8.png",
+   "frame": {
+    "x": 0,
+    "y": 122,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 9.png",
+   "frame": {
+    "x": 49,
+    "y": 122,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 10.png",
+   "frame": {
+    "x": 98,
+    "y": 122,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-impact 11.png",
+   "frame": {
+    "x": 147,
+    "y": 122,
+    "w": 49,
+    "h": 61
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 49,
+    "h": 61
+   },
+   "sourceSize": {
+    "w": 49,
+    "h": 61
+   },
+   "pivot": {
+    "x": 0.4897959183673469,
+    "y": 0.39344262295081966
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bd-fx-impact.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 196,
+   "h": 183
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 24,
+   "y": 24
+  },
+  "frameTags": [
+   {
+    "name": "bd-fx-impact",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

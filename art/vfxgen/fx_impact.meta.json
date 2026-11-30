@@ -1,0 +1,23 @@
+{
+ "meta": {
+  "effect_id": "ebecb6f3-64a1-49b1-b0f9-9361dac42046",
+  "canvas": {
+   "h": 61,
+   "w": 49
+  },
+  "frames": 12,
+  "fps": 16,
+  "loop": false,
+  "anchor": {
+   "x": 24,
+   "y": 24,
+   "kind": "origin"
+  },
+  "message": "A quick one-shot hit burst, 12 frames at 16 fps (about 0.75 s): a white-gold comic flash on the first frames, a small round shockwave ring, and golden star sparks popping out and fading. The background is transparent, and the whole effect fits in a 49x61 canvas. To tune it, try the ring size and the star colours on the page, or the flash amount for a harder or softer hit."
+ },
+ "files": {
+  "bd-fx-impact.gif": "https://api.pixellab.ai/mcp/pixel-tools/96ff32b1-450e-4f4d-849c-484268a4ceea/bd-fx-impact.gif",
+  "bd-fx-impact.png": "https://api.pixellab.ai/mcp/pixel-tools/96ff32b1-450e-4f4d-849c-484268a4ceea/bd-fx-impact.png",
+  "bd-fx-impact.json": "https://api.pixellab.ai/mcp/pixel-tools/96ff32b1-450e-4f4d-849c-484268a4ceea/bd-fx-impact.json"
+ }
+}

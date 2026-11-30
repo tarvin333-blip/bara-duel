@@ -1,0 +1,23 @@
+{
+ "meta": {
+  "effect_id": "f0feae60-07a3-4c6b-abf3-d5a0d7564ec3",
+  "canvas": {
+   "h": 37,
+   "w": 106
+  },
+  "frames": 7,
+  "fps": 16,
+  "loop": false,
+  "anchor": {
+   "x": 7,
+   "y": 19,
+   "kind": "origin"
+  },
+  "message": "A quick 7-frame one-shot: a white-blue spear streak stabs right from the left, ends in a four-pointed white glint, with small sparks flying off and the streak fading as it goes. It's on a transparent background. Try the streak's size and colour sliders to make it longer or shorter, and the spark amount to make it busier."
+ },
+ "files": {
+  "bd-fx-thrust.gif": "https://api.pixellab.ai/mcp/pixel-tools/390585e4-65ed-490f-a08d-172799c759c9/bd-fx-thrust.gif",
+  "bd-fx-thrust.png": "https://api.pixellab.ai/mcp/pixel-tools/390585e4-65ed-490f-a08d-172799c759c9/bd-fx-thrust.png",
+  "bd-fx-thrust.json": "https://api.pixellab.ai/mcp/pixel-tools/390585e4-65ed-490f-a08d-172799c759c9/bd-fx-thrust.json"
+ }
+}

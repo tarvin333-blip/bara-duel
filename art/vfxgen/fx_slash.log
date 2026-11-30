@@ -1,0 +1,3 @@
+fx_slash quote 1 job f4681a4e-f998-404e-b084-d44cd234a3c0
+fx_slash done; gens used 6.0 | canvas {'h': 50, 'w': 47} frames 8 fps 16 | anchor {'x': 17, 'y': 20, 'kind': 'origin'}
+  artist: A single diagonal sword slash: a crescent sweeps from top-right down to bottom-left, white-hot in the core and fading to pale gold at the edges, over 8 frames on a transparent background. Its angle is set by the facing slider and its length by the sweep slider; the last frame is blank, so trim it if

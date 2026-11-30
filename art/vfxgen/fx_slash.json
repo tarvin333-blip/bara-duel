@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "bd-fx-slash 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.3617021276595745,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-slash 1.png",
+   "frame": {
+    "x": 47,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.3617021276595745,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-slash 2.png",
+   "frame": {
+    "x": 94,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.3617021276595745,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-slash 3.png",
+   "frame": {
+    "x": 0,
+    "y": 50,
+    "w": 47,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.3617021276595745,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-slash 4.png",
+   "frame": {
+    "x": 47,
+    "y": 50,
+    "w": 47,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.3617021276595745,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-slash 5.png",
+   "frame": {
+    "x": 94,
+    "y": 50,
+    "w": 47,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.3617021276595745,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-slash 6.png",
+   "frame": {
+    "x": 0,
+    "y": 100,
+    "w": 47,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.3617021276595745,
+    "y": 0.4
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-slash 7.png",
+   "frame": {
+    "x": 47,
+    "y": 100,
+    "w": 47,
+    "h": 50
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 47,
+    "h": 50
+   },
+   "sourceSize": {
+    "w": 47,
+    "h": 50
+   },
+   "pivot": {
+    "x": 0.3617021276595745,
+    "y": 0.4
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bd-fx-slash.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 141,
+   "h": 150
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 17,
+   "y": 20
+  },
+  "frameTags": [
+   {
+    "name": "bd-fx-slash",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

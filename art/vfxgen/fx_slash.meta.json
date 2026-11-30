@@ -1,0 +1,23 @@
+{
+ "meta": {
+  "effect_id": "e11adb32-9e54-4948-9c4d-e275dfcf394b",
+  "canvas": {
+   "h": 50,
+   "w": 47
+  },
+  "frames": 8,
+  "fps": 16,
+  "loop": false,
+  "anchor": {
+   "x": 17,
+   "y": 20,
+   "kind": "origin"
+  },
+  "message": "A single diagonal sword slash: a crescent sweeps from top-right down to bottom-left, white-hot in the core and fading to pale gold at the edges, over 8 frames on a transparent background. Its angle is set by the facing slider and its length by the sweep slider; the last frame is blank, so trim it if your game doesn't need the fade-out."
+ },
+ "files": {
+  "bd-fx-slash.gif": "https://api.pixellab.ai/mcp/pixel-tools/bef2437d-eef0-46f7-94c0-0f94af52ade9/bd-fx-slash.gif",
+  "bd-fx-slash.png": "https://api.pixellab.ai/mcp/pixel-tools/bef2437d-eef0-46f7-94c0-0f94af52ade9/bd-fx-slash.png",
+  "bd-fx-slash.json": "https://api.pixellab.ai/mcp/pixel-tools/bef2437d-eef0-46f7-94c0-0f94af52ade9/bd-fx-slash.json"
+ }
+}

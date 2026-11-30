@@ -1,0 +1,209 @@
+{
+ "frames": [
+  {
+   "filename": "bd-fx-thrust 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.0660377358490566,
+    "y": 0.5135135135135135
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-thrust 1.png",
+   "frame": {
+    "x": 106,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.0660377358490566,
+    "y": 0.5135135135135135
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-thrust 2.png",
+   "frame": {
+    "x": 212,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.0660377358490566,
+    "y": 0.5135135135135135
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-thrust 3.png",
+   "frame": {
+    "x": 0,
+    "y": 37,
+    "w": 106,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.0660377358490566,
+    "y": 0.5135135135135135
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-thrust 4.png",
+   "frame": {
+    "x": 106,
+    "y": 37,
+    "w": 106,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.0660377358490566,
+    "y": 0.5135135135135135
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-thrust 5.png",
+   "frame": {
+    "x": 212,
+    "y": 37,
+    "w": 106,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.0660377358490566,
+    "y": 0.5135135135135135
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bd-fx-thrust 6.png",
+   "frame": {
+    "x": 0,
+    "y": 74,
+    "w": 106,
+    "h": 37
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 106,
+    "h": 37
+   },
+   "sourceSize": {
+    "w": 106,
+    "h": 37
+   },
+   "pivot": {
+    "x": 0.0660377358490566,
+    "y": 0.5135135135135135
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bd-fx-thrust.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 318,
+   "h": 111
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 7,
+   "y": 19
+  },
+  "frameTags": [
+   {
+    "name": "bd-fx-thrust",
+    "from": 0,
+    "to": 6,
+    "direction": "forward"
+   }
+  ]
+ }
+}

@@ -1,1 +1,333 @@
-{"blast": {"w": 64, "h": 64, "n": 16, "fps": 12, "loop": false, "name": "Blast"}, "steam": {"w": 64, "h": 64, "n": 13, "fps": 10, "loop": false, "name": "Steam"}, "detonate": {"w": 64, "h": 64, "n": 12, "fps": 9, "loop": false, "name": "Detonate"}, "riposte": {"w": 64, "h": 64, "n": 19, "fps": 15, "loop": false, "name": "Riposte"}, "formation": {"w": 96, "h": 96, "n": 16, "fps": 12, "loop": true, "name": "Formation"}, "parry": {"w": 64, "h": 64, "n": 16, "fps": 13, "loop": false, "name": "Perfect parry"}, "toxic": {"w": 64, "h": 64, "n": 8, "fps": 12, "loop": false, "name": "Toxic Shock"}, "beam_body": {"w": 64, "h": 48, "n": 16, "fps": 8, "loop": true, "name": "Beam Body"}, "beam_head": {"w": 96, "h": 96, "n": 16, "fps": 8, "loop": true, "name": "Beam Head"}, "weak": {"w": 66, "h": 70, "n": 16, "fps": 16, "loop": false, "name": "Weak"}, "weak2": {"w": 48, "h": 48, "n": 10, "fps": 12, "loop": false, "name": "Weak"}, "barrier": {"w": 104, "h": 112, "n": 24, "fps": 10, "loop": false, "name": "Holy hex-panel barrier"}, "barrier2": {"w": 128, "h": 128, "n": 16, "fps": 10, "loop": false, "name": "Holy hex-panel barrier"}, "target": {"w": 64, "h": 64, "n": 16, "fps": 8, "loop": false, "name": "Golden target lock"}, "rain": {"w": 111, "h": 107, "n": 16, "fps": 10, "loop": true, "name": "ฝนตก"}, "leaves": {"w": 113, "h": 108, "n": 24, "fps": 10, "loop": true, "name": "ใบไม้"}, "holyhand": {"w": 76, "h": 109, "n": 16, "fps": 8, "loop": false, "name": "มือศักดิ์สิทธิ์"}, "armorbreak": {"w": 155, "h": 129, "n": 24, "fps": 10, "loop": false, "name": "เกราะแตก"}, "fist": {"w": 80, "h": 131, "n": 12, "fps": 14, "loop": false, "name": "กำปั้น"}, "poisonfog": {"w": 171, "h": 63, "n": 19, "fps": 14, "loop": false, "name": "หมอกพิษ"}, "bloodpillar": {"w": 96, "h": 189, "n": 16, "fps": 8, "loop": false, "name": "เสาเลือด"}, "whirl": {"w": 128, "h": 112, "n": 24, "fps": 12, "loop": false, "name": "น้ำวน"}, "crossclaw": {"w": 62, "h": 61, "n": 9, "fps": 16, "loop": false, "name": "กงเล็บไขว้"}, "crescent": {"w": 189, "h": 71, "n": 16, "fps": 16, "loop": false, "name": "พุ่งวงเดือน"}, "cleave": {"w": 96, "h": 96, "n": 8, "fps": 16, "loop": false, "name": "bd_cleave", "gen": true}, "rip": {"w": 96, "h": 96, "n": 10, "fps": 12, "loop": false, "name": "bd_rip", "gen": true}, "firstaid": {"w": 64, "h": 128, "n": 12, "fps": 12, "loop": false, "name": "bd_firstaid", "gen": true}, "comfort": {"w": 64, "h": 128, "n": 12, "fps": 12, "loop": false, "name": "bd_comfort", "gen": true}, "evade": {"w": 96, "h": 96, "n": 8, "fps": 12, "loop": false, "name": "bd_evade", "gen": true}, "dread": {"w": 64, "h": 64, "n": 12, "fps": 12, "loop": false, "name": "bd_dread", "gen": true}, "weaken": {"w": 64, "h": 128, "n": 12, "fps": 12, "loop": false, "name": "bd_weaken", "gen": true}, "bleed": {"w": 48, "h": 48, "n": 8, "fps": 12, "loop": false, "name": "bd_bleed", "gen": true}, "death": {"w": 96, "h": 128, "n": 14, "fps": 12, "loop": false, "name": "bd_death", "gen": true}, "crit": {"w": 96, "h": 96, "n": 9, "fps": 16, "loop": false, "name": "bd_crit", "gen": true}, "fury": {"w": 64, "h": 128, "n": 12, "fps": 12, "loop": false, "name": "bd_fury", "gen": true}}
+{
+ "blast": {
+  "w": 64,
+  "h": 64,
+  "n": 16,
+  "fps": 12,
+  "loop": false,
+  "name": "Blast"
+ },
+ "steam": {
+  "w": 64,
+  "h": 64,
+  "n": 13,
+  "fps": 10,
+  "loop": false,
+  "name": "Steam"
+ },
+ "detonate": {
+  "w": 64,
+  "h": 64,
+  "n": 12,
+  "fps": 9,
+  "loop": false,
+  "name": "Detonate"
+ },
+ "riposte": {
+  "w": 64,
+  "h": 64,
+  "n": 19,
+  "fps": 15,
+  "loop": false,
+  "name": "Riposte"
+ },
+ "formation": {
+  "w": 96,
+  "h": 96,
+  "n": 16,
+  "fps": 12,
+  "loop": true,
+  "name": "Formation"
+ },
+ "parry": {
+  "w": 64,
+  "h": 64,
+  "n": 16,
+  "fps": 13,
+  "loop": false,
+  "name": "Perfect parry"
+ },
+ "toxic": {
+  "w": 64,
+  "h": 64,
+  "n": 8,
+  "fps": 12,
+  "loop": false,
+  "name": "Toxic Shock"
+ },
+ "beam_body": {
+  "w": 64,
+  "h": 48,
+  "n": 16,
+  "fps": 8,
+  "loop": true,
+  "name": "Beam Body"
+ },
+ "beam_head": {
+  "w": 96,
+  "h": 96,
+  "n": 16,
+  "fps": 8,
+  "loop": true,
+  "name": "Beam Head"
+ },
+ "weak": {
+  "w": 66,
+  "h": 70,
+  "n": 16,
+  "fps": 16,
+  "loop": false,
+  "name": "Weak"
+ },
+ "weak2": {
+  "w": 48,
+  "h": 48,
+  "n": 10,
+  "fps": 12,
+  "loop": false,
+  "name": "Weak"
+ },
+ "barrier": {
+  "w": 104,
+  "h": 112,
+  "n": 24,
+  "fps": 10,
+  "loop": false,
+  "name": "Holy hex-panel barrier"
+ },
+ "barrier2": {
+  "w": 128,
+  "h": 128,
+  "n": 16,
+  "fps": 10,
+  "loop": false,
+  "name": "Holy hex-panel barrier"
+ },
+ "target": {
+  "w": 64,
+  "h": 64,
+  "n": 16,
+  "fps": 8,
+  "loop": false,
+  "name": "Golden target lock"
+ },
+ "rain": {
+  "w": 111,
+  "h": 107,
+  "n": 16,
+  "fps": 10,
+  "loop": true,
+  "name": "\u0e1d\u0e19\u0e15\u0e01"
+ },
+ "leaves": {
+  "w": 113,
+  "h": 108,
+  "n": 24,
+  "fps": 10,
+  "loop": true,
+  "name": "\u0e43\u0e1a\u0e44\u0e21\u0e49"
+ },
+ "holyhand": {
+  "w": 76,
+  "h": 109,
+  "n": 16,
+  "fps": 8,
+  "loop": false,
+  "name": "\u0e21\u0e37\u0e2d\u0e28\u0e31\u0e01\u0e14\u0e34\u0e4c\u0e2a\u0e34\u0e17\u0e18\u0e34\u0e4c"
+ },
+ "armorbreak": {
+  "w": 155,
+  "h": 129,
+  "n": 24,
+  "fps": 10,
+  "loop": false,
+  "name": "\u0e40\u0e01\u0e23\u0e32\u0e30\u0e41\u0e15\u0e01"
+ },
+ "fist": {
+  "w": 80,
+  "h": 131,
+  "n": 12,
+  "fps": 14,
+  "loop": false,
+  "name": "\u0e01\u0e33\u0e1b\u0e31\u0e49\u0e19"
+ },
+ "poisonfog": {
+  "w": 171,
+  "h": 63,
+  "n": 19,
+  "fps": 14,
+  "loop": false,
+  "name": "\u0e2b\u0e21\u0e2d\u0e01\u0e1e\u0e34\u0e29"
+ },
+ "bloodpillar": {
+  "w": 96,
+  "h": 189,
+  "n": 16,
+  "fps": 8,
+  "loop": false,
+  "name": "\u0e40\u0e2a\u0e32\u0e40\u0e25\u0e37\u0e2d\u0e14"
+ },
+ "whirl": {
+  "w": 128,
+  "h": 112,
+  "n": 24,
+  "fps": 12,
+  "loop": false,
+  "name": "\u0e19\u0e49\u0e33\u0e27\u0e19"
+ },
+ "crossclaw": {
+  "w": 62,
+  "h": 61,
+  "n": 9,
+  "fps": 16,
+  "loop": false,
+  "name": "\u0e01\u0e07\u0e40\u0e25\u0e47\u0e1a\u0e44\u0e02\u0e27\u0e49"
+ },
+ "crescent": {
+  "w": 189,
+  "h": 71,
+  "n": 16,
+  "fps": 16,
+  "loop": false,
+  "name": "\u0e1e\u0e38\u0e48\u0e07\u0e27\u0e07\u0e40\u0e14\u0e37\u0e2d\u0e19"
+ },
+ "cleave": {
+  "w": 96,
+  "h": 96,
+  "n": 8,
+  "fps": 16,
+  "loop": false,
+  "name": "bd_cleave",
+  "gen": true
+ },
+ "rip": {
+  "w": 96,
+  "h": 96,
+  "n": 10,
+  "fps": 12,
+  "loop": false,
+  "name": "bd_rip",
+  "gen": true
+ },
+ "firstaid": {
+  "w": 64,
+  "h": 128,
+  "n": 12,
+  "fps": 12,
+  "loop": false,
+  "name": "bd_firstaid",
+  "gen": true
+ },
+ "comfort": {
+  "w": 64,
+  "h": 128,
+  "n": 12,
+  "fps": 12,
+  "loop": false,
+  "name": "bd_comfort",
+  "gen": true
+ },
+ "evade": {
+  "w": 96,
+  "h": 96,
+  "n": 8,
+  "fps": 12,
+  "loop": false,
+  "name": "bd_evade",
+  "gen": true
+ },
+ "dread": {
+  "w": 64,
+  "h": 64,
+  "n": 12,
+  "fps": 12,
+  "loop": false,
+  "name": "bd_dread",
+  "gen": true
+ },
+ "weaken": {
+  "w": 64,
+  "h": 128,
+  "n": 12,
+  "fps": 12,
+  "loop": false,
+  "name": "bd_weaken",
+  "gen": true
+ },
+ "bleed": {
+  "w": 48,
+  "h": 48,
+  "n": 8,
+  "fps": 12,
+  "loop": false,
+  "name": "bd_bleed",
+  "gen": true
+ },
+ "death": {
+  "w": 96,
+  "h": 128,
+  "n": 14,
+  "fps": 12,
+  "loop": false,
+  "name": "bd_death",
+  "gen": true
+ },
+ "crit": {
+  "w": 96,
+  "h": 96,
+  "n": 9,
+  "fps": 16,
+  "loop": false,
+  "name": "bd_crit",
+  "gen": true
+ },
+ "fury": {
+  "w": 64,
+  "h": 128,
+  "n": 12,
+  "fps": 12,
+  "loop": false,
+  "name": "bd_fury",
+  "gen": true
+ },
+ "fx_slash": {
+  "w": 47,
+  "h": 50,
+  "n": 8,
+  "fps": 16,
+  "loop": false,
+  "name": "fx_slash"
+ },
+ "fx_thrust": {
+  "w": 106,
+  "h": 37,
+  "n": 7,
+  "fps": 16,
+  "loop": false,
+  "name": "fx_thrust"
+ },
+ "fx_impact": {
+  "w": 49,
+  "h": 61,
+  "n": 12,
+  "fps": 16,
+  "loop": false,
+  "name": "fx_impact"
+ },
+ "fx_heal": {
+  "w": 40,
+  "h": 60,
+  "n": 12,
+  "fps": 12,
+  "loop": false,
+  "name": "fx_heal"
+ },
+ "fx_magic": {
+  "w": 46,
+  "h": 42,
+  "n": 12,
+  "fps": 16,
+  "loop": false,
+  "name": "fx_magic"
+ }
+}

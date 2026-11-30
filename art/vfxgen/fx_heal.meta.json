@@ -1,0 +1,23 @@
+{
+ "meta": {
+  "effect_id": "a474200d-4053-456c-9f6e-f90d2a5afcf4",
+  "canvas": {
+   "h": 60,
+   "w": 40
+  },
+  "frames": 12,
+  "fps": 12,
+  "loop": true,
+  "anchor": {
+   "x": 13,
+   "y": 30,
+   "kind": "origin"
+  },
+  "message": "A looping healing effect: soft green twinkling sparkles around a spot, with small green plus signs drifting up through it. Try the Plus count and the sparkle colours on the sliders to make it denser or softer. No body was attached, so it sits on the canvas centre; drop your sprite in to have it surround the character."
+ },
+ "files": {
+  "bd-fx-heal.gif": "https://api.pixellab.ai/mcp/pixel-tools/d65752e3-a9bf-47ce-953b-844433cc1a23/bd-fx-heal.gif",
+  "bd-fx-heal.png": "https://api.pixellab.ai/mcp/pixel-tools/d65752e3-a9bf-47ce-953b-844433cc1a23/bd-fx-heal.png",
+  "bd-fx-heal.json": "https://api.pixellab.ai/mcp/pixel-tools/d65752e3-a9bf-47ce-953b-844433cc1a23/bd-fx-heal.json"
+ }
+}

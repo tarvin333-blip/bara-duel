@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "bd-fx-heal 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 1.png",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 2.png",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 3.png",
+   "frame": {
+    "x": 120,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 4.png",
+   "frame": {
+    "x": 0,
+    "y": 60,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 5.png",
+   "frame": {
+    "x": 40,
+    "y": 60,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 6.png",
+   "frame": {
+    "x": 80,
+    "y": 60,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 7.png",
+   "frame": {
+    "x": 120,
+    "y": 60,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 8.png",
+   "frame": {
+    "x": 0,
+    "y": 120,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 9.png",
+   "frame": {
+    "x": 40,
+    "y": 120,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 10.png",
+   "frame": {
+    "x": 80,
+    "y": 120,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "bd-fx-heal 11.png",
+   "frame": {
+    "x": 120,
+    "y": 120,
+    "w": 40,
+    "h": 60
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 60
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 60
+   },
+   "pivot": {
+    "x": 0.325,
+    "y": 0.5
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bd-fx-heal.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 160,
+   "h": 180
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 13,
+   "y": 30
+  },
+  "frameTags": [
+   {
+    "name": "bd-fx-heal",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}
