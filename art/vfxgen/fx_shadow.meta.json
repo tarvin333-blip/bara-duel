@@ -1,0 +1,24 @@
+{
+ "meta": {
+  "effect_id": "ac27ef83-43e2-424b-b1d0-c96adf10cc83",
+  "canvas": {
+   "h": 260,
+   "w": 264
+  },
+  "frames": 60,
+  "fps": 20,
+  "loop": false,
+  "anchor": {
+   "x": 132,
+   "y": 222,
+   "kind": "feet"
+  },
+  "message": "Four translucent black-violet tendrils rise, coil around his waist and legs, tighten, then dissolve into smoke. The rear smoke is intentionally partly hidden behind him, and his original sprite colours are preserved. Try Tendril Thickness and Shadow Density to tune the restraint."
+ },
+ "files": {
+  "bd-fx-shadow.gif": "https://api.pixellab.ai/mcp/pixel-tools/d226bf00-5fa9-4991-b872-e40db9d19e2c/bd-fx-shadow.gif",
+  "bd-fx-shadow.png": "https://api.pixellab.ai/mcp/pixel-tools/d226bf00-5fa9-4991-b872-e40db9d19e2c/bd-fx-shadow.png",
+  "bd-fx-shadow.json": "https://api.pixellab.ai/mcp/pixel-tools/d226bf00-5fa9-4991-b872-e40db9d19e2c/bd-fx-shadow.json",
+  "bd-fx-shadow-game.zip": "https://api.pixellab.ai/mcp/pixel-tools/d226bf00-5fa9-4991-b872-e40db9d19e2c/bd-fx-shadow-game.zip"
+ }
+}

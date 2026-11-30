@@ -1802,22 +1802,25 @@ function fxTwinkle(t) {
 /* the giant fist: PixelLab drew it around a sprite and cut it into the part behind him and the part in front,
    both measured in sprite pixels from his feet ([file, w, h, frames, offset x, offset y]) */
 const FIST = [['fx_fist_behind', 211, 289, 24, -83, -211, '#bFxBack'], ['fx_fist_front', 233, 163, 24, -119, -141, '#bFx']];
-function fxFist(t) {
+// the tower's shadow coils up from the floor around his legs and waist (drawn around a sprite, 1:1 sprite pixels)
+const SHADOW = [['fx_shadow_behind', 112, 142, 30, -57, -119, '#bFxBack'], ['fx_shadow_front', 110, 121, 29, -57, -115, '#bFx']];
+function fxFist(t, parts = FIST, S2 = .72, dur = 1150) {
   const el = unitEl(t), body = el && el.querySelector('.body'); if (!body || window.SPEED === 0) return;
   const F = anchorOf(t, 'feet'), [top, bot] = FOOT[t.id] || [4, 176], k0 = body.offsetWidth / 128 * clamp(166 / (bot - top), 1, 1.28), flip = t.side === 'e';
   // drawn around broad Big Ben; shrink it about his waist (75 sprite px above the feet) so it grips slimmer men without swallowing their neighbours
-  const S2 = .72, k = k0 * S2; F.y -= 75 * k0 * (1 - S2);
-  for (const [name, w, h, n, ox, oy, layer] of FIST) {
+  const k = k0 * S2; F.y -= 75 * k0 * (1 - S2);
+  for (const [name, w, h, n, ox, oy, layer] of parts) {
     const W = w * k, H = h * k, d = document.createElement('div'); d.className = 'vfxs';
     Object.assign(d.style, { left: (flip ? F.x - (ox + w) * k : F.x + ox * k) + 'px', top: (F.y + oy * k) + 'px', width: W + 'px', height: H + 'px',
       backgroundImage: `url(../art/vfx/${name}.png)`, backgroundSize: `${W * n}px ${H}px`, transform: flip ? 'scaleX(-1)' : '' });
+    if (parts === SHADOW) d.style.filter = 'brightness(1.9) saturate(1.3) drop-shadow(0 0 3px #a06bff) drop-shadow(0 0 7px #6a3fc0)';
     $(layer).appendChild(d);
-    d.animate([{ backgroundPosition: '0 0' }, { backgroundPosition: `-${W * n}px 0` }], { duration: 1150, easing: `steps(${n})`, fill: 'forwards' });
-    setTimeout(() => d.remove(), 1200);
+    d.animate([{ backgroundPosition: '0 0' }, { backgroundPosition: `-${W * n}px 0` }], { duration: dur, easing: `steps(${n})`, fill: 'forwards' });
+    setTimeout(() => d.remove(), dur + 50);
   }
 }
 function fxCrush(t, dir = 1) {
-  sfxSprite('fx_impact', t, { fitW: .5, delay: 520 });
+  fxFist(t, SHADOW, 1, 1500); glow(t, '#7a4fd0', 1400);
   const el = unitEl(t); if (el) setTimeout(() => { el.classList.remove('squeeze'); void el.offsetWidth; el.classList.add('squeeze'); setTimeout(() => el.classList.remove('squeeze'), 600); }, 520);
   const A = anchorOf(t, 'chest'), x = A.x / PX, y = A.y / PX, w = A.bw / PX, h = A.bh / PX;
   for (let i = 0; i < 20; i++) {                                      // sweat wrung out of him

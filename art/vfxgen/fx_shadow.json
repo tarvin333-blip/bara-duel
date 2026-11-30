@@ -1,0 +1,1587 @@
+{
+ "frames": [
+  {
+   "filename": "bd-fx-shadow 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 1.png",
+   "frame": {
+    "x": 264,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 2.png",
+   "frame": {
+    "x": 528,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 3.png",
+   "frame": {
+    "x": 792,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 4.png",
+   "frame": {
+    "x": 1056,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 5.png",
+   "frame": {
+    "x": 1320,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 6.png",
+   "frame": {
+    "x": 1584,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 7.png",
+   "frame": {
+    "x": 1848,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 8.png",
+   "frame": {
+    "x": 0,
+    "y": 260,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 9.png",
+   "frame": {
+    "x": 264,
+    "y": 260,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 10.png",
+   "frame": {
+    "x": 528,
+    "y": 260,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 11.png",
+   "frame": {
+    "x": 792,
+    "y": 260,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 12.png",
+   "frame": {
+    "x": 1056,
+    "y": 260,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 13.png",
+   "frame": {
+    "x": 1320,
+    "y": 260,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 14.png",
+   "frame": {
+    "x": 1584,
+    "y": 260,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 15.png",
+   "frame": {
+    "x": 1848,
+    "y": 260,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 16.png",
+   "frame": {
+    "x": 0,
+    "y": 520,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 17.png",
+   "frame": {
+    "x": 264,
+    "y": 520,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 18.png",
+   "frame": {
+    "x": 528,
+    "y": 520,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 19.png",
+   "frame": {
+    "x": 792,
+    "y": 520,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 20.png",
+   "frame": {
+    "x": 1056,
+    "y": 520,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 21.png",
+   "frame": {
+    "x": 1320,
+    "y": 520,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 22.png",
+   "frame": {
+    "x": 1584,
+    "y": 520,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 23.png",
+   "frame": {
+    "x": 1848,
+    "y": 520,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 24.png",
+   "frame": {
+    "x": 0,
+    "y": 780,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 25.png",
+   "frame": {
+    "x": 264,
+    "y": 780,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 26.png",
+   "frame": {
+    "x": 528,
+    "y": 780,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 27.png",
+   "frame": {
+    "x": 792,
+    "y": 780,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 28.png",
+   "frame": {
+    "x": 1056,
+    "y": 780,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 29.png",
+   "frame": {
+    "x": 1320,
+    "y": 780,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 30.png",
+   "frame": {
+    "x": 1584,
+    "y": 780,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 31.png",
+   "frame": {
+    "x": 1848,
+    "y": 780,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 32.png",
+   "frame": {
+    "x": 0,
+    "y": 1040,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 33.png",
+   "frame": {
+    "x": 264,
+    "y": 1040,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 34.png",
+   "frame": {
+    "x": 528,
+    "y": 1040,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 35.png",
+   "frame": {
+    "x": 792,
+    "y": 1040,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 36.png",
+   "frame": {
+    "x": 1056,
+    "y": 1040,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 37.png",
+   "frame": {
+    "x": 1320,
+    "y": 1040,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 38.png",
+   "frame": {
+    "x": 1584,
+    "y": 1040,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 39.png",
+   "frame": {
+    "x": 1848,
+    "y": 1040,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 40.png",
+   "frame": {
+    "x": 0,
+    "y": 1300,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 41.png",
+   "frame": {
+    "x": 264,
+    "y": 1300,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 42.png",
+   "frame": {
+    "x": 528,
+    "y": 1300,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 43.png",
+   "frame": {
+    "x": 792,
+    "y": 1300,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 44.png",
+   "frame": {
+    "x": 1056,
+    "y": 1300,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 45.png",
+   "frame": {
+    "x": 1320,
+    "y": 1300,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 46.png",
+   "frame": {
+    "x": 1584,
+    "y": 1300,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 47.png",
+   "frame": {
+    "x": 1848,
+    "y": 1300,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 48.png",
+   "frame": {
+    "x": 0,
+    "y": 1560,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 49.png",
+   "frame": {
+    "x": 264,
+    "y": 1560,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 50.png",
+   "frame": {
+    "x": 528,
+    "y": 1560,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 51.png",
+   "frame": {
+    "x": 792,
+    "y": 1560,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 52.png",
+   "frame": {
+    "x": 1056,
+    "y": 1560,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 53.png",
+   "frame": {
+    "x": 1320,
+    "y": 1560,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 54.png",
+   "frame": {
+    "x": 1584,
+    "y": 1560,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 55.png",
+   "frame": {
+    "x": 1848,
+    "y": 1560,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 56.png",
+   "frame": {
+    "x": 0,
+    "y": 1820,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 57.png",
+   "frame": {
+    "x": 264,
+    "y": 1820,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 58.png",
+   "frame": {
+    "x": 528,
+    "y": 1820,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-shadow 59.png",
+   "frame": {
+    "x": 792,
+    "y": 1820,
+    "w": 264,
+    "h": 260
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 264,
+    "h": 260
+   },
+   "sourceSize": {
+    "w": 264,
+    "h": 260
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8538461538461538
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bd-fx-shadow.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2112,
+   "h": 2080
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 132,
+   "y": 222
+  },
+  "frameTags": [
+   {
+    "name": "bd-fx-shadow",
+    "from": 0,
+    "to": 59,
+    "direction": "forward"
+   }
+  ]
+ }
+}

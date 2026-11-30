@@ -10,3 +10,4 @@
 - `web/art/vfx/fx_slash.png`, `fx_thrust.png`, `fx_impact.png`, `fx_heal.png`, `fx_magic.png`: generated with PixelLab /vfx for this project.
 - `web/art/vfx/fx_grip.png`: generated with PixelLab /vfx for this project.
 - `web/art/vfx/fx_fist_behind.png`, `fx_fist_front.png`: generated with PixelLab /vfx (game pack, cut into behind/front layers) for this project.
+- `web/art/vfx/fx_shadow_behind.png`, `fx_shadow_front.png`: generated with PixelLab /vfx (game pack) for this project.
