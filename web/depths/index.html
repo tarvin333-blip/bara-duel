@@ -373,6 +373,17 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #narr small{display:block;color:var(--mute);font-size:10.5px;margin-top:2px}
 #banner{position:absolute;left:0;right:0;top:38%;z-index:41;text-align:center;pointer-events:none;opacity:0;transform:scale(.8);transition:all .35s}
 #banner.on{opacity:1;transform:scale(1)}
+.ate{position:absolute;inset:0;z-index:30;cursor:pointer;touch-action:manipulation}
+.ate-at{position:absolute;width:0;height:0}
+.ate .ring,.ate .core,.ate .mash{position:absolute;left:0;top:0;border-radius:50%;transform:translate(-50%,-50%)}
+.ate .ring{width:58px;height:58px;border:3px solid #ffd88a;box-shadow:0 0 10px #ffd88a99}
+.ate .core{width:58px;height:58px;border:2px dashed #ffffffaa}
+.ate .mash{width:54px;height:54px;border:3px solid #ff8fb8;box-shadow:0 0 14px #ff8fb8aa,inset 0 0 12px #ff8fb855;animation:mashp .35s ease-in-out infinite alternate}
+@keyframes mashp{to{transform:translate(-50%,-50%) scale(1.18)}}
+.ate-l{position:absolute;z-index:31;pointer-events:none;left:50%;top:10px;transform:translateX(-50%);white-space:nowrap;font-size:16px;color:#fff3df;padding:8px 40px;background:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);text-shadow:0 2px 0 #000}
+.ate-n{position:absolute;left:0;top:34px;transform:translateX(-50%);font-size:18px;color:#ff8fb8;text-shadow:0 2px 0 #000}
+.ate-bar{position:absolute;left:50%;bottom:10%;width:min(320px,50%);height:6px;transform:translateX(-50%);background:#000a;border:1px solid #ffffff44}.ate-bar i{display:block;height:100%;background:#ff8fb8}
+.ate.perfect .ring{border-color:#fff;box-shadow:0 0 24px #ffd88a}.ate.bad{opacity:.3;transition:opacity .2s}
 #app[data-scr=battle] #banner{top:auto;bottom:4%;padding:6px 0;background:linear-gradient(90deg,transparent,#000e 25%,#000e 75%,transparent)}
 #blog .vael{color:#c9a6ff}
 #banner h2{font-size:42px;color:var(--bone);text-shadow:0 4px 0 #000,0 0 26px #ffffff55}
@@ -876,6 +887,9 @@ function portrait(id, cloth, max, size = 64) {
 
 /* ========================= TUTORIAL ========================= */
 const TIPS = {
+  parry: ['ปัดป้อง · สวนกลับ', 'เวลาศัตรูโจมตีคนของเรา บางครั้งจะมี<b class="bone">วงแหวนหดเข้าหาตัว</b><br>• แตะจอตอนวงใกล้แตะวงใน = <b class="bone">ปัดป้อง</b> โดนเบาลง 60% และผ้าไม่ขาด<br>• แตะตอนวงชนพอดี = <b class="bone">สวนกลับ</b> ไม่โดนเลย แล้วตีคืนทันที<br>• แตะเร็วเกินไป = พลาด โดนเต็ม'],
+  tease: ['กดรัวๆ ตอนเปลือย', 'ตอนฉีกผ้าศัตรูได้ กล้องจะซูมเข้าไป <b class="bone">แตะรัวๆ ที่จุดนั้น</b> ให้มันเด้ง ยิ่งแตะมากยิ่งได้ดาเมจเพิ่ม (สูงสุด +14) แตะครบ 10 ครั้ง คนที่ฉีกได้ความหลงลืมลดลงด้วย'],
+  struggle: ['ดิ้นหนี', 'ถ้าศัตรูถอดคนของเราจนหมด <b class="bone">แตะรัวๆ เพื่อดิ้นหนี</b> ครบ 5 ครั้งความหลงลืมลด · ครบ 10 ครั้งตั้งสติได้ หลบ +15 สามรอบ'],
   town0: ['ค่ายลุงต้น', 'ลุงต้นบอกว่าค่ายนี้ยังร้างอยู่ ห้องต่างๆ ปิดตาย ทุกอย่างจะค่อยๆ ฟื้นขึ้นมาเมื่อพวกคุณลงไปใต้หอแล้วรอดกลับมา<br>แตะ <b class="bone">ออกสำรวจ</b> เพื่อเริ่ม'],
   tigerfight: ['ปลุกเขาให้ตื่น', 'ชายผมแดงถูกสะกดอยู่ <b class="bone">ฆ่าเขาไม่ได้</b> ต้องฉีกชุดเขาจนหมดหน้ากากถึงจะหลุด<br>ท่า <b class="bone">กอดรัด</b> ของเบนทำให้เสื้อปริง่าย · โจมตีแรงๆ ก็ฉีกผ้าได้'],
   embark: ['เตรียมทีม', 'เลือกคนที่จะลงไป (สูงสุด 3) <b class="bone">ตามลำดับแถว</b> คนแรกคือแถว 1 (หน้าสุด ใกล้ศัตรู)<br>• ผู้พิทักษ์/นักบู๊ ควรอยู่หน้า · ผู้นำ/นักซุ่ม ควรอยู่หลัง<br>• เสบียง: น้ำมันตะเกียง เสบียงอาหาร ผ้าพันแผล ซื้อด้วยทองก่อนลง'],
@@ -2321,6 +2335,18 @@ async function applySkill(u, sk, t0) {
     dmg = R(u.dmin, u.dmax) * mult; if (crit) dmg *= 1.5;
     dmg = Math.max(1, Math.round(dmg * (1 - protOf(t))));
   }
+  let parried = 0;
+  if (dmg && !heroAtk && t.side === 'h' && !sk.aoe && !t.dd && ateOn() && chance(.45)) {
+    tipLater('parry');
+    parried = await ateRing(t, 'chest', 900);
+    if (parried === 1) { dmg = Math.max(1, Math.round(dmg * .4)); floater(t, 'ปัดป้อง', '#9fd6ff', 's'); sfxSprite('parry', t, { fitW: .9 }); sfx('miss'); }
+    if (parried === 2) {
+      dmg = 0; floater(t, 'สวนกลับ!', '#ffd88a', 'big'); sfxSprite('parry', t, { fitW: 1 }); sfx('crit'); kick(t.uid, 20, 'pec');
+      await sleep(180); const back = Math.max(1, Math.round(R(t.dmin, t.dmax) * .9 * (1 - protOf(u))));
+      sfxSprite('fx_slash', u, { fitW: .7, flip: true, speed: 1.2 }); floater(u, String(back), '#ffd88a', 'big'); bark(t, 'crit', true);
+      const pa = B.active; B.active = t; dealRaw(u, back); B.active = pa; renderUnits(); return;
+    }
+  }
   if (dmg) {
     const tel = unitEl(t); tel.classList.remove('hit'); void tel.offsetWidth; tel.classList.add('hit');
     await hitStop(crit ? 120 : 55);
@@ -2334,6 +2360,7 @@ async function applySkill(u, sk, t0) {
     if (crit && heroAtk) alive('h').forEach(a => addFade(a, -3, true));
   }
   if (t.corpse) { if (dmg) dealRaw(t, dmg); renderUnits(); return; }
+  if (parried) { if (dmg) dealRaw(t, dmg); renderUnits(); return; }   // a parried blow does not reach the clothes
   const tearP0 = crit ? 1 : sk.tear != null ? Math.max(sk.tear, .3) : (dmg ? Math.min(.6, .22 + dmg / t.hpMax * .9) : 0), tearP = t.side === 'h' ? tearP0 * .5 : tearP0, tough = t.side === "h" ? S.tailor * .12 : 0;
   if (t.cloth > 0 && chance(tearP - (sk.tear === 1 ? 0 : tough))) await tearCloth(t);
   if (t.dead) { renderUnits(); return; }
@@ -2345,6 +2372,38 @@ async function applySkill(u, sk, t0) {
   if (dmg) dealRaw(t, dmg);
   renderUnits();
 }
+/* ---- active-time events: a moment where the player's own finger decides the outcome ----
+   ateRing: a ring closes on a spot; tap anywhere inside the late window to parry, at the very end for a perfect parry (0 miss · 1 parry · 2 perfect)
+   ateMash: a pulsing mark on the spot; tap as fast as you can until the bar runs out (returns the number of taps) */
+const ateOn = () => window.SPEED !== 0 && !window.AUTO && !window.AUTOASK && B && !B.over;
+function ateLayer(u, part, html, label) {
+  const st = $('#bStage'), A = anchorOf(u, part), d = document.createElement('div');
+  d.className = 'ate'; d.innerHTML = `<div class="ate-at" style="left:${A.x}px;top:${A.y}px">${html}</div>`; st.appendChild(d);
+  const l = document.createElement('b'); l.className = 'ate-l'; l.textContent = label; st.parentElement.appendChild(l);   // outside the zoomed stage so it never slides off screen
+  const rm = d.remove.bind(d); d.remove = () => { l.remove(); rm(); }; return d;
+}
+function ateRing(u, part = 'chest', ms = 900) {
+  return new Promise(res => {
+    const d = ateLayer(u, part, '<i class="ring"></i><i class="core"></i>', 'แตะตอนวงแหวนชนวงใน · ปัดป้อง!'), ring = d.querySelector('.ring'), t0 = performance.now();
+    ring.animate([{ transform: 'translate(-50%,-50%) scale(3.2)', opacity: .35 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: ms, easing: 'linear', fill: 'forwards' });
+    let done = false;
+    const end = r => { if (done) return; done = true; d.classList.add(r === 2 ? 'perfect' : r === 1 ? 'ok' : 'bad'); setTimeout(() => d.remove(), 260); res(r); };
+    d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); const k = (performance.now() - t0) / ms; end(k > .86 ? 2 : k > .55 ? 1 : 0); };
+    setTimeout(() => end(0), ms + 90);
+  });
+}
+function ateMash(u, part, ms = 1700, label = 'กดรัวๆ!') {
+  return new Promise(res => {
+    const d = ateLayer(u, part, '<i class="mash"></i><b class="ate-n">0</b>', label), n = d.querySelector('.ate-n');
+    d.insertAdjacentHTML('beforeend', '<div class="ate-bar"><i></i></div>');
+    d.querySelector('.ate-bar i').animate([{ width: '100%' }, { width: '0%' }], { duration: ms, easing: 'linear', fill: 'forwards' });
+    let taps = 0;
+    d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); taps++; n.textContent = taps; kick(u.uid, 16, part === 'crotch' ? 'crotch' : 'pec');
+      const A = anchorOf(u, part); add({ x: A.x / PX, y: A.y / PX, vx: (Math.random() - .5) * 30, vy: -25 - Math.random() * 20, life: .5, draw(p, k, dt) { p.x += p.vx * dt; p.y += p.vy * dt; dot(p.x, p.y, 2, pal(['#ffd0e0', '#ff8fb8', '#b04070'], k)); } });
+      if (taps % 2) sfx('ui'); };
+    setTimeout(() => { d.classList.add('ok'); setTimeout(() => d.remove(), 220); res(taps); }, ms);
+  });
+}
 async function tearCloth(t) {
   if (t.side === 'h') tally(t.uid, 'torn');
   const from = t.cloth; t.cloth--; sfx('tear');
@@ -2353,10 +2412,11 @@ async function tearCloth(t) {
   parts.forEach(p => { const im = document.createElement('img'); im.className = 'shard'; im.src = art(t.id, p);
     im.style.setProperty('--dx', R(-50, 50) + 'px'); im.style.setProperty('--rot', R(-30, 30) + 'deg'); flip.appendChild(im); setTimeout(() => im.remove(), 1000); });
   setSprite(t); sfxSprite('rip', t, { fitW: 1.15 });
-  if (window.SPEED !== 0) { zoomTo(t, 1.16, t.cloth > 0 ? 'chest' : 'crotch'); setTimeout(() => { if (!B.active || B.active !== t) zoomTo(null); }, 950); }
+  const part = t.cloth > 0 ? 'chest' : 'crotch';
+  if (window.SPEED !== 0) { zoomTo(t, 1.16, part); clearTimeout(B.zt); B.zt = setTimeout(() => { if (!B.active || B.active !== t) zoomTo(null); }, 950); }
   const rg = regOf(t.id, t._key || 'A') || {};
   kick(t.uid, 40, rg.butt ? 'butt' : t.cloth ? 'pec' : (rg.crotch ? 'crotch' : 'belly'));
-  floater(t, t.cloth ? 'เสื้อขาด' : 'BARE', '#ece6d6', 's'); tipLater('tear'); bark(t, t.cloth ? 'tear' : 'bare', !t.cloth);
+  if (!(t.side === 'e' && !t.cloth && B.active && B.active.side === 'h' && ateOn())) floater(t, t.cloth ? 'เสื้อขาด' : 'BARE', '#ece6d6', 's'); tipLater('tear'); bark(t, t.cloth ? 'tear' : 'bare', !t.cloth);
   if (!t.cloth) {
     if (t.side === 'h') { narr('bare'); if (!trait(t.ref).show) addFade(t, 8); }
     else if (t.thrall && t.story) { t.dead = true; RUN.joinTiger = true; floater(t, 'ได้สติ', '#a99bd8'); el.classList.add('dying'); setTimeout(() => el.classList.add('gone'), 700); }
@@ -2364,6 +2424,22 @@ async function tearCloth(t) {
     else if (t.warden) { t.remember = true; if (!t.boss) t.fx.push({ k: 'stun' }); floater(t, 'หน้ากากร้าว', '#a99bd8', 's'); }
   }
   renderUnits();
+  // tease: one of ours just bared an enemy (always on the last layer, sometimes on the top) — tap the bared spot fast for bonus damage
+  const atk = B.active;
+  if (t.side === 'e' && !t.dead && atk && atk.side === 'h' && ateOn() && (!t.cloth || chance(.35))) {
+    clearTimeout(B.zt); zoomTo(t, 1.3, part); tipLater('tease');
+    const taps = await ateMash(t, part, 1700, part === 'crotch' ? 'กดรัวๆ ที่เป้า!' : 'กดรัวๆ ที่อก!');
+    zoomTo(null);
+    if (taps) { const bonus = Math.min(14, taps); floater(t, `+${bonus} ยั่ว`, '#ff8fb8', 'big'); dealRaw(t, bonus); if (taps >= 10) addFade(atk, -6, true); }
+  }
+  // struggle: an enemy just stripped one of ours bare — tap to fight it off and keep his head clear
+  else if (t.side === 'h' && !t.cloth && atk && atk.side === 'e' && ateOn()) {
+    clearTimeout(B.zt); zoomTo(t, 1.3, 'crotch'); tipLater('struggle');
+    const taps = await ateMash(t, 'crotch', 1500, 'ดิ้นหนี! กดรัวๆ');
+    zoomTo(null);
+    if (taps >= 10) { addFade(t, -10, true); t.fx.push({ k: 'buff', dodge: 15, t: 3 }); floater(t, 'ตั้งสติได้', '#9fe0a8', 's'); }
+    else if (taps >= 5) { addFade(t, -5, true); floater(t, 'ดิ้นหลุด', '#ece6d6', 's'); }
+  }
 }
 const tally = (uid, k, n = 1) => { if (!RUN || !uid) return; const r = (RUN.st = RUN.st || {})[uid] || (RUN.st[uid] = { dmg: 0, kills: 0, dd: 0, torn: 0 }); r[k] += n; };
 function dealRaw(t, dmg, bleedTick) {
