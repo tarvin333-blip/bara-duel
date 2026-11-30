@@ -84,6 +84,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #modal .box{width:min(680px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:12px 14px}
 .npc{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);background:linear-gradient(90deg,#1a1512,#0d0b0a)}
 .npc .por{width:52px;height:52px}
+.npc .npc-ev{margin-left:auto;flex:none!important;min-height:34px;font-size:12px;padding:0 12px;animation:evp 1.6s ease-in-out infinite}
+@keyframes evp{50%{box-shadow:0 0 0 2px #e8c27a66}}
 .npc-b{min-width:0;font-size:12px}.npc-l{color:var(--ink);font-style:italic;margin-top:2px}
 .hs{display:flex;gap:12px;min-height:0;flex:1}
 .hs-l{width:122px;flex:none;display:flex;flex-direction:column;gap:6px}
@@ -841,7 +843,7 @@ const STORY_IDS = ['tiger', 'dave', 'jay', 'non'];
 const storyLocked = id => STORY_IDS.includes(id) && !(S.flags || {})[id === 'non' ? 'jay' : id];
 function rollRecruits() {
   const have = new Set(S.roster.map(h => h.id).concat(S.dead.map(d => d.id), STORY_IDS.filter(storyLocked), Object.keys(CAST), NPC_IDS));
-  S.recruits = shuffle(ROSTER.filter(r => r.tribe !== 'warden' && !have.has(r.id))).slice(0, 3).map(r => r.id);
+  S.recruits = shuffle(ROSTER.filter(r => r.tribe !== 'warden' && !have.has(r.id))).slice(0, 3 + ((S.npc || {}).gate && S.npc.gate.won ? 1 : 0)).map(r => r.id);
 }
 
 /* ---------------- UI helpers ---------------- */
@@ -1069,20 +1071,120 @@ const NPCCH = (id, pos = 'c') => ({ id, pos, nm: (Object.values(NPC).find(n => n
 const NPC_IDS = Object.values(NPC).map(n => n.id);
 function npcHead(key, arg) {
   const n = NPC[key], L = n.lines(arg);
-  return `<div class="npc"><div class="por" style="${portrait(n.id, 2, 2, 52, n.face)}"></div><div class="npc-b"><div><b class="bone">${n.nm}</b> <span class="dim">${n.role}</span></div><div class="npc-l">“${pick(L)}”</div></div></div>`;
+  return `<div class="npc"><div class="por" style="${portrait(n.id, 2, 2, 52, n.face)}"></div><div class="npc-b"><div><b class="bone">${n.nm}</b> <span class="dim">${n.role}</span></div><div class="npc-l">“${pick(L)}”</div></div>${npcEvBtn(key)}</div>`;
 }
+
+/* ---- keepers' arcs: use their place, they open up, they test you, they come with you ----
+   S.npc[key] = { aff, stage: 0 talk → 1 spar → 2 join → 3 done, won } */
+const npcSt = key => ((S.npc = S.npc || {})[key] = S.npc[key] || { aff: 0, stage: 0, won: false });
+const npcAff = (key, n = 1) => { npcSt(key).aff += n; save(); };
+const ARC = {
+  onsen: { gift: 'สาเกอุ่น 2 ขวด', reward: 'ออนเซ็นลดเหลือ 25 ทองตลอดไป',
+    give: () => { S.items = S.items || {}; S.items.wine = (S.items.wine || 0) + 2; },
+    talk: () => [{ bg: '../art/bg/onsen.png', dim: .4, blur: 0, eyes: 'open', mood: 'warm', steam: 1, ch: NPCCH('ming'), t: 'คืนนั้นเฮียหมิงไม่สับไพ่ เขานั่งมองไอน้ำเงียบๆ ไพ่สำรับเดิมวางคว่ำอยู่ข้างตัว' },
+      { who: 'เฮียหมิง', t: 'โรงอาบน้ำของเฮียข้างบน ชั้นสองเป็นบ่อน... ใครแช่เสร็จก็ขึ้นไปเล่นต่อ' },
+      { who: 'เฮียหมิง', t: 'คืนสุดท้ายเฮียแทงหมดหน้าตัก รวมทั้งโฉนดร้าน แพ้ให้ชายใส่หน้ากากคนหนึ่ง ตื่นมาก็อยู่นี่' },
+      { who: 'เฮียหมิง', t: 'เอาสาเกไปสองขวด ไม่ต้องขอบใจ ถือว่าเฮียซื้อใจลูกค้าประจำ' }],
+    spar: () => [{ bg: '../art/bg/onsen.png', dim: .45, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('ming'), t: 'เฮียหมิงลุกขึ้น ผ้าขนหนูหล่นจากบ่า กล้ามหลังยังแน่นกว่าที่คิด' },
+      { who: 'เฮียหมิง', t: 'มาเล่นเดิมพันกันหน่อยไหม ไม่ใช่ไพ่ เอาหมัดนี่แหละ' },
+      { who: 'เฮียหมิง', t: 'ถ้าพวกเอ็งชนะ ต่อไปเฮียคิดครึ่งราคา ถ้าแพ้... ก็แช่น้ำแก้ช้ำเอา' }],
+    winT: 'เฮียหมิงนั่งลงหัวเราะทั้งที่ยังหอบ "เดิมพันคือเดิมพัน ครึ่งราคาตลอดไป"',
+    join: () => [{ bg: '../art/bg/onsen.png', dim: .42, blur: 0, eyes: 'open', mood: 'warm', steam: 1, ch: NPCCH('ming'), t: 'บ่อน้ำร้อนเดือดปุดๆ อยู่ลำพัง เฮียหมิงยืนรออยู่ที่ประตูค่าย ห่อผ้ามัดไว้ที่หลัง' },
+      { who: 'เฮียหมิง', t: 'บ่อนี้มันต้มตัวเองได้แล้ว เฮียขอลงไปข้างล่างบ้าง' },
+      { who: 'เฮียหมิง', t: 'ชายหน้ากากที่เอาโฉนดเฮียไป... เฮียอยากเห็นหน้ามันอีกสักครั้ง' }] },
+  gym: { gift: 'XP +2 ทุกคนในค่าย', reward: 'ค่าฝึกท่าลด 30% ตลอดไป',
+    give: () => S.roster.forEach(h => { h.xp += 2; h.lvl = Math.min(XP_LV.length - 1, lvOf(h.xp)); }),
+    talk: () => [{ bg: CAMP_BG, dim: .45, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('ek'), t: 'ครูเอกนั่งพลิกคลิปบอร์ดอยู่ริมลาน หน้าแรกเป็นรายชื่อเด็กนักเรียน เขียนด้วยลายมือตัวเล็กๆ' },
+      { who: 'ครูเอก', t: 'ห้อง ม.สาม/สอง สามสิบเอ็ดคน ข้ายังจำชื่อได้ทุกคน' },
+      { who: 'ครูเอก', t: 'กีฬาสีปีนั้นข้าสัญญาว่าจะไปดูทุกคนวิ่ง... แล้วข้าก็หายมาอยู่ที่นี่' },
+      { who: 'ครูเอก', t: 'ไม่เป็นไร ตอนนี้ข้ามีนักเรียนกลุ่มใหม่แล้ว ข้าสอนท่าพื้นฐานให้ทุกคนไปหนึ่งชุด ถือเป็นการบ้าน' }],
+    spar: () => [{ bg: CAMP_BG, dim: .45, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('ek'), t: 'ปรี๊ด! ครูเอกเป่านกหวีดยาว แล้วโยนคลิปบอร์ดทิ้ง' },
+      { who: 'ครูเอก', t: 'สอบภาคปฏิบัติ ส่งมาสามคน ข้าคนเดียว' },
+      { who: 'ครูเอก', t: 'ผ่านแล้วค่าเรียนลดให้ ไม่ผ่านก็กลับไปวิ่งรอบลานใหม่' }],
+    winT: 'ครูเอกยกนิ้วโป้งทั้งที่นอนแผ่อยู่กับพื้น "ผ่าน... เกรดสี่ทุกคน"',
+    join: () => [{ bg: CAMP_BG, dim: .45, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('ek'), t: 'ครูเอกแขวนนกหวีดคืนที่คอ คลิปบอร์ดเหน็บไว้ใต้แขน' },
+      { who: 'ครูเอก', t: 'สอนจากข้างสนามมันไม่พอ ครูต้องลงไปวิ่งกับนักเรียนบ้าง' },
+      { who: 'ครูเอก', t: 'ข้าไปด้วย ใครตกขบวนข้าจะลากกลับมาเอง' }] },
+  gate: { gift: 'น้ำมันตะเกียง 3 ขวด', reward: 'ประตูมิติมีคนหลุดมาเพิ่มสัปดาห์ละ 1',
+    give: () => { S.items = S.items || {}; S.items.oil = (S.items.oil || 0) + 3; },
+    talk: () => [{ bg: CAMP_BG, dim: .3, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('singh'), t: 'ยามสิงห์ปิดไฟฉาย นั่งลงบนขั้นบันไดหินหน้าประตู' },
+      { who: 'ยามสิงห์', t: 'มีคืนหนึ่ง ประตูคายของออกมาที่ไม่ใช่คน' },
+      { who: 'ยามสิงห์', t: 'ข้าตีมันจนกระบองหัก แล้วก็เฝ้าต่อทั้งคืนด้วยมือเปล่า ตั้งแต่นั้นข้าไม่เคยหลับตรงนี้อีกเลย' },
+      { who: 'ยามสิงห์', t: 'เอาน้ำมันไปสามขวด ข้างล่างมืดกว่าที่นี่ ข้าไม่อยากให้ใครเดินชนของแบบนั้นในความมืด' }],
+    spar: () => [{ bg: CAMP_BG, dim: .35, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('singh'), t: 'ยามสิงห์ยืดตัวขึ้นเต็มความสูง กระบองในมือหมุนครึ่งรอบ' },
+      { who: 'ยามสิงห์', t: 'คนที่ข้าส่งเข้าค่าย ข้าต้องรู้ว่าพวกเอ็งปกป้องเขาได้' },
+      { who: 'ยามสิงห์', t: 'มาสิ ผ่านข้าไปให้ได้ก่อน' }],
+    winT: 'ยามสิงห์พยักหน้าช้าๆ "ข้าวางใจได้แล้ว ต่อไปข้าจะเปิดประตูกว้างกว่าเดิม"',
+    join: () => [{ bg: CAMP_BG, dim: .35, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('singh'), t: 'ยามสิงห์ส่งพวงกุญแจประตูให้ลุงต้นถือแทน' },
+      { who: 'ยามสิงห์', t: 'ข้าเฝ้าประตูมานาน จนลืมไปว่าข้าเฝ้าเพื่อใคร' },
+      { who: 'ยามสิงห์', t: 'ต่อไปข้าจะเฝ้าหลังพวกเอ็งแทน' }] },
+  supply: { gift: 'ซุปร้อน ทุกคนความหลงลืม −10', reward: 'เสบียงฟรีเพิ่ม 4 ห่อทุกรอบ',
+    give: () => S.roster.forEach(h => { h.fade = Math.max(0, h.fade - 10); }),
+    talk: () => [{ bg: CAMP_BG, dim: .45, blur: 0, eyes: 'open', mood: 'warm', ch: NPCCH('boon'), t: 'เชฟบุญคนหม้อซุปช้าๆ กลิ่นตะไคร้กับขิงลอยไปทั้งค่าย' },
+      { who: 'เชฟบุญ', t: 'สูตรนี้ของแม่ข้า แม่บอกว่าซุปที่ดีต้องต้มนานกว่าความโกรธ' },
+      { who: 'เชฟบุญ', t: 'ข้าลืมหน้าแม่ไปแล้ว แต่ยังจำรสนี้ได้' },
+      { who: 'เชฟบุญ', t: 'กินซะ ทุกคน ข้าต้มเผื่อแล้ว' }],
+    spar: () => [{ bg: CAMP_BG, dim: .45, blur: 0, eyes: 'open', mood: 'dark', ch: NPCCH('boon'), t: 'เชฟบุญลุกจากลังเสบียง มีดอีโต้ในมือสะท้อนแสงไฟ' },
+      { who: 'เชฟบุญ', t: 'ใครกินข้าวครัวข้าทุกวัน ต้องแข็งแรงพอจะสู้กับคนทำด้วย' },
+      { who: 'เชฟบุญ', t: 'ชนะข้าได้ ข้าจะห่อเสบียงให้เพิ่มทุกรอบ' }],
+    winT: 'เชฟบุญหัวเราะท้องคลอน "ดี กินอิ่มแล้วต่อยหนักจริงๆ"',
+    join: () => [{ bg: CAMP_BG, dim: .45, blur: 0, eyes: 'open', mood: 'warm', ch: NPCCH('boon'), t: 'เชฟบุญมัดหม้อใบเล็กไว้ข้างเอว ข้างหลังสะพายถุงข้าวสาร' },
+      { who: 'เชฟบุญ', t: 'ข้างล่างไม่มีใครหุงข้าวให้พวกเอ็งกิน' },
+      { who: 'เชฟบุญ', t: 'ข้าไปด้วย ครัวที่นี่ลุงต้นดูแลได้' }] },
+};
+// next event waiting at a place, or null: talk at 2 visits, spar at 4 and after the first descents, join after the win
+function npcNext(key) {
+  const n = NPC[key], st = npcSt(key), A = ARC[key]; if (!A) return null;
+  if (st.stage === 0 && st.aff >= 2) return { k: 'talk', t: `${n.nm}มีเรื่องอยากคุย` };
+  if (st.stage === 1 && st.aff >= 4 && (S.prog || 0) >= 2) return { k: 'spar', t: `${n.nm}ท้าประลอง` };
+  if (st.stage === 2 && !S.roster.some(h => h.id === n.id)) return { k: 'join', t: `${n.nm}อยากลงไปด้วย` };
+  return null;
+}
+function npcEvBtn(key) { const e = npcNext(key); return e ? `<button class="btn hi npc-ev" data-k="${key}">${I('ask')} ${e.t}</button>` : ''; }
+function sparFoe(key) {
+  const d = BYID[NPC[key].id], c = CLS[d.tribe], lv = Math.max(1, Math.min(4, (S.unlocked || 1) + 1)), m = 1 + (lv - 1) * .22, cm = clamp(d.outfit, 1, 2);
+  const u = { side: 'e', uid: uid(), id: d.id, name: NPC[key].nm, boss: true, spar: true, size: 1, hpMax: Math.round((c.hp * 2.6 + d.grit * 3) * m), spd: c.spd + 2, dmin: Math.round((c.dmg[0] + 1) * m), dmax: Math.round((c.dmg[1] + d.pow) * m),
+    crit: 8, dodge: c.dodge, acc: 6, prot: c.prot + .05, cloth: cm, clothMax: cm, fx: [], sk: THRALL_SK[d.tribe], role: 'f' };
+  u.hp = u.hpMax; return u;
+}
+async function npcEvent(key) {
+  const e = npcNext(key); if (!e) return;
+  const n = NPC[key], st = npcSt(key), A = ARC[key]; closeModal();
+  if (e.k === 'talk') { await vn(A.talk()); A.give(); st.stage = 1; save(); await ask(n.nm, `ได้รับ: ${A.gift}`, [{ t: 'ขอบคุณ' }]); }
+  if (e.k === 'spar') {
+    await vn(A.spar());
+    const party = await pickHeroes(Math.min(RANKS, S.roster.length), `ประลองกับ${n.nm} · เลือกทีม`); if (!party) return renderTown();
+    party.forEach(h => { h.hp = hStats(h).hpMax; h.dd = false; });
+    RUN = { area: 'prison', len: 'short', party: party.map(h => h.uid), items: {}, light: 100, gold: 0, steps: 0, lost: [], battles: 0, safe: true, spar: true, foes: [sparFoe(key)], freedHunks: [], xp: 0 };
+    $('#bBg').style.backgroundImage = `url(../art/bg/${key === 'onsen' ? 'onsen' : 'camp'}.png)`;
+    const res = await battle(true);
+    party.forEach(h => { h.cloth = h.clothMax; delete h.hp; delete h.dd; delete h.blessed; });
+    RUN = null; show('town');
+    if (res === 'win') { st.won = true; st.stage = 2; save(); await ask('ชนะการประลอง', `${A.winT}<br><b class="bone">ปลดล็อก: ${A.reward}</b>`, [{ t: 'ต่อ' }]); }
+    else await ask('แพ้การประลอง', `${n.nm}ยื่นมือช่วยพยุงลุกขึ้น "ไว้มาใหม่ เตรียมตัวให้ดีกว่านี้"`, [{ t: 'ต่อ' }]);
+  }
+  if (e.k === 'join') {
+    await vn(A.join());
+    const full = S.roster.length >= ROSTER_MAX;
+    if (await ask(n.nm, `${n.nm}อยากร่วมทีม · ร้านของเขายังเปิดตามปกติระหว่างที่อยู่ค่าย<br><span class="dim">ครบ ♥♥♥ จะปลดล็อกค่ำคืนพิเศษ</span>${full ? '<br><span class="red-t">ค่ายเต็ม ไล่ใครออกก่อน</span>' : ''}`, [{ t: 'ไว้ก่อน' }, { t: 'รับเข้าทีม', cls: 'red', dis: full }])) {
+      const h = mkHero(BYID[n.id]); h.love = 4; S.roster.push(h); st.stage = 3; save();
+    }
+  }
+  renderTown();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.npc-ev'); if (b) { e.stopPropagation(); npcEvent(b.dataset.k); } }, true);
 async function npcMeet(key) {
   const n = NPC[key]; S.npcMet = S.npcMet || {}; if (S.npcMet[key] || !n.intro) return;
   S.npcMet[key] = 1; save(); await vn(n.intro());
 }
 $('#bOnsen').onclick = async () => {
   await npcMeet('onsen');
-  const cost = 50;
+  const cost = npcSt('onsen').won ? 25 : 50;
   heroPickModal('ออนเซ็น', `แช่น้ำร้อน ลดความหลงลืม 60 ล้างอาการผิดปกติ · ${cost} ทอง · คนที่แช่ต้องพักหนึ่งรอบ`, async h => {
     if (h.busy === S.week) return;
     if (S.gold < cost) return ask('ทองไม่พอ', 'ต้องมี ' + cost, [{ t: 'ต่อ' }]);
     if (!await ask('แช่ออนเซ็น', `${h.name}: ความหลงลืม ${h.fade} → ${Math.max(0, h.fade - 60)}`, [{ t: 'ยกเลิก' }, { t: `จ่าย ${cost}`, cls: 'hi' }])) return;
-    S.gold -= cost; h.fade = Math.max(0, h.fade - 60); h.mood = null; h.busy = S.week; sfx('heal'); save(); renderTown(); $('#bOnsen').onclick();
+    S.gold -= cost; h.fade = Math.max(0, h.fade - 60); h.mood = null; h.busy = S.week; npcAff('onsen'); sfx('heal'); save(); renderTown(); $('#bOnsen').onclick();
   }, () => '', npcHead('onsen', S.gold));
 };
 $('#bTailor').onclick = () => {
@@ -1119,7 +1221,7 @@ async function trainSkills(h) {
   const i = await ask(`ฝึกท่า · ${h.name}`, `ขั้น 1 ต้อง Lv${SKU_LV[0]} (${SKU_COST[0]} ทอง) · ขั้น 2 ต้อง Lv${SKU_LV[1]} (${SKU_COST[1]} ทอง)<br>${cur.map((s, j) => `${I(s.ic)} <b class="bone">${s.n}</b> ${'◆'.repeat(tierOf(j))}${'◇'.repeat(2 - tierOf(j))}`).join('<br>')}`,
     [{ t: 'กลับ' }, ...ks.map((s, j) => { const t = tierOf(j); return { t: `${s.n} ${t >= 2 ? '(สุดแล้ว)' : `→ ขั้น ${t + 1}`}`, dis: t >= 2 || h.lvl < SKU_LV[t] || S.gold < SKU_COST[t] }; })]);
   if (!i) return $('#bGym').onclick();
-  const j = i - 1, t = tierOf(j), s = ks[j], o = skuOpts(s), cost = SKU_COST[t];
+  const j = i - 1, t = tierOf(j), s = ks[j], o = skuOpts(s), cost = Math.round(SKU_COST[t] * (npcSt('gym').won ? .7 : 1));
   if (t === 0) {
     if (!await ask(s.n, `ขั้น 1: ${o.t1.d}`, [{ t: 'ยกเลิก' }, { t: `จ่าย ${cost}`, cls: 'hi' }])) return trainSkills(h);
     h.sku[j] = 1;
@@ -1128,7 +1230,7 @@ async function trainSkills(h) {
     if (!c) return trainSkills(h);
     h.sku[j] = c === 1 ? 'a' : 'b';
   }
-  S.gold -= cost; sfx('buff'); save(); renderTown(); return trainSkills(h);
+  S.gold -= cost; npcAff('gym'); sfx('buff'); save(); renderTown(); return trainSkills(h);
 }
 $('#bGate').onclick = async () => {
   await npcMeet('gate');
@@ -1139,7 +1241,7 @@ $('#bGate').onclick = async () => {
   b => b.querySelectorAll('.hcard').forEach(el => el.onclick = async () => {
     const d = BYID[el.dataset.u];
     if (!await ask(d.name, `${CLS[d.tribe].n} · พลัง ${d.pow} · อึด ${d.grit}<br><span class="dim">${kit(d).map(s => s.n).join(' · ')}</span>`, [{ t: 'ไม่ล่ะ' }, { t: 'รับเข้าค่าย', cls: 'red', dis: full }])) return;
-    S.roster.push(mkHero(d)); S.recruits = S.recruits.filter(x => x !== d.id); sfx('coin'); save(); renderTown(); $('#bGate').onclick();
+    S.roster.push(mkHero(d)); npcAff('gate'); S.recruits = S.recruits.filter(x => x !== d.id); sfx('coin'); save(); renderTown(); $('#bGate').onclick();
   }));
 };
 function help() {
@@ -1189,7 +1291,7 @@ $('#bEmbark').onclick = async () => {
   const areas = AREAS.slice(0, Math.min(S.unlocked, AREAS.length));
   let area = areas[areas.length - 1].id, len = 'short';
   const party = [], cart = { oil: 3, food: 6, band: 2, sew: 0, wine: 0 };
-  const FREE = { oil: 3, food: 6, band: 2 };   // Uncle Ton's basic pack costs nothing; only extras are paid
+  const FREE = { oil: 3, food: npcSt('supply').won ? 10 : 6, band: 2 };   // Uncle Ton's basic pack costs nothing; only extras are paid
   const costOf = () => SHOP.reduce((s, it) => s + Math.max(0, cart[it.k] - (FREE[it.k] || 0)) * it.p, 0);
   // never start with a pack the camp cannot pay for: trim the default down to what is affordable
   while (costOf() > S.gold) { const k = ['band', 'oil', 'food'].find(k => cart[k] > 0); if (!k) break; cart[k]--; }
@@ -1205,6 +1307,7 @@ $('#bEmbark').onclick = async () => {
       <div><b class="bone">เสบียง</b>${SHOP.map(it => `<div class="item" style="margin-top:4px"><div>${I(it.ic)} <b>${it.n}</b> <span class="dim">${it.p} · ${it.d}</span></div>
         <div class="qty"><button class="btn" data-m="${it.k}">−</button><b style="width:20px;text-align:center">${cart[it.k]}</b><button class="btn" data-p="${it.k}">+</button></div></div>`).join('')}</div>
       ${gift ? `<div class="item" style="border-color:var(--bone)"><div>${I('bowl')} <b class="bone">ลุงต้นยัดห่อผ้าใส่มือ</b> <span class="dim">"เงินหมดก็ต้องกิน" · เสบียง 4 · น้ำมันตะเกียง 1 (ฟรี)</span></div></div>` : ''}
+      ${Object.values(S.items || {}).some(n => n) ? `<div class="item" style="border-color:var(--bone)"><div>${I('pouch')} <b class="bone">ของฝากในค่าย</b> <span class="dim">${SHOP.filter(it => (S.items || {})[it.k]).map(it => `${it.n} ${S.items[it.k]}`).join(' · ')} (ติดตัวไปฟรี)</span></div></div>` : ''}
       <div class="dim" style="font-size:11px">เสบียงพื้นฐานฟรี (น้ำมัน 3 · เสบียง 6 · ผ้าพันแผล 2) · จ่ายเฉพาะที่เอาเพิ่ม</div>
       ${cost > S.gold ? `<div class="red-t" style="font-size:12px">ทองไม่พอ (มี ${S.gold}) · ลดเสบียงด้วยปุ่ม − ก่อนลงไป</div>` : ''}
       </div>
@@ -1221,7 +1324,8 @@ $('#bEmbark').onclick = async () => {
       b.querySelector('#eGo').onclick = async () => {
         const avail = S.roster.filter(h => h.busy !== S.week).length;
         if (party.length < Math.min(RANKS, avail) && !await ask('ทีมไม่ครบ', `ลงไปแค่ ${party.length} คน?`, [{ t: 'กลับไปเลือก' }, { t: 'ลงไปเลย', cls: 'red' }])) return draw();
-        S.gold -= cost; const items = { ...cart }; if (gift) { S.giftWeek = S.week; Object.entries(gift).forEach(([k, n]) => items[k] = (items[k] || 0) + n); }
+        S.gold -= cost; npcAff('supply'); const items = { ...cart };
+        Object.entries(S.items || {}).forEach(([k, n]) => items[k] = (items[k] || 0) + n); S.items = {};   // gifts kept at camp go down with the team if (gift) { S.giftWeek = S.week; Object.entries(gift).forEach(([k, n]) => items[k] = (items[k] || 0) + n); }
         closeModal(); startRun(area, len, party, items);
       };
     });
@@ -2041,9 +2145,9 @@ function battle(boss) {
   return new Promise(resolve => {
     const area = AREAS.find(a => a.id === RUN.area);
     RUN.battles = (RUN.battles || 0) + 1;
-    const units = enemyGroup(area, boss);
+    const units = RUN.foes || enemyGroup(area, boss);
     B = { units: [...partyHeroes().map(mkHU), ...units], round: 0, resolve, boss, over: false, focusH: null, logs: [] };
-    show('battle'); buildBattleDOM(); if (boss) narr('boss');
+    show('battle'); buildBattleDOM(); if (boss && !RUN.spar) narr('boss'); if (RUN.spar) log(`<span class="o">ประลองกับ ${units[0].name} · ไม่มีใครตาย</span>`);
     const f = S.flags || {};
     (async () => {
       setTimeout(() => { const hs = alive('h'); if (hs.length) bark(pick(hs), 'start'); }, 900);
@@ -2197,7 +2301,7 @@ async function finishBattle(res) {
   if (res === 'win') { narr('win'); await banner('ชนะ'); }
   if (res === 'wipe') await banner('พ่ายแพ้', true);
   if (res === 'flee') await banner('หนีสำเร็จ');
-  show('explore'); $('#xParty').dataset.sig = ''; B.resolve(res);
+  if (!RUN.spar) { show('explore'); $('#xParty').dataset.sig = ''; } B.resolve(res);
 }
 async function takeTurn(u) {
   B.active = u; if (u.side === 'h') B.focusH = u; renderUnits();
