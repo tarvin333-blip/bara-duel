@@ -1,0 +1,24 @@
+{
+ "meta": {
+  "effect_id": "f921a147-cdc4-42df-a727-43bd28e1bd71",
+  "canvas": {
+   "h": 295,
+   "w": 253
+  },
+  "frames": 48,
+  "fps": 20,
+  "loop": false,
+  "anchor": {
+   "x": 122,
+   "y": 214,
+   "kind": "feet"
+  },
+  "message": "Made a 2.4-second grab with thick curling fingers, a locking thumb, shaded knuckles, blunt nails, and coarse hair. The fist deliberately hides his waist and belly during the squeeze, while his head, shoulders, and lower legs remain visible. Try the skin colour, hair, and crushing tremor controls."
+ },
+ "files": {
+  "bd-fx-fist.gif": "https://api.pixellab.ai/mcp/pixel-tools/7b126423-3bea-40e4-9693-ab16ef155acf/bd-fx-fist.gif",
+  "bd-fx-fist.png": "https://api.pixellab.ai/mcp/pixel-tools/7b126423-3bea-40e4-9693-ab16ef155acf/bd-fx-fist.png",
+  "bd-fx-fist.json": "https://api.pixellab.ai/mcp/pixel-tools/7b126423-3bea-40e4-9693-ab16ef155acf/bd-fx-fist.json",
+  "bd-fx-fist-game.zip": "https://api.pixellab.ai/mcp/pixel-tools/7b126423-3bea-40e4-9693-ab16ef155acf/bd-fx-fist-game.zip"
+ }
+}

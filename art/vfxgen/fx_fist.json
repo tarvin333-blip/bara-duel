@@ -1,0 +1,1275 @@
+{
+ "frames": [
+  {
+   "filename": "bd-fx-fist 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 1.png",
+   "frame": {
+    "x": 253,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 2.png",
+   "frame": {
+    "x": 506,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 3.png",
+   "frame": {
+    "x": 759,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 4.png",
+   "frame": {
+    "x": 1012,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 5.png",
+   "frame": {
+    "x": 1265,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 6.png",
+   "frame": {
+    "x": 1518,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 7.png",
+   "frame": {
+    "x": 0,
+    "y": 295,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 8.png",
+   "frame": {
+    "x": 253,
+    "y": 295,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 9.png",
+   "frame": {
+    "x": 506,
+    "y": 295,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 10.png",
+   "frame": {
+    "x": 759,
+    "y": 295,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 11.png",
+   "frame": {
+    "x": 1012,
+    "y": 295,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 12.png",
+   "frame": {
+    "x": 1265,
+    "y": 295,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 13.png",
+   "frame": {
+    "x": 1518,
+    "y": 295,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 14.png",
+   "frame": {
+    "x": 0,
+    "y": 590,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 15.png",
+   "frame": {
+    "x": 253,
+    "y": 590,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 16.png",
+   "frame": {
+    "x": 506,
+    "y": 590,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 17.png",
+   "frame": {
+    "x": 759,
+    "y": 590,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 18.png",
+   "frame": {
+    "x": 1012,
+    "y": 590,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 19.png",
+   "frame": {
+    "x": 1265,
+    "y": 590,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 20.png",
+   "frame": {
+    "x": 1518,
+    "y": 590,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 21.png",
+   "frame": {
+    "x": 0,
+    "y": 885,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 22.png",
+   "frame": {
+    "x": 253,
+    "y": 885,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 23.png",
+   "frame": {
+    "x": 506,
+    "y": 885,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 24.png",
+   "frame": {
+    "x": 759,
+    "y": 885,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 25.png",
+   "frame": {
+    "x": 1012,
+    "y": 885,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 26.png",
+   "frame": {
+    "x": 1265,
+    "y": 885,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 27.png",
+   "frame": {
+    "x": 1518,
+    "y": 885,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 28.png",
+   "frame": {
+    "x": 0,
+    "y": 1180,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 29.png",
+   "frame": {
+    "x": 253,
+    "y": 1180,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 30.png",
+   "frame": {
+    "x": 506,
+    "y": 1180,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 31.png",
+   "frame": {
+    "x": 759,
+    "y": 1180,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 32.png",
+   "frame": {
+    "x": 1012,
+    "y": 1180,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 33.png",
+   "frame": {
+    "x": 1265,
+    "y": 1180,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 34.png",
+   "frame": {
+    "x": 1518,
+    "y": 1180,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 35.png",
+   "frame": {
+    "x": 0,
+    "y": 1475,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 36.png",
+   "frame": {
+    "x": 253,
+    "y": 1475,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 37.png",
+   "frame": {
+    "x": 506,
+    "y": 1475,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 38.png",
+   "frame": {
+    "x": 759,
+    "y": 1475,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 39.png",
+   "frame": {
+    "x": 1012,
+    "y": 1475,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 40.png",
+   "frame": {
+    "x": 1265,
+    "y": 1475,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 41.png",
+   "frame": {
+    "x": 1518,
+    "y": 1475,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 42.png",
+   "frame": {
+    "x": 0,
+    "y": 1770,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 43.png",
+   "frame": {
+    "x": 253,
+    "y": 1770,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 44.png",
+   "frame": {
+    "x": 506,
+    "y": 1770,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 45.png",
+   "frame": {
+    "x": 759,
+    "y": 1770,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 46.png",
+   "frame": {
+    "x": 1012,
+    "y": 1770,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  },
+  {
+   "filename": "bd-fx-fist 47.png",
+   "frame": {
+    "x": 1265,
+    "y": 1770,
+    "w": 253,
+    "h": 295
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 295
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 295
+   },
+   "pivot": {
+    "x": 0.48221343873517786,
+    "y": 0.7254237288135593
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bd-fx-fist.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1771,
+   "h": 2065
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "feet",
+   "x": 122,
+   "y": 214
+  },
+  "frameTags": [
+   {
+    "name": "bd-fx-fist",
+    "from": 0,
+    "to": 47,
+    "direction": "forward"
+   }
+  ]
+ }
+}
