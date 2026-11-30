@@ -1735,7 +1735,7 @@ function projectile(a, b, dur, kind, col) {
 }
 function hitStop(ms) { return sleep(ms); }
 // --- hand-made PixelLab effects (the user's own library, web/art/vfx/*.png strips) played as crisp DOM sprites
-const VFXM = {"fx_grip":[228,156,12,10],"fx_slash":[47,50,8,16],"fx_thrust":[106,37,7,16],"fx_impact":[49,61,12,16],"fx_heal":[40,60,12,12],"fx_magic":[46,42,12,16],"blast":[64,64,16,12],"steam":[64,64,13,10],"detonate":[64,64,12,9],"riposte":[64,64,19,15],"formation":[96,96,16,12],"parry":[64,64,16,13],"toxic":[64,64,8,12],"beam_body":[64,48,16,8],"beam_head":[96,96,16,8],"weak":[66,70,16,16],"weak2":[48,48,10,12],"barrier":[104,112,24,10],"barrier2":[128,128,16,10],"target":[64,64,16,8],"rain":[111,107,16,10],"leaves":[113,108,24,10],"holyhand":[76,109,16,8],"armorbreak":[155,129,24,10],"fist":[80,131,12,14],"poisonfog":[171,63,19,14],"bloodpillar":[96,189,16,8],"whirl":[128,112,24,12],"crossclaw":[62,61,9,16],"crescent":[189,71,16,16],"cleave":[96,96,8,16],"rip":[96,96,10,12],"firstaid":[64,128,12,12],"comfort":[64,128,12,12],"evade":[96,96,8,12],"dread":[64,64,12,12],"weaken":[64,128,12,12],"bleed":[48,48,8,12],"death":[96,128,14,12],"crit":[96,96,9,16],"fury":[64,128,12,12]};
+const VFXM = {"fx_grip":[228,156,12,10],"fx_grip_front":[228,156,12,10],"fx_slash":[47,50,8,16],"fx_thrust":[106,37,7,16],"fx_impact":[49,61,12,16],"fx_heal":[40,60,12,12],"fx_magic":[46,42,12,16],"blast":[64,64,16,12],"steam":[64,64,13,10],"detonate":[64,64,12,9],"riposte":[64,64,19,15],"formation":[96,96,16,12],"parry":[64,64,16,13],"toxic":[64,64,8,12],"beam_body":[64,48,16,8],"beam_head":[96,96,16,8],"weak":[66,70,16,16],"weak2":[48,48,10,12],"barrier":[104,112,24,10],"barrier2":[128,128,16,10],"target":[64,64,16,8],"rain":[111,107,16,10],"leaves":[113,108,24,10],"holyhand":[76,109,16,8],"armorbreak":[155,129,24,10],"fist":[80,131,12,14],"poisonfog":[171,63,19,14],"bloodpillar":[96,189,16,8],"whirl":[128,112,24,12],"crossclaw":[62,61,9,16],"crescent":[189,71,16,16],"cleave":[96,96,8,16],"rip":[96,96,10,12],"firstaid":[64,128,12,12],"comfort":[64,128,12,12],"evade":[96,96,8,12],"dread":[64,64,12,12],"weaken":[64,128,12,12],"bleed":[48,48,8,12],"death":[96,128,14,12],"crit":[96,96,9,16],"fury":[64,128,12,12]};
 Object.keys(VFXM).forEach(k => { const im = new Image(); im.src = `../art/vfx/${k}.png`; });
 // Where a body part of a unit is on the stage, from the sprite's own data (REG regions, FOOT rows) and the foot-alignment transform.
 function anchorOf(u, part = 'chest') {
@@ -1800,7 +1800,9 @@ function fxTwinkle(t) {
 /* a bear hug: rings of pressure close around his chest, his whole body compresses,
    stitches give way, and the air is forced out of him in a white puff */
 function fxCrush(t, dir = 1) {
-  sfxSprite('fx_grip', t, { at: 'center', fitW: 1.0, flip: dir > 0, speed: .6 });
+  const G = { at: 'center', fitW: 1.18, flip: dir > 0, speed: .6 };
+  sfxSprite('fx_grip', t, { ...G, back: true });   // palm and wrist behind him
+  sfxSprite('fx_grip_front', t, G);                // the fingers curl in front of him, so he is held, not covered
   const el = unitEl(t); if (el) { el.classList.remove('squeeze'); void el.offsetWidth; el.classList.add('squeeze'); setTimeout(() => el.classList.remove('squeeze'), 600); }
   const A = anchorOf(t, 'chest'), x = A.x / PX, y = A.y / PX, w = A.bw / PX, h = A.bh / PX;
   for (let i = 0; i < 20; i++) {                                      // sweat wrung out of him

@@ -337,5 +337,13 @@
   "fps": 10,
   "loop": false,
   "name": "fx_grip"
+ },
+ "fx_grip_front": {
+  "w": 228,
+  "h": 156,
+  "n": 12,
+  "fps": 10,
+  "loop": false,
+  "name": "fx_grip_front"
  }
 }
