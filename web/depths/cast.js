@@ -116,7 +116,8 @@ Object.assign(CAST.damar, {
   ],
   joined: () => [{ who: 'ดามาร์', t: 'เอาล่ะ ไอ้หนู ต่อจากนี้ใครจะผ่านไปหาเจ้า ต้องผ่านโล่ข้าก่อน' }],
 });
-if (typeof FOOT !== 'undefined') Object.entries(CAST).forEach(([id, C]) => { if (C.foot) FOOT[id] = C.foot; if (C.reg) REG[id] = C.reg.S1; });
+// feet and top of the pixel sprite (art/cards/pixelize.py puts every stage's feet on y=177)
+if (typeof FOOT !== 'undefined') Object.keys(CAST).forEach(id => { FOOT[id] = [3, 177]; });
 
 /* each painted man fights his own way */
 CAST.brannok.kit = [

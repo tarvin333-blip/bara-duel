@@ -143,6 +143,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .u .st{position:absolute;top:-2px;left:0;right:0;display:flex;justify-content:center;gap:1px;z-index:3;color:var(--bone)}
 .u .st .ic{width:13px;height:13px;filter:drop-shadow(0 1px 1px #000);stroke-width:2.2}
 .u .st .ic.r{color:var(--blood2)} .u .st .ic.p{color:var(--fade)}
+#blog .fxl{font-size:11px;line-height:1.3;max-height:3.9em;overflow-y:auto;border-top:1px solid var(--line);padding-top:2px}
+#blog .fxl .ic{width:11px;height:11px;vertical-align:-2px;margin-right:3px}
 .u .cl{position:absolute;bottom:20px;left:0;font-size:9px;color:var(--bone);background:#000b;padding:0 3px;border:1px solid var(--line);z-index:3}
 .u.dd .spb img{filter:grayscale(.7) brightness(.75) drop-shadow(0 0 5px #9b1111)}
 .u.lunge.h{transform:translateX(26px) scale(1.07)}
@@ -444,6 +446,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 <script src="love.js"></script>
 <script src="regions.js"></script>
 <script src="cast.js"></script>
+<script src="cast_px.js"></script>
 <script>
 'use strict';
 /* =========================================================================
@@ -463,8 +466,16 @@ const uid = () => 'u' + (UID++);
 const BYID = Object.fromEntries(ROSTER.map(r => [r.id, r]));
 /* painted cast (cast.js) use four stage images S1-S4 cut to the battle sprite ratio; everyone else is pixel art */
 const castKey = (id, k) => { if (k === 'D') return 'D'; const C = CAST[id], n = { A: 1, A1: 2, B: 4 }[k] || +String(k).slice(1) || 1; return 'S' + Math.min(n, C.stages || 1); };
-const art = (id, k) => CAST[id] ? (k === 'c1' || k === 'c0' ? `../art/cast/${id}_${k}.webp` : `../art/cast/${id}_${castKey(id, k)}.webp`) : `../art/${id}_${k}.png`;
-const regOf = (id, k) => (CAST[id] && CAST[id].reg && CAST[id].reg[castKey(id, k)]) || REG[id];
+// painted men fight as pixel sprites cut from their paintings (art/cards/pixelize.py); their paintings show on cards and sheets
+const art = (id, k) => CAST[id] ? `../art/cast/px/${id}_${k === 'c1' || k === 'c0' ? k : castKey(id, k)}.png` : `../art/${id}_${k}.png`;
+const pxT = (id, key) => (CAST_PX[id] || {})[key] || [1, 0, 0];
+function regOf(id, k) {
+  const C = CAST[id]; if (!C || !C.reg) return REG[id];
+  const key = castKey(id, k), r = C.reg[key]; if (!r) return REG[id];
+  const [K, dx, dy] = pxT(id, key), o = { w: 128, h: 180 };
+  for (const part of ['head', 'pec', 'belly', 'crotch', 'butt']) if (r[part]) { const [x, y, rx, ry] = r[part]; o[part] = [x * K + dx, y * K + dy, rx * K, ry * K]; }
+  return o;
+}
 /* painted character sheets (made by the owner, cut into stages): stage 1 dressed … 4 barely covered */
 const PAINT = { dorin: { area: 'forge', n: 4 } };
 const paint = (id, i) => `../art/paint/${id}_${i}.jpg`;
@@ -821,7 +832,7 @@ function pips(use, tgt) {
 }
 function portrait(id, cloth, max, size = 64) {
   const key = sprKey(cloth, max), rg = regOf(id, key), hd = rg && rg.head ? rg.head : [64, 30], k = size / 34;
-  return `${CAST[id] ? 'image-rendering:auto;' : ''}background-image:url(${art(id, key)});background-size:${128 * k}px ${180 * k}px;background-position:${-(hd[0] * k - size / 2)}px ${-(hd[1] * k - size * .45)}px`;
+  return `background-image:url(${art(id, key)});background-size:${128 * k}px ${180 * k}px;background-position:${-(hd[0] * k - size / 2)}px ${-(hd[1] * k - size * .45)}px`;
 }
 
 /* ========================= TUTORIAL ========================= */
@@ -1409,9 +1420,10 @@ const MEET = {
 /* ---- painted cast: one of them waits in a room of his own zone, once the camp has a story to take him into ---- */
 const castFree = id => !S.roster.some(h => h.id === id) && !S.dead.some(d => d.id === id);
 function placeCast(map, areaId) {
-  const f = S.flags || {}; if (!f.tigerHome) return map;
-  const who = Object.keys(CAST).filter(id => CAST[id].zone === areaId && castFree(id) && !(S.castSkip || []).includes(id));
-  if (!who.length || !chance(.6)) return map;
+  // from the second descent on, a painted man waits in his zone; turning him away only delays him by a few descents
+  if ((S.prog || 0) < 1) return map;
+  const who = Object.keys(CAST).filter(id => CAST[id].zone === areaId && castFree(id) && (S.week || 0) >= ((S.castSkip || {})[id] || 0));
+  if (!who.length || !chance(.85)) return map;
   const rs = Object.values(map.rooms).filter(r => !['entry', 'boss'].includes(r.t) && !r.done);
   if (rs.length) pick(rs).t = 'cast:' + pick(who);
   return map;
@@ -1423,7 +1435,7 @@ async function meetCast(id) {
   const i = await ask(C.short, `${C.th} · ${C.job}<br><span class="dim">${CLS[d.tribe].n} · ${C.role} · ${C.traits.join(' / ')}</span>${full ? '<br><span class="red-t">ค่ายเต็มแล้ว</span>' : ''}`,
     [{ t: 'ไม่ใช่ตอนนี้' }, { t: 'ชวนเข้าค่าย', cls: 'red', dis: full }]);
   if (i === 1) { const h = mkHero(d); S.roster.push(h); save(); if (C.joined) await scene(C.joined()); }
-  else { S.castSkip = (S.castSkip || []).concat(id); save(); }
+  else { if (Array.isArray(S.castSkip) || !S.castSkip) S.castSkip = {}; S.castSkip[id] = (S.week || 0) + 3; save(); }
   renderExplore(); return true;
 }
 async function meetPainted(id) {
@@ -1486,16 +1498,17 @@ function spriteHTML(id, key) { return `<div class="ft" style="${footStyle(id)}">
 function censorBar(id, key) {
   const C = CAST[id]; if (!C || !C.censor) return '';
   const st = +castKey(id, key).slice(1), c = C.censor[st]; if (!c || st !== +String(key).slice(1)) return '';
-  const [cx, cy, w, h, r] = c, X = v => ((v + 34) / 1092 * 100).toFixed(2) + '%', Y = v => (v / 1536 * 100).toFixed(2) + '%';
-  return `<div class="cen" style="left:${X(cx)};top:${Y(cy)};width:${(w / 1092 * 100).toFixed(2)}%;height:${(h / 1536 * 100).toFixed(2)}%;transform:translate(-50%,-50%) rotate(${r}deg)">SECRET</div>`;
+  const [cx, cy, w, h, r] = c, [K, dx, dy] = pxT(id, 'S' + st), U = 128 / 1092;      // card canvas -> painted battle units -> pixel sprite
+  const X = ((cx + 34) * U * K + dx) / 128 * 100, Y = (cy / 1536 * 180 * K + dy) / 180 * 100, Wp = w * U * K / 128 * 100, Hp = h / 1536 * 180 * K / 180 * 100;
+  return `<div class="cen" style="left:${X.toFixed(2)}%;top:${Y.toFixed(2)}%;width:${Wp.toFixed(2)}%;height:${Hp.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${r}deg)">SECRET</div>`;
 }
 function spriteInner(id, key) {
-  const src = art(id, key), a = regOf(id, key), sm = CAST[id] ? ' class="sm"' : '';
+  const src = art(id, key), a = regOf(id, key), sm = '';
   if (!a) return `<div class="spb" data-b="breath"><img${sm} src="${src}" alt=""></div>`;
   const reg = k => { const [cx, cy, rx0, ry0] = a[k], F = .4, rx = rx0 * (1 + F), ry = ry0 * (1 + F);
     return `--cx:${(cx / a.w * 100).toFixed(1)}%;--cy:${(cy / a.h * 100).toFixed(1)}%;--rx:${(rx / a.w * 100).toFixed(1)}%;--ry:${(ry / a.h * 100).toFixed(1)}%;--fe:${(100 / (1 + F) * .85).toFixed(1)}%`; };
   const parts = [a.butt ? 'butt' : 'belly', ...(a.crotch ? ['crotch'] : []), ...(a.butt ? [] : ['pec']), 'head'].filter(k => a[k]);
-  return `<div class="spb" data-b="breath"><img${sm} src="${src}" alt="">${parts.map(k => `<img class="pt${CAST[id] ? ' sm' : ''}" data-b="${k}" src="${src}" style="${reg(k)}" alt="">`).join('')}${censorBar(id, key)}</div>`;
+  return `<div class="spb" data-b="breath"><img${sm} src="${src}" alt="">${parts.map(k => `<img class="pt" data-b="${k}" src="${src}" style="${reg(k)}" alt="">`).join('')}${censorBar(id, key)}</div>`;
 }
 const JIG = new Map();
 function jigBind(key, el, id) {
@@ -2036,6 +2049,25 @@ async function extraAct(x) {
 }
 function syncToHeroes() { B.units.filter(u => u.side === 'h' && !u.dead).forEach(u => { u.ref.hp = u.hp; u.ref.dd = u.dd; u.ref.cloth = u.cloth; }); }
 function syncFromHero(hu) { const h = hu.ref; hu.hp = h.hp; hu.dd = h.dd; hu.cloth = h.cloth; if (h.bleedCure) { hu.fx = hu.fx.filter(f => f.k !== 'bleed'); delete h.bleedCure; } }
+/* what every icon over a man's head means, in words, with turns left */
+function fxDesc(u) {
+  const out = [], left = f => f.t ? ` (${Math.max(1, f.t - 1)} รอบ)` : '';
+  if (u.dd) out.push(`${I('skull', 'r')} ปางตาย: โดนอีกครั้งอาจตาย`);
+  if (!u.cloth) out.push(`${I('flex')} ไม่เหลือผ้า: พลัง +25% แต่ความหลงลืมเพิ่มทุกเทิร์น`);
+  for (const f of u.fx) {
+    if (f.k === 'stun') out.push(`${I('stun')} มึน: ข้ามเทิร์นถัดไป`);
+    if (f.k === 'bleed') out.push(`${I('drop', 'r')} เลือดออก: เสีย HP ${f.v || ''} ทุกเทิร์น${left(f)}`);
+    if (f.k === 'mark') out.push(`${I('mark', 'r')} โดนหมายหัว: รับดาเมจแรงขึ้น 35%${left(f)}`);
+    if (f.k === 'weak') out.push(`${I('down', 'r')} อ่อนแรง: พลังโจมตี −${Math.round((f.v || 0) * 100)}%${left(f)}`);
+    if (f.k === 'guarding') out.push(`${I('shield')} กำลังปกป้องเพื่อน: กันดาเมจ +20%${left(f)}`);
+    if (f.k === 'guarded') out.push(`${I('shield')} มีคนรับแทน${left(f)}`);
+    if (f.k === 'buff') { const p = []; if (f.dmg > 0) p.push(`พลัง +${Math.round(f.dmg * 100)}%`); if (f.dodge) p.push(`หลบ +${f.dodge}`); if (f.acc) p.push(`แม่น +${f.acc}`);
+      out.push(`${I(f.dmg > 0 ? 'fist' : f.dodge ? 'swirl' : 'eye')} บัฟ: ${p.join(' ')}${left(f)}`); }
+  }
+  if (u.side === 'h' && u.ref.mood) out.push(u.ref.mood === 'af' ? `${I('afflict', 'p')} หลงทาง: ความหลงลืมเกินขีด อาจไม่ฟังคำสั่ง` : `${I('sun')} ใจแกร่ง: ตั้งสติได้ เก่งขึ้นชั่วคราว`);
+  if (u.remember || u.thrall) out.push(`${I('mask', 'p')} ถูกสะกด: ฉีกผ้าให้หมดเพื่อปลุกเขา`);
+  return out;
+}
 function onUnitTap(t) {
   if (PI && PI.skill) {
     const ok = PI.mode === 'move' ? moveTargets(PI.u).includes(t) : validTargets(PI.u, PI.skill).includes(t);
@@ -2044,6 +2076,7 @@ function onUnitTap(t) {
   }
   if (t.side === 'h') { B.focusH = t; renderHPanel(); }
   log(`<span class="w">${t.name}</span> แถว ${rankOf(t)} · HP ${t.hp}/${t.hpMax} · กัน ${Math.round(protOf(t) * 100)}% · หลบ ${t.dodge + fxSum(t, 'dodge')}${t.side === 'e' ? ' · <span class="o">' + t.sk.map(s => s.n).join(', ') + '</span>' : ''}`);
+  const fd = fxDesc(t); if (fd.length) { B.logs = B.logs.slice(-1); $('#blog').innerHTML = B.logs.map(l => `<div>${l}</div>`).join('') + `<div class="fxl">${fd.join('<br>')}</div>`; }
 }
 async function commit(t) {
   const p = PI; PI = null; drawSkills();
@@ -2153,11 +2186,11 @@ async function tearCloth(t) {
   const from = t.cloth; t.cloth--; sfx('tear');
   const el = unitEl(t), flip = el.querySelector('.flip');
   const parts = t.clothMax === 1 ? ['c1', 'c0'] : [from === 2 ? 'c1' : 'c0'];
-  parts.forEach(p => { const im = document.createElement('img'); im.className = 'shard' + (CAST[t.id] ? ' sm' : ''); im.src = art(t.id, p);
+  parts.forEach(p => { const im = document.createElement('img'); im.className = 'shard'; im.src = art(t.id, p);
     im.style.setProperty('--dx', R(-50, 50) + 'px'); im.style.setProperty('--rot', R(-30, 30) + 'deg'); flip.appendChild(im); setTimeout(() => im.remove(), 1000); });
   setSprite(t); sfxSprite('rip', t, { fitW: 1.15 });
   if (window.SPEED !== 0) { zoomTo(t, 1.06); setTimeout(() => { if (!B.active || B.active !== t) zoomTo(null); }, 700); }
-  const rg = REG[t.id] || {};
+  const rg = regOf(t.id, t._key || 'A') || {};
   kick(t.uid, 40, rg.butt ? 'butt' : t.cloth ? 'pec' : (rg.crotch ? 'crotch' : 'belly'));
   floater(t, t.cloth ? 'เสื้อขาด' : 'BARE', '#ece6d6', 's'); tipLater('tear'); bark(t, t.cloth ? 'tear' : 'bare', !t.cloth);
   if (!t.cloth) {
@@ -2322,7 +2355,7 @@ function vn(steps) {
     v.querySelectorAll('.vch').forEach(e => e.remove());
     const slots = {};
     const place = (el, c) => {
-      const f = FOOT[c.id] || [4, 176], H = c.close ? 260 : 172, hy = (REG[c.id] && REG[c.id].head) ? REG[c.id].head[1] : f[0] + 16;
+      const f = FOOT[c.id] || [4, 176], H = c.close ? 260 : 172, hy = ((regOf(c.id, c.k || 'A') || {}).head || [0, f[0] + 16])[1];
       const top = c.close ? 32 - hy / 180 * H : 5 - f[0] / 180 * H;
       Object.assign(el.style, { height: H + '%', top: top + '%', left: c.pos === 'l' ? '2%' : c.pos === 'r' ? 'auto' : '50%', right: c.pos === 'r' ? '2%' : 'auto',
         transform: (c.pos === 'c' || !c.pos ? 'translateX(-50%) ' : '') + ((c.flip ?? c.pos === 'r') ? 'scaleX(-1)' : '') });
