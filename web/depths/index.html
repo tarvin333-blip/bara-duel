@@ -396,13 +396,15 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes ateflash{0%,40%{opacity:1}100%{opacity:0}}
 .az{position:absolute;inset:0;z-index:43;cursor:pointer;touch-action:manipulation;background:#0009}
 .az-p{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a0a1a,#0a0306 70%);border:0}
-.az-p img{position:absolute;image-rendering:pixelated;pointer-events:none;transform-origin:var(--ox) var(--oy)}
+.az-p img{position:absolute;image-rendering:pixelated;pointer-events:none;transform-origin:var(--ox) var(--oy);will-change:transform}
+.az-p img.bnc{animation:azb .2s ease-out}@keyframes azb{40%{scale:1.07 .95}75%{scale:.98 1.03}}
+.az .az-h{opacity:0;animation:none}.az .az-h.go{animation:azh .6s ease-out forwards}
 .az-edge{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .az .ate-n{left:50%;top:auto;bottom:16%;font-size:30px;z-index:2}
 .az .ate-bar{bottom:8%;z-index:2}
 .az .ate-l{z-index:2}
 .az-h{position:absolute;z-index:3;pointer-events:none;color:#ff8fb8;font-style:normal;font-size:22px;transform:translate(-50%,-50%);text-shadow:0 2px 0 #000;animation:azh .6s ease-out forwards}
-@keyframes azh{to{transform:translate(-50%,-160%) scale(1.4);opacity:0}}
+@keyframes azh{from{opacity:1;transform:translate(-50%,-50%)}to{transform:translate(-50%,-160%) scale(1.4);opacity:0}}
 .ate.perfect .ring{border-color:#fff;box-shadow:0 0 24px #ffd88a}.ate.bad{opacity:.3;transition:opacity .2s}
 #app[data-scr=battle] #banner{top:auto;bottom:4%;padding:6px 0;background:linear-gradient(90deg,transparent,#000e 25%,#000e 75%,transparent)}
 #blog .vael{color:#c9a6ff}
@@ -2706,12 +2708,13 @@ function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
     p.animate([{ opacity: 0, transform: 'scale(1.25)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' });
     d.querySelector('.ate-bar i').animate([{ width: '100%' }, { width: '0%' }], { duration: ms, easing: 'linear', fill: 'forwards' });
     let taps = 0;
-    d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); taps++; n.textContent = taps; kick(u.uid, 16, part === 'crotch' ? 'crotch' : 'pec');
-      im.animate([{ transform: fl + 'scale(1)' }, { transform: fl + 'scale(1.07,.95)' }, { transform: fl + 'scale(.98,1.03)' }, { transform: fl + 'scale(1)' }], { duration: 220, easing: 'ease-out' });
-      const r = bt.getBoundingClientRect(), h = document.createElement('i'); h.className = 'az-h'; h.textContent = '♥';
-      Object.assign(h.style, { left: e.clientX - r.left + 'px', top: e.clientY - r.top + 'px' }); d.appendChild(h); setTimeout(() => h.remove(), 600);
-      if (taps % 2) sfx('ui'); };
-    setTimeout(() => { d.style.transition = 'opacity .2s'; d.style.opacity = 0; setTimeout(() => d.remove(), 220); res(taps); }, ms);
+    // kept light for phones: one cheap bounce, a small pool of hearts, a sound every third tap
+    const r = bt.getBoundingClientRect(), pool = [...Array(5)].map(() => { const h = document.createElement('i'); h.className = 'az-h'; d.appendChild(h); h.textContent = '♥'; return h; });
+    d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); taps++; n.textContent = taps;
+      im.classList.remove('bnc'); void im.offsetWidth; im.classList.add('bnc');
+      const h = pool[taps % pool.length]; h.style.left = e.clientX - r.left + 'px'; h.style.top = e.clientY - r.top + 'px'; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go');
+      if (taps % 3 === 1) sfx('ui'); };
+    setTimeout(() => { d.onpointerdown = null; if (taps) kick(u.uid, 30, part === 'crotch' ? 'crotch' : 'pec'); d.style.transition = 'opacity .2s'; d.style.opacity = 0; setTimeout(() => d.remove(), 220); res(taps); }, ms);
   });
 }
 async function tearCloth(t) {
@@ -2739,14 +2742,14 @@ async function tearCloth(t) {
   const atk = B.active;
   if (t.side === 'e' && !t.dead && atk && atk.side === 'h' && ateOn() && (!t.cloth || chance(.35))) {
     clearTimeout(B.zt); zoomTo(t, 1.3, part); tipLater('tease');
-    const taps = await ateZoom(t, part, 1900, `กดรัวๆ ที่${part === 'crotch' ? 'เป้า' : rg.pec || rg.belly ? 'อก' : rg.butt ? 'ก้น' : 'อก'}!`);
+    const taps = await ateZoom(t, part, 3000, `กดรัวๆ ที่${part === 'crotch' ? 'เป้า' : rg.pec || rg.belly ? 'อก' : rg.butt ? 'ก้น' : 'อก'}!`);
     zoomTo(null);
     if (taps) { const bonus = Math.min(14, taps); floater(t, `+${bonus} ยั่ว`, '#ff8fb8', 'big'); dealRaw(t, bonus); if (taps >= 10) addFade(atk, -6, true); }
   }
   // struggle: an enemy just stripped one of ours bare — tap to fight it off and keep his head clear
   else if (t.side === 'h' && !t.cloth && atk && atk.side === 'e' && ateOn()) {
     clearTimeout(B.zt); zoomTo(t, 1.3, 'crotch'); tipLater('struggle');
-    const taps = await ateZoom(t, 'crotch', 1700, 'ดิ้นหนี! กดรัวๆ');
+    const taps = await ateZoom(t, 'crotch', 2800, 'ดิ้นหนี! กดรัวๆ');
     zoomTo(null);
     if (taps >= 10) { addFade(t, -10, true); t.fx.push({ k: 'buff', dodge: 15, t: 3 }); floater(t, 'ตั้งสติได้', '#9fe0a8', 's'); }
     else if (taps >= 5) { addFade(t, -5, true); floater(t, 'ดิ้นหลุด', '#ece6d6', 's'); }
@@ -3586,7 +3589,7 @@ async function cutIn(u, kind, label) {
 /* the first rip, in two beats: the shirt strains while the player taps, then it gives and the torn painting snaps in.
    Ripping it before time runs out fires him up (+20% power for 2 turns). */
 async function tearRip(u, d, band, from, fl) {
-  const b2 = ARTS[u.id].tear2, img = d.querySelector('.ci-img'), nm = d.querySelector('.ci-n'), NEED = 8, MS = 2400;
+  const b2 = ARTS[u.id].tear2, img = d.querySelector('.ci-img'), nm = d.querySelector('.ci-n'), NEED = 8, MS = 3200;
   d.style.pointerEvents = 'auto'; d.classList.add('rip');
   nm.innerHTML = 'กดรัวๆ ฉีกเสื้อ!<small>0/' + NEED + '</small>'; const cnt = nm.querySelector('small');
   d.insertAdjacentHTML('beforeend', '<div class="ate-bar ci-bar"><i></i></div>');
