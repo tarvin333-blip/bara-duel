@@ -417,6 +417,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
 .ci-img{position:absolute;left:16%;width:38%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
+.cutin.rip .ci-n small{display:block;font-size:.45em;margin-top:6px;color:#ffd88a;letter-spacing:0}
+.cutin.rip{cursor:pointer;touch-action:manipulation}
+.ci-bar{bottom:24%;z-index:2}.ci-bar i{background:#ffd88a}
+.ci-flash{position:absolute;inset:0;z-index:3;background:#fff;pointer-events:none;animation:ateflash .45s ease-out forwards}
+.cutin .az-h{z-index:4}
 .ci-n{position:absolute;right:10%;top:50%;transform:translateY(-50%) skewX(10deg);font:900 clamp(22px,4vw,40px)/1 var(--hd,serif);color:#fff3df;text-shadow:0 3px 0 #000,0 0 18px #ff5a1a88;letter-spacing:.04em}
 #grade{position:absolute;inset:0;z-index:30;pointer-events:none}
 #grade::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0e1a66,transparent 38%,transparent 66%,#1a050566);mix-blend-mode:multiply;transition:opacity 1s}
@@ -3378,17 +3383,17 @@ function campCuddle(a, b, lv) {
 }
 /* painted art the owner made for a man ([image, focus y% for his face]); cut-ins play once per battle */
 const ARTS = {
-  ben: { crit: ['../art/paint/ben_art2.webp', 4], tear: ['../art/paint/ben_art1.webp', 5], camp: '../art/paint/ben_art3.webp', night: '../art/paint/ben_art4.webp',
+  ben: { crit: ['../art/paint/ben_art2.webp', 4], tear: ['../art/paint/ben_art1.webp', 5], tear2: ['../art/paint/ben_art3.webp', 4, 45], camp: '../art/paint/ben_art3.webp', night: '../art/paint/ben_art4.webp',
     show: [1, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/ben_s${n}.webp`), strip: true,
     campT: ['ปลดกระดุมเสื้อทีละเม็ด ลูบเคราช้าๆ แล้วยิ้มมุมปาก เหมือนรู้ว่าคุณมองอยู่ตั้งแต่แรก', '...มองนานแบบนี้ ผมเขินนะ'],
     nightT: 'นั่งพิงโซฟาหนังเก่าในมุมมืดของค่าย เสื้อพาดไหล่ไว้ข้างเดียว มือหนาวางนิ่งบนหัวเข็มขัด' },
-  tiger: { crit: ['../art/paint/tiger_art2.webp', 24, 22, 1], tear: ['../art/paint/tiger_art8.webp', 7, 55, 1], camp: ['../art/paint/tiger_art7.webp', '../art/paint/tiger_art4.webp', '../art/paint/tiger_art5.webp'], night: '../art/paint/tiger_art6.webp',
+  tiger: { crit: ['../art/paint/tiger_art2.webp', 24, 22, 1], tear: ['../art/paint/tiger_art4.webp', 6, 52], tear2: ['../art/paint/tiger_art8.webp', 7, 55, 1], camp: ['../art/paint/tiger_art7.webp', '../art/paint/tiger_art4.webp', '../art/paint/tiger_art5.webp'], night: '../art/paint/tiger_art6.webp',
     show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/tiger_s${n}.webp`),
     campT: [['นั่งพันผ้าที่ข้อมือใหม่ทีละรอบอย่างตั้งใจ แล้วเงยหน้าขึ้นมาสบตาคุณ', 'มาช่วยผูกปมให้หน่อยสิ... มือเดียวมันผูกไม่ถนัด'],
       ['หันหลังให้ข้างกองไฟ เกี่ยวนิ้วดึงฮู้ดขึ้นพ้นไหล่ แล้วเหลียวมามองข้ามไหล่ช้าๆ', 'จ้องแผ่นหลังผมอยู่ใช่ไหม... รู้นะ'],
       ['พิงเสาไม้ เสื้อฮู้ดพาดบ่า เงยหน้ามองเพดาน ขาข้างหนึ่งงอยันเสาไว้', 'ไฟอุ่นดีนะคืนนี้... มายืนใกล้ๆ กันก็ได้']],
     nightT: 'เอนหลังลงบนเสื้อฮู้ดที่ถอดกองไว้ ยกแขนประสานหลังศีรษะ เหงื่อเป็นเม็ดไหลผ่านรอยแผลเป็นบนหน้าท้อง' },
-  dave: { crit: ['../art/paint/dave_crit.webp', 5, 45, 1], tear: ['../art/paint/dave_tear.webp', 5, 50], night: '../art/paint/dave_night.webp',
+  dave: { crit: ['../art/paint/dave_crit.webp', 5, 45, 1], tear: ['../art/paint/dave_tear.webp', 5, 50], tear2: ['../art/paint/dave_s4.webp', 4, 50], night: '../art/paint/dave_night.webp',
     camp: [1, 2, 3].map(n => `../art/paint/dave_camp${n}.webp`), show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/dave_s${n}.webp`),
     campT: [['นั่งเอนพิงอานม้าข้างกองไฟ แตะปีกหมวกทัก แล้วยิ้มกว้างเห็นฟัน', 'นั่งตรงนี้สิไอ้หนู... ป๋าเล่าเรื่องหกนัดให้ฟัง'],
       ['หันหลังให้ ถอดหมวกถือไว้ข้างไหล่ มืออีกข้างเกี่ยวขอบกางเกง แล้วเหลียวมาขยิบตา', 'มองข้างหลังป๋าอยู่ใช่ไหม... ไม่ต้องอาย ป๋าก็แอบมองเอ็งเหมือนกัน'],
@@ -3430,22 +3435,55 @@ const SHOW_T = {
 /* fetch a man's painted art ahead of time so a cut-in never slides in empty */
 const ART_IMG = {};
 function artImg(src) { if (!ART_IMG[src]) { const im = new Image(); im.src = src; ART_IMG[src] = im.decode().catch(() => {}); } return ART_IMG[src]; }
-function preArt(h, kinds) { const A = ARTS[h.id]; if (!A) return; kinds.forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && artImg(x))); }
+function preArt(h, kinds) { if (kinds.includes('tear')) kinds = [...kinds, 'tear2'];
+  const A = ARTS[h.id]; if (!A) return; kinds.forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && artImg(x))); }
 async function cutIn(u, kind, label) {
   const a = ARTS[u.id] && ARTS[u.id][kind]; if (!a || window.SPEED === 0 || window.AUTO || !B) return;
   B.ci = B.ci || {}; if (B.ci[u.uid + kind]) return;
   // still downloading (slow phone data): skip this time rather than slide in an empty band; it plays on a later hit
   if (!await Promise.race([artImg(a[0]).then(() => 1), sleep(350).then(() => 0)])) return;
   B.ci[u.uid + kind] = 1;
+  const rip = kind === 'tear' && ARTS[u.id].tear2 && u.side === 'h' && ateOn() && await Promise.race([artImg(ARTS[u.id].tear2[0]).then(() => 1), sleep(250).then(() => 0)]);
   const d = document.createElement('div'), from = u.side === 'h' ? -1 : 1;
   const fl = a[3] && u.side === 'h' ? ' scaleX(-1)' : '';   // a[3]: the painting looks left, so mirror it to face the enemy line
   d.className = 'cutin'; d.innerHTML = `<div class="ci-band"><div class="ci-img" style="background-image:url(${a[0]});background-position:${a[2] == null ? 50 : a[2]}% ${a[1]}%;transform:skewX(10deg)${fl}"></div><b class="ci-n">${label || u.name}</b></div>`;
-  $('#battle').appendChild(d); sfx(kind === 'crit' ? 'crit' : 'tear');
   const band = d.querySelector('.ci-band');
+  if (rip) { band.style.transform = `translateX(${from * 110}%) skewX(-10deg)`; $('#battle').appendChild(d); sfx('ui'); return tearRip(u, d, band, from, fl); }
+  $('#battle').appendChild(d); sfx(kind === 'crit' ? 'crit' : 'tear');
   const CI = 2000;
   band.animate([{ transform: `translateX(${from * 110}%) skewX(-10deg)` }, { transform: 'translateX(0) skewX(-10deg)', offset: .14 }, { transform: 'translateX(0) skewX(-10deg)', offset: .86 }, { transform: `translateX(${-from * 110}%) skewX(-10deg)` }], { duration: CI, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
   d.querySelector('.ci-img').animate([{ transform: `skewX(10deg)${fl} scale(1)` }, { transform: `skewX(10deg)${fl} scale(1.07)` }], { duration: CI, easing: 'ease-out', fill: 'forwards' });
   await sleep(CI); d.remove();
+}
+/* the first rip, in two beats: the shirt strains while the player taps, then it gives and the torn painting snaps in.
+   Ripping it before time runs out fires him up (+20% power for 2 turns). */
+async function tearRip(u, d, band, from, fl) {
+  const b2 = ARTS[u.id].tear2, img = d.querySelector('.ci-img'), nm = d.querySelector('.ci-n'), NEED = 8, MS = 2400;
+  d.style.pointerEvents = 'auto'; d.classList.add('rip');
+  nm.innerHTML = 'กดรัวๆ ฉีกเสื้อ!<small>0/' + NEED + '</small>'; const cnt = nm.querySelector('small');
+  d.insertAdjacentHTML('beforeend', '<div class="ate-bar ci-bar"><i></i></div>');
+  band.animate([{ transform: `translateX(${from * 110}%) skewX(-10deg)` }, { transform: 'translateX(0) skewX(-10deg)' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+  d.querySelector('.ci-bar i').animate([{ width: '100%' }, { width: '0%' }], { duration: MS, easing: 'linear', fill: 'forwards' });
+  let taps = 0, fin;
+  const done = new Promise(r => fin = r), tmo = setTimeout(() => fin(false), MS);
+  d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (taps >= NEED) return; taps++; cnt.textContent = taps + '/' + NEED; sfx(taps % 3 ? 'ui' : 'hit');
+    const j = 3 + taps * 1.2;   // the strain shows: harder shakes as it gets close
+    img.animate([{ transform: `skewX(10deg)${fl} translateX(0)` }, { transform: `skewX(10deg)${fl} translateX(${j}px) scale(1.02)` }, { transform: `skewX(10deg)${fl} translateX(${-j}px)` }, { transform: `skewX(10deg)${fl} translateX(0)` }], { duration: 160 });
+    const r = d.getBoundingClientRect(), h = document.createElement('i'); h.className = 'az-h'; h.textContent = '✦'; h.style.color = '#ffd88a';
+    Object.assign(h.style, { left: e.clientX - r.left + 'px', top: e.clientY - r.top + 'px' }); d.appendChild(h); setTimeout(() => h.remove(), 600);
+    if (taps >= NEED) { clearTimeout(tmo); fin(true); } };
+  const won = await done; d.onpointerdown = null;
+  // the rip: white flash, the torn painting, a hard shake
+  const fl2 = b2[3] && u.side === 'h' ? ' scaleX(-1)' : '';
+  const fw = document.createElement('div'); fw.className = 'ci-flash'; d.appendChild(fw); setTimeout(() => fw.remove(), 450);
+  sfx('tear'); img.style.backgroundImage = `url(${b2[0]})`; img.style.backgroundPosition = `${b2[2] == null ? 50 : b2[2]}% ${b2[1]}%`; img.style.transform = `skewX(10deg)${fl2}`; seeCG(b2[0]);
+  nm.innerHTML = won ? 'แควก!<small>เดือดขึ้นมา · พลัง +20%</small>' : 'ขาด!';
+  band.animate([{ transform: 'translateX(-14px) skewX(-10deg)' }, { transform: 'translateX(12px) skewX(-10deg)' }, { transform: 'translateX(0) skewX(-10deg)' }], { duration: 260 });
+  img.animate([{ transform: `skewX(10deg)${fl2} scale(1.12)` }, { transform: `skewX(10deg)${fl2} scale(1)` }], { duration: 500, easing: 'ease-out' });
+  if (won) { u.fx.push({ k: 'buff', dmg: .2, t: 3 }); renderUnits(); }
+  await sleep(1300);
+  band.animate([{ transform: 'translateX(0) skewX(-10deg)' }, { transform: `translateX(${-from * 110}%) skewX(-10deg)` }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+  await sleep(300); d.remove();
 }
 async function campNight(a) {
   const L = LOVE[a.id], lv = hearts(a);
