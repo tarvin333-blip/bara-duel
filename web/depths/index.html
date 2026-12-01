@@ -460,6 +460,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .rl{display:inline-grid;place-items:center;width:18px;height:18px;color:var(--rc);filter:drop-shadow(0 0 3px var(--rc))}.rl .ic{width:15px;height:15px}
 .rl.big{width:46px;height:46px;border:1px solid var(--rc);border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--rc) 30%,#000),#000)}.rl.big .ic{width:28px;height:28px}
 .rchip{cursor:pointer;gap:2px}
+.tl-wrap{display:flex;gap:10px;min-height:0;flex:1}.tl-art{flex:0 0 26%;background:#0a0706 center/contain no-repeat;border:1px solid var(--line2);min-height:150px}
+.tl-r{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+@media (max-aspect-ratio:1/1){.tl-art{display:none}}
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
 .ci-img{position:absolute;left:12%;width:46%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
@@ -1261,21 +1264,49 @@ $('#bOnsen').onclick = async () => {
     S.gold -= cost; h.fade = Math.max(0, h.fade - 60); h.mood = null; h.busy = S.week; npcAff('onsen'); sfx('heal'); save(); renderTown(); $('#bOnsen').onclick();
   }, () => '', npcHead('onsen', S.gold));
 };
+/* Uncle Ton's painted art (the owner's): the shop shows him at work, repairs and the cloth upgrade get a short scene,
+   and once he trusts you he lets you keep him company while he sews late, two panels a visit */
+const TONP = n => `../art/paint/ton_${n}.webp`;
+const TON_SHOW = [
+  [2, 'ลุงต้นคลี่ผ้าห่มผืนน้ำเงินออกตรงหน้า ด้ายทองเรืองแสงไหลออกมาจากปลายนิ้วเหมือนมีชีวิต', 'ผ้าผืนนี้ข้าเย็บให้คนที่ไม่ได้กลับมา... ยังไม่กล้าทิ้ง'],
+  [3, 'แกยกผ้าขึ้นส่องกับแสงตะเกียง เงยหน้ายิ้มกว้าง ไม่รู้ตัวว่าเสื้อคลุมเลื่อนหลุดจากไหล่', 'เห็นไหม ด้ายมันวิ่งเองได้ ข้าแค่บอกทางมัน'],
+  [5, 'ลุงต้นหันหลังให้ ถอดเสื้อคลุมพาดแขน เหลือเสื้อกล้ามตัวเก่ารัดแผ่นหลังกว้าง', 'ร้อนว่ะ... อายุเท่านี้แล้วยังไม่ชินกับไอของหอ'],
+  [7, 'แกพาดเสื้อคลุมไว้บนบ่า ไขว่ห้างพิงโต๊ะตัด ยิ้มมุมปากใต้หนวดสีเทา', 'มองข้าแบบนั้นอีกแล้ว... เด็กสมัยนี้นี่นะ'],
+  [6, 'กระดุมเสื้อกล้ามหลุดไปทีละเม็ด ลุงต้นใช้ด้ายทองเย็บมันกลับเข้าที่ แต่ไม่รีบเลย', 'ช่วยถือปลายด้ายหน่อย... มือข้าไม่นิ่งเหมือนเมื่อก่อนแล้ว'],
+  [8, 'เสื้อทั้งตัวถูกพับวางบนตัก เหลือแค่กางเกงในผ้าฝ้ายตัวขาว ลุงต้นหัวเราะเสียงต่ำในลำคอ', 'ทีนี้หายสงสัยรึยังว่าใต้เสื้อคลุมข้ามีอะไร... ฮ่าๆ'],
+];
+async function tonSew() {
+  const st = npcSt('tailor'), k = st.show || 0; st.show = Math.min(TON_SHOW.length, k + 2); S.tonWeek = S.week; save();
+  const two = TON_SHOW.slice(k, k + 2);
+  await scene(two.flatMap(([n, a, b]) => [{ img: TONP(n), art: true, port: true, warm: true, t: a }, { who: 'ลุงต้น', t: b }])
+    .concat(st.show >= TON_SHOW.length ? [{ black: true, t: 'ตะเกียงในร้านดับลงตอนตีสาม... ด้ายทองเส้นสุดท้ายยังเรืองอยู่บนนิ้วก้อยของคุณ' }]
+      : [{ black: true, t: 'ลุงต้นตบไหล่ไล่ไปนอน "พอก่อน พรุ่งนี้เอ็งต้องลงหอ"' }]));
+  renderTown(); $('#bTailor').onclick();
+}
 $('#bTailor').onclick = () => {
-  const up = [250, 500][S.tailor];
-  modal(`<h3>ร้านตัดเสื้อลุงต้น</h3>${npcHead('tailor')}<div class="dim">ซ่อมเสื้อผ้า 20 ทองต่อชั้น · แตะตัวละครที่ผ้าขาดเพื่อซ่อม</div>
+  const up = [250, 500][S.tailor], st = npcSt('tailor'), pose = [1, 4, 2, 3][(S.week + (st.aff || 0)) % 4];
+  const canSew = st.aff >= 3 && S.tonWeek !== S.week && (st.show || 0) < TON_SHOW.length;
+  seeCG(TONP(pose));
+  modal(`<h3>ร้านตัดเสื้อลุงต้น</h3>${npcHead('tailor')}<div class="tl-wrap"><div class="tl-art" style="background-image:url(${TONP(pose)})"></div><div class="tl-r"><div class="dim">ซ่อมเสื้อผ้า 20 ทองต่อชั้น · แตะตัวละครที่ผ้าขาดเพื่อซ่อม</div>
+    ${canSew ? `<button class="btn hi" id="tSew">${I('needle')} นั่งเย็บผ้าเป็นเพื่อนลุงต้นตอนดึก</button>` : st.aff < 3 ? `<div class="dim" style="font-size:11px">${I('lock')} มาใช้ร้านบ่อยๆ ลุงต้นจะเปิดใจ (${st.aff}/3)</div>` : ''}
     <div class="body"><div class="item"><div><b class="bone">ผ้าเหนียวพิเศษ</b> ระดับ ${S.tailor}/2<div class="dim" style="font-size:11px">ทุกคน: เสื้อผ้าแต่ละชั้นกันดาเมจเพิ่ม 5% และขาดยากขึ้น</div></div>
     ${up ? `<button class="btn hi" id="tUp">${gold(up)}</button>` : '<span class="dim">สูงสุด</span>'}</div>
-    <div class="rgrid">${S.roster.map(h => heroCard(h)).join('')}</div></div><div class="row"><button class="btn red" data-close>ปิด</button></div>`,
+    <div class="rgrid">${S.roster.map(h => heroCard(h)).join('')}</div></div></div></div><div class="row"><button class="btn red" data-close>ปิด</button></div>`,
   b => {
+    const sw = b.querySelector('#tSew'); if (sw) sw.onclick = () => { closeModal(); tonSew(); };
     b.querySelectorAll('.hcard').forEach(el => el.onclick = async () => {
       const h = S.roster.find(x => x.uid === el.dataset.u), need = h.clothMax - h.cloth, cost = need * 20;
       if (!need) return ask('ไม่ต้องซ่อม', `${h.name} ใส่ชุดครบอยู่แล้ว`, [{ t: 'ต่อ' }]);
       if (S.gold < cost) return ask('ทองไม่พอ', 'ต้องมี ' + cost, [{ t: 'ต่อ' }]);
       if (!await ask('ซ่อมเสื้อผ้า', `${h.name} ซ่อม ${need} ชั้น`, [{ t: 'ยกเลิก' }, { t: `จ่าย ${cost}`, cls: 'hi' }])) return;
-      S.gold -= cost; h.cloth = h.clothMax; sfx('coin'); save(); renderTown(); $('#bTailor').onclick();
+      S.gold -= cost; h.cloth = h.clothMax; npcAff('tailor'); sfx('coin'); save(); renderTown();
+      if (S.tonRepWeek !== S.week) { S.tonRepWeek = S.week; closeModal();   // the first repair of the week is shown
+        await scene([{ img: TONP(1), art: true, port: true, warm: true, t: `ลุงต้นดึงด้ายทองเส้นหนึ่งออกจากอากาศ มันเรืองแสงวิบวับระหว่างนิ้ว แล้วไหลเข้าไปปิดรอยขาดบนเสื้อของ${h.name}เอง` }, { who: 'ลุงต้น', t: 'ผ้าคือสายใยกับบ้าน ขาดเมื่อไหร่ก็เอามาให้ข้า' }]); }
+      $('#bTailor').onclick();
     });
-    const u = b.querySelector('#tUp'); if (u) u.onclick = () => { if (S.gold < up) return; S.gold -= up; S.tailor++; sfx('coin'); save(); renderTown(); $('#bTailor').onclick(); };
+    const u = b.querySelector('#tUp'); if (u) u.onclick = async () => { if (S.gold < up) return; S.gold -= up; S.tailor++; npcAff('tailor', 2); sfx('coin'); save(); renderTown(); closeModal();
+      await scene([{ img: TONP(6), art: true, port: true, warm: true, t: 'ลุงต้นนั่งเย็บด้ายทองสานเข้าไปในเนื้อผ้าทั้งคืน เส้นด้ายวนรอบข้อมือแกเป็นเกลียวเรืองแสง' }, { who: 'ลุงต้น', t: 'ผ้าชุดใหม่นี่เหนียวกว่าเดิม ขาดยากขึ้นแล้ว... อย่าเอาไปทดสอบบ่อยล่ะ' }]);
+      $('#bTailor').onclick(); };
   });
 };
 $('#bGym').onclick = async () => { await npcMeet('gym'); heroPickModal('ยิม', 'ฝึกกล้าม (พลังทุกท่า · 150/300/600) หรือฝึกท่า (อัปทีละท่า ขั้น 2 เลือกได้ว่าจะโตไปทางไหน)', async h => {
@@ -3063,6 +3094,7 @@ async function loveScene(h) {
     { black: true, t: 'คืนนั้นยาวกว่าทุกคืนที่ผ่านมาในหอ' },
     { img: L.cg[1], t: L.b[0] }, { who: h.name, t: L.b[1] }, { who: h.name, t: L.b[2] },
   ]);
+  await scene([{ img: TONP(7), art: true, port: true, warm: true, t: 'เช้าวันต่อมา ลุงต้นยืนพาดเสื้อคลุมไว้บนบ่ารออยู่หน้าเต็นท์ ยิ้มมุมปากใต้หนวด' }]);
   await vn([{ bg: CAMP_BG, dim: .55, blur: 0, eyes: 'open', mood: 'dark', ch: TON('c'), who: 'ลุงต้น', t: 'เมื่อคืนค่ายเราเงียบดีนะ' },
     { who: 'ลุงต้น', t: '...ไม่ต้องหน้าแดงหรอก ข้าแก่แล้ว หูไม่ค่อยได้ยิน' },
     { t: 'แกยื่นชามซุปให้ แล้วหันไปเย็บผ้าต่อ มุมปากกระตุกนิดหนึ่งเหมือนพยายามไม่ยิ้ม' }]);
@@ -3840,7 +3872,7 @@ async function camp() {
   renderExplore();
 }
 /* ---- gallery & bonds ---- */
-function allCG() { return [...new Set(allCG0())]; }
+function allCG() { return [...new Set(allCG0().concat([1, 2, 3, 4, 5, 6, 7, 8].map(TONP)))]; }
 function allCG0() { const out = []; Object.values(LOVE).forEach(L => out.push(L.cg[0], L.mid, L.cg[1])); Object.values(ARTS).forEach(A => ['crit', 'tear'].forEach(k => A[k] && out.push(A[k][0])) || ['camp', 'night'].forEach(k => A[k] && out.push(...[].concat(A[k]))) || (A.show || []).forEach(x => out.push(x))); return Object.values(BOSS_CG).map(n => `../art/cg/st_boss${n}.png`).concat(['../art/cg/st_intro1.png', '../art/cg/st_intro2.png', '../art/cg/st_intro3.png'], out); }
 $('#bGallery').onclick = () => {
   let tab = 'spr';
