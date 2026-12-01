@@ -416,7 +416,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #cgv .pic.strip{aspect-ratio:3/5;background-size:100% auto;background-position:50% 0}
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
-.ci-img{position:absolute;left:16%;width:38%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
+.ci-img{position:absolute;left:12%;width:46%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
 .cutin.rip .ci-n small{display:block;font-size:.45em;margin-top:6px;color:#ffd88a;letter-spacing:0}
 .cutin.rip{cursor:pointer;touch-action:manipulation}
 .ci-bar{bottom:24%;z-index:2}.ci-bar i{background:#ffd88a}
@@ -3434,7 +3434,23 @@ const SHOW_T = {
 };
 /* fetch a man's painted art ahead of time so a cut-in never slides in empty */
 const ART_IMG = {};
-function artImg(src) { if (!ART_IMG[src]) { const im = new Image(); im.src = src; ART_IMG[src] = im.decode().catch(() => {}); } return ART_IMG[src]; }
+const ART_EL = {};
+function artImg(src) { if (!ART_IMG[src]) { const im = new Image(); im.src = src; ART_EL[src] = im; ART_IMG[src] = im.decode().catch(() => {}); } return ART_IMG[src]; }
+/* camera over a full-length painting inside a cut-in box: zoom 1 = the whole man fits the box height; fx/fy = the point (0-1 of the image) kept centred */
+function camAt(el, src, fx, fy, zoom) {
+  const im = ART_EL[src], W = el.clientWidth || 1, H = el.clientHeight || 1, iw = (im && im.naturalWidth) || 3, ih = (im && im.naturalHeight) || 4;
+  const k = H / ih * zoom, bw = iw * k, bh = ih * k;
+  let x = W / 2 - fx * bw, y = H / 2 - fy * bh;
+  x = bw > W ? clamp(x, W - bw, 0) : (W - bw) / 2; y = bh > H ? clamp(y, H - bh, 0) : (H - bh) / 2;
+  return { backgroundSize: `${bw}px ${bh}px`, backgroundPosition: `${x}px ${y}px` };
+}
+/* face, chest and the whole man, from the face point stored with each painting */
+const camPts = a => { const fx = (a[2] == null ? 50 : a[2]) / 100, fy = a[1] / 100 + .07; return { face: [fx, fy], chest: [fx, fy + .17], hip: [fx, fy + .38], all: [.5, .5] }; };
+function camPath(el, a, steps, ms, extra = {}) {
+  const P = camPts(a), kf = steps.map(([at, pt, z]) => ({ offset: at, ...camAt(el, a[0], ...P[pt], z) }));
+  Object.assign(el.style, kf[kf.length - 1]);
+  return el.animate(kf, { duration: ms, easing: 'ease-in-out', fill: 'forwards', ...extra });
+}
 function preArt(h, kinds) { if (kinds.includes('tear')) kinds = [...kinds, 'tear2'];
   const A = ARTS[h.id]; if (!A) return; kinds.forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && artImg(x))); }
 async function cutIn(u, kind, label) {
@@ -3452,7 +3468,7 @@ async function cutIn(u, kind, label) {
   $('#battle').appendChild(d); sfx(kind === 'crit' ? 'crit' : 'tear');
   const CI = 2000;
   band.animate([{ transform: `translateX(${from * 110}%) skewX(-10deg)` }, { transform: 'translateX(0) skewX(-10deg)', offset: .14 }, { transform: 'translateX(0) skewX(-10deg)', offset: .86 }, { transform: `translateX(${-from * 110}%) skewX(-10deg)` }], { duration: CI, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
-  d.querySelector('.ci-img').animate([{ transform: `skewX(10deg)${fl} scale(1)` }, { transform: `skewX(10deg)${fl} scale(1.07)` }], { duration: CI, easing: 'ease-out', fill: 'forwards' });
+  camPath(d.querySelector('.ci-img'), a, [[0, 'face', 5], [.3, 'face', 4.6], [.55, 'chest', 3], [.8, 'all', 1.25], [1, 'all', 1.25]], CI);
   await sleep(CI); d.remove();
 }
 /* the first rip, in two beats: the shirt strains while the player taps, then it gives and the torn painting snaps in.
@@ -3464,6 +3480,7 @@ async function tearRip(u, d, band, from, fl) {
   d.insertAdjacentHTML('beforeend', '<div class="ate-bar ci-bar"><i></i></div>');
   band.animate([{ transform: `translateX(${from * 110}%) skewX(-10deg)` }, { transform: 'translateX(0) skewX(-10deg)' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
   d.querySelector('.ci-bar i').animate([{ width: '100%' }, { width: '0%' }], { duration: MS, easing: 'linear', fill: 'forwards' });
+  camPath(img, ARTS[u.id].tear, [[0, 'face', 4.8], [.35, 'face', 4.4], [1, 'chest', 3]], 900);
   let taps = 0, fin;
   const done = new Promise(r => fin = r), tmo = setTimeout(() => fin(false), MS);
   d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (taps >= NEED) return; taps++; cnt.textContent = taps + '/' + NEED; sfx(taps % 3 ? 'ui' : 'hit');
@@ -3476,12 +3493,13 @@ async function tearRip(u, d, band, from, fl) {
   // the rip: white flash, the torn painting, a hard shake
   const fl2 = b2[3] && u.side === 'h' ? ' scaleX(-1)' : '';
   const fw = document.createElement('div'); fw.className = 'ci-flash'; d.appendChild(fw); setTimeout(() => fw.remove(), 450);
-  sfx('tear'); img.style.backgroundImage = `url(${b2[0]})`; img.style.backgroundPosition = `${b2[2] == null ? 50 : b2[2]}% ${b2[1]}%`; img.style.transform = `skewX(10deg)${fl2}`; seeCG(b2[0]);
+  sfx('tear'); img.getAnimations().forEach(x => x.cancel()); img.style.backgroundImage = `url(${b2[0]})`; img.style.transform = `skewX(10deg)${fl2}`; seeCG(b2[0]);
+  camPath(img, b2, [[0, 'chest', 3.4], [.3, 'chest', 3.1], [.75, 'all', 1.25], [1, 'all', 1.25]], 1500);
   nm.innerHTML = won ? 'แควก!<small>เดือดขึ้นมา · พลัง +20%</small>' : 'ขาด!';
   band.animate([{ transform: 'translateX(-14px) skewX(-10deg)' }, { transform: 'translateX(12px) skewX(-10deg)' }, { transform: 'translateX(0) skewX(-10deg)' }], { duration: 260 });
   img.animate([{ transform: `skewX(10deg)${fl2} scale(1.12)` }, { transform: `skewX(10deg)${fl2} scale(1)` }], { duration: 500, easing: 'ease-out' });
   if (won) { u.fx.push({ k: 'buff', dmg: .2, t: 3 }); renderUnits(); }
-  await sleep(1300);
+  await sleep(1700);
   band.animate([{ transform: 'translateX(0) skewX(-10deg)' }, { transform: `translateX(${-from * 110}%) skewX(-10deg)` }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
   await sleep(300); d.remove();
 }
