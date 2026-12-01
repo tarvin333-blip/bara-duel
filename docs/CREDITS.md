@@ -11,3 +11,6 @@
 - `web/art/vfx/fx_grip.png`: generated with PixelLab /vfx for this project.
 - `web/art/vfx/fx_fist_behind.png`, `fx_fist_front.png`: generated with PixelLab /vfx (game pack, cut into behind/front layers) for this project.
 - `web/art/vfx/fx_shadow_behind.png`, `fx_shadow_front.png`: generated with PixelLab /vfx (game pack) for this project.
+
+## three.js
+- 3D dice use three.js r128 (MIT License, © three.js authors), vendored at web/depths/vendor/three.min.js with its LICENSE.
