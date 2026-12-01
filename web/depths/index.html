@@ -414,6 +414,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #cgv .pic.port{aspect-ratio:128/180}
 #cgv .pic.art{image-rendering:auto;aspect-ratio:3/4}
 #cgv .pic.strip{aspect-ratio:3/5;background-size:100% auto;background-position:50% 0}
+.imp-dark{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 55%,#0006,#000c);animation:impdk .9s ease-out forwards}
+@keyframes impdk{0%{opacity:0}12%,55%{opacity:1}100%{opacity:0}}
+.imp-ghost{position:absolute!important;inset:0;pointer-events:none;opacity:.5;filter:brightness(2.2) saturate(0) drop-shadow(0 0 4px #fff);animation:impg .5s ease-out forwards}
+@keyframes impg{from{transform:translateX(var(--gx));opacity:.55}to{transform:translateX(calc(var(--gx) * 2.2));opacity:0}}
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
 .ci-img{position:absolute;left:12%;width:46%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
@@ -2294,6 +2298,49 @@ function blood(u, n, big) {
 }
 function shake() { const s = $('#bStage'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); }
 function slam(t) { const d = document.createElement('div'); d.className = 'slam'; d.innerHTML = `<b>${t}</b>`; $('#bStage').appendChild(d); setTimeout(() => d.remove(), 950); }
+/* ---- impact burst for a critical hit: the stage dims, light rays fan out from the point of impact, speed lines and a long
+   pixel lance streak along the line of the blow, sparkle crosses ride them, and a pale afterimage trails the striker.
+   Colour comes from the kind of blow; enemies get a blood-red one. ---- */
+const BURST_COL = { slash: ['#ffffff', '#cfe6ff', '#7fb2ff', '#3a5fb0'], thrust: ['#ffffff', '#f2d0ff', '#c070ff', '#6a2ab0'], shot: ['#ffffff', '#ffe9a8', '#ffb347', '#a8501a'],
+  magic: ['#ffffff', '#f2d0ff', '#c070ff', '#6a2ab0'], dark: ['#ffffff', '#d8c8ff', '#8a6aff', '#3a1a7a'], blunt: ['#ffffff', '#ffe0b0', '#ff8a3a', '#a02a10'], enemy: ['#ffffff', '#ffb0b0', '#ff3b3b', '#7a0a0a'] };
+function lancePx(x0, y0, x1, y1, w, cols, k) {        // tapered diamond from (x0,y0) to (x1,y1): white core, coloured rim
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  for (let d = 0; d < L; d += 1) {
+    const f = d / L, hw = w * Math.sin(Math.PI * Math.pow(f, .7)) * (1 - k * .5);
+    for (let o = -hw; o <= hw; o += 1) { const e = Math.abs(o) / (hw || 1); dot(x0 + ux * d + nx * o, y0 + uy * d + ny * o, 2, e < .45 ? cols[0] : e < .75 ? cols[1] : e < .92 ? cols[2] : cols[3]); }
+  }
+}
+function impactBurst(u, t, kind) {
+  if (window.SPEED === 0 || !VF.cx || !unitEl(t) || !unitEl(u)) return;
+  const base = (kind || '').split(':')[0], cols = u.side === 'e' ? BURST_COL.enemy : BURST_COL[base] || BURST_COL.thrust;
+  const T = vp(t), U = vp(u), dir = Math.sign(T.x - U.x) || 1;
+  const ang = Math.atan2(-.42, dir), ca = Math.cos(ang), sa = Math.sin(ang);     // the blow travels on a rising diagonal toward the target
+  // dim the stage
+  const dk = document.createElement('div'); dk.className = 'imp-dark'; $('#bStage').appendChild(dk); setTimeout(() => dk.remove(), 900);
+  // light rays fanning out from the impact
+  const nR = 11;
+  for (let i = 0; i < nR; i++) add({ a: i / nR * Math.PI * 2 + Math.random() * .3, L: VF.w * (.25 + Math.random() * .35), w: 1 + (i % 3 === 0 ? 1 : 0), life: .55 + Math.random() * .15,
+    draw(p, k) { const r0 = 4 + k * 10, r1 = r0 + p.L * Math.min(1, k * 3.2), col = pal(['#ffffff', cols[1], cols[2], cols[3]], k);
+      for (let d = r0; d < r1; d += 1) { const f = (d - r0) / (r1 - r0 || 1); if (f > .55 && (d | 0) % 2) continue; dot(T.x + Math.cos(p.a) * d, T.y + Math.sin(p.a) * d, f < .3 ? p.w + 1 : p.w, col); } } });
+  // the lance: a long tapered shard through the target along the blow
+  add({ life: .62, draw(p, k) { const g = Math.min(1, k * 4), len = VF.w * .55, back = len * .65 * g, fwd = len * .35 * g;
+    lancePx(T.x - ca * back * dir, T.y - sa * back, T.x + ca * fwd * dir, T.y + sa * fwd, 7, k < .7 ? cols : cols.slice(1).concat(cols[3]), k);
+    if (k > .15) circlePx(T.x + ca * fwd * .4 * dir, T.y + sa * fwd * .4, 6 + k * 10, pal([cols[1], cols[2], cols[3]], k), 1, 4); } });
+  // parallel speed lines with sparkle crosses sliding along the blow
+  for (let i = 0; i < 18; i++) {
+    const off = (Math.random() - .5) * VF.h * .9, L = 14 + Math.random() * 30, sp = 220 + Math.random() * 160;
+    add({ off, L, sp, s0: -VF.w * .3 - Math.random() * 40, life: .5 + Math.random() * .2, delay: Math.random() * .12, star: Math.random() < .45,
+      draw(p, k) { const d = p.s0 + p.sp * p.age, cx = T.x + ca * dir * d - sa * p.off, cy = T.y + sa * d + ca * dir * p.off;
+        const col = pal(['#ffffff', cols[1], cols[2]], k);
+        for (let j = 0; j < p.L; j += 1) dot(cx - ca * j * dir, cy - sa * j, j < 3 ? 2 : 1, j < p.L * .3 ? col : cols[2]);
+        if (p.star) { const r = 3 - k * 2; for (let j = -r; j <= r; j++) { dot(cx + j, cy, 1, '#ffffff'); dot(cx, cy + j, 1, '#ffffff'); } } } });
+  }
+  // a white burst at the point of impact
+  add({ life: .35, draw(p, k) { const r = 3 + k * 9; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r * (1 - k)) dot(T.x + x, T.y + y, 1, k < .5 ? '#ffffff' : cols[1]); } });
+  // pale afterimages trailing the striker
+  const el = unitEl(u), im = el.querySelector('.flip') || el;
+  for (let i = 1; i <= 3; i++) { const g = im.cloneNode(true); g.classList.add('imp-ghost'); g.style.setProperty('--gx', (-dir * i * 14) + 'px'); g.style.animationDelay = (i * 40) + 'ms'; el.appendChild(g); setTimeout(() => g.remove(), 600); }
+}
 function redFlash() { const f = $('#rflash'); f.style.opacity = 1; setTimeout(() => f.style.opacity = 0, 160); }
 function zoomTo(u, k = 1.12, part) {
   const st = $('#bStage'); if (!u || !unitEl(u)) { st.style.transform = ''; return; }
@@ -2532,7 +2579,7 @@ async function applySkill(u, sk, t0) {
     kick(t.uid, crit ? 34 : 20);
     blood(t, crit ? 16 : 7, crit);
     sfx(crit ? 'crit' : B.kind === 'slash' ? 'slash' : 'hit');
-    if (crit) { B.crit = true; if (heroAtk) bark(u, 'crit'); else bark(t, 'hurt', true); zoomTo(t); shake(); redFlash(); slam('คริติคอล'); sfxSprite('crit', t, { fitW: 1.2 }); if (heroAtk) narr('crit'); }
+    if (crit) { impactBurst(u, t, B.kind || fxKind(sk)); B.crit = true; if (heroAtk) bark(u, 'crit'); else bark(t, 'hurt', true); zoomTo(t); shake(); redFlash(); slam('คริติคอล'); sfxSprite('crit', t, { fitW: 1.2 }); if (heroAtk) narr('crit'); }
     else if (dmg >= t.hpMax * .3) { shake(); bark(t, 'hurt'); }
     floater(t, String(dmg), crit ? '#ff3b3b' : '#ece6d6', crit ? 'big' : '');
     if (crit && t.side === 'h') addFade(t, 10);
