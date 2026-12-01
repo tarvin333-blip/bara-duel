@@ -42,7 +42,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 
 /* ---------- title ---------- */
 #title{align-items:center;justify-content:center;text-align:center}
-#title .bg{position:absolute;inset:0;background:url(../art/bg/prison.png) center/auto 100% repeat-x;image-rendering:pixelated;filter:grayscale(1) brightness(.35) contrast(1.3)}
+#title .bg{position:absolute;inset:0;background:url(../art/bg/title_gate.webp) center/cover no-repeat;filter:brightness(.55) saturate(.9)}
+#title .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 50% 50%,#0006,#000d 100%)}
 #title .vg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#5a0a0a33 0,transparent 40%,#000 85%)}
 #title .in{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}
 #title h1{font-size:54px;line-height:1;color:var(--bone);text-shadow:0 4px 0 #000,0 0 30px #9b111166}
