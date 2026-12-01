@@ -2552,8 +2552,19 @@ async function chargeUp(u, sk) {
   const cols = en ? BURST_COL.enemy : BURST_COL[(B.kind = fxKind(sk).split(':')[0])] || BURST_COL.thrust;
   const dk = document.createElement('div'); dk.className = 'imp-dark chg'; $('#bStage').appendChild(dk); setTimeout(() => dk.remove(), 1500);
   sfx('buff'); glow(u, cols[2], 1300);
-  // rune circle on the floor: two flattened rings turning opposite ways, tick marks between
-  add({ life: 1.35, draw(p, k) { const o = .85 * Math.min(1, k * 5) * (k > .85 ? (1 - k) / .15 : 1), R = A.w * .7 * Math.min(1, k * 4), ry = .28;
+  const magic = /^(magic|dark|heal|buff|roar)$/.test(B.kind);
+  if (!magic) {
+    // physical: dust kicked up at the feet, rising aura streaks, and a ring of glints pulsing out along the floor
+    for (let i = 0; i < 26; i++) add({ x: fx + (Math.random() - .5) * A.w * .9, y: fy, vx: (Math.random() - .5) * 30, vy: -10 - Math.random() * 25, life: .7, delay: Math.random() * .4,
+      draw(p, k, dt) { p.vy += 40 * dt; p.x += p.vx * dt; p.y += p.vy * dt; dot(p.x, p.y, 1, pal(COL.dust, k)); } });
+    for (let i = 0; i < 18; i++) add({ x: A.x + (Math.random() - .5) * A.w * .8, y: fy - Math.random() * 6, L: 6 + Math.random() * 10, sp: 60 + Math.random() * 50, life: .6, delay: Math.random() * .9,
+      draw(p, k) { const y = p.y - p.sp * p.age; for (let j = 0; j < p.L; j++) dot(p.x, y + j, 1, j < 2 ? '#ffffff' : pal([cols[1], cols[2], cols[3]], k)); } });
+    for (const dl of [0, .45]) add({ life: .55, delay: dl, draw(p, k) { const R = A.w * (.3 + k * .7), n = 14;
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = fx + Math.cos(a) * R, y = fy + Math.sin(a) * R * .22, r = Math.round((1 - k) * 3);
+        for (let j = -r; j <= r; j++) { dot(x + j, y, 1, j ? cols[1] : '#ffffff'); dot(x, y + j * .5, 1, cols[1]); } } } });
+  }
+  // rune circle on the floor (magic only): two flattened rings turning opposite ways, tick marks between
+  if (magic) add({ life: 1.35, draw(p, k) { const o = .85 * Math.min(1, k * 5) * (k > .85 ? (1 - k) / .15 : 1), R = A.w * .7 * Math.min(1, k * 4), ry = .28;
     if (o <= 0) return; VF.cx.globalAlpha = o;
     for (const [r, sp, c] of [[R, 1, cols[1]], [R * .78, -1.6, cols[2]]]) { const n = Math.round(r * 5);
       for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + p.age * sp; if (r === R && i % 9 < 2) continue; dot(fx + Math.cos(a) * r, fy + Math.sin(a) * r * ry, 1, c); } }
@@ -3784,12 +3795,13 @@ function camPath(el, a, steps, ms, extra = {}) {
 function preArt(h, kinds) { if (kinds.includes('tear')) kinds = [...kinds, 'tear2'];
   const A = ARTS[h.id]; if (!A) return; kinds.forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && artImg(x))); }
 async function cutIn(u, kind, label) {
-  const a = ARTS[u.id] && ARTS[u.id][kind]; if (!a || window.SPEED === 0 || window.AUTO || !B) return;
+  let a = ARTS[u.id] && ARTS[u.id][kind]; if (!a || window.SPEED === 0 || window.AUTO || !B) return;
   B.ci = B.ci || {}; if (B.ci[u.uid + kind]) return;
   // still downloading (slow phone data): skip this time rather than slide in an empty band; it plays on a later hit
   if (!await Promise.race([artImg(a[0]).then(() => 1), sleep(350).then(() => 0)])) return;
   B.ci[u.uid + kind] = 1;
   const rip = kind === 'tear' && ARTS[u.id].tear2 && u.side === 'h' && ateOn() && await Promise.race([artImg(ARTS[u.id].tear2[0]).then(() => 1), sleep(250).then(() => 0)]);
+  if (rip && ARTS[u.id].crit) a = ARTS[u.id].crit;   // the rip starts on him still dressed
   const d = document.createElement('div'), from = u.side === 'h' ? -1 : 1;
   const fl = a[3] && u.side === 'h' ? ' scaleX(-1)' : '';   // a[3]: the painting looks left, so mirror it to face the enemy line
   d.className = 'cutin'; d.innerHTML = `<div class="ci-band"><div class="ci-img" style="background-image:url(${a[0]});background-position:${a[2] == null ? 50 : a[2]}% ${a[1]}%;transform:skewX(10deg)${fl}"></div><b class="ci-n">${label || u.name}</b></div>`;
@@ -3810,7 +3822,7 @@ async function tearRip(u, d, band, from, fl) {
   d.insertAdjacentHTML('beforeend', '<div class="ate-bar ci-bar"><i></i></div>');
   band.animate([{ transform: `translateX(${from * 110}%) skewX(-10deg)` }, { transform: 'translateX(0) skewX(-10deg)' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
   d.querySelector('.ci-bar i').animate([{ width: '100%' }, { width: '0%' }], { duration: MS, easing: 'linear', fill: 'forwards' });
-  camPath(img, ARTS[u.id].tear, [[0, 'face', 4.8], [.35, 'face', 4.4], [1, 'chest', 3]], 900);
+  camPath(img, ARTS[u.id].crit || ARTS[u.id].tear, [[0, 'face', 4.8], [.35, 'face', 4.4], [1, 'chest', 3]], 900);
   let taps = 0, fin;
   const done = new Promise(r => fin = r), tmo = setTimeout(() => fin(false), MS);
   d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (taps >= NEED) return; taps++; cnt.textContent = taps + '/' + NEED; sfx(taps % 3 ? 'ui' : 'hit');
@@ -3826,6 +3838,7 @@ async function tearRip(u, d, band, from, fl) {
   sfx('tear'); img.getAnimations().forEach(x => x.cancel()); img.style.backgroundImage = `url(${b2[0]})`; img.style.transform = `skewX(10deg)${fl2}`; seeCG(b2[0]);
   camPath(img, b2, [[0, 'chest', 3.4], [.22, 'chest', 3.1], [.48, 'hip', 3], [.8, 'all', 1.25], [1, 'all', 1.25]], 1900);
   nm.innerHTML = won ? 'แควก!<small>เดือดขึ้นมา · พลัง +20%</small>' : 'ขาด!';
+  setTimeout(() => { if (nm.isConnected) nm.innerHTML = `<span style="font-size:.6em">${pick(['...ชอบที่เห็นไหม', 'มองให้พอ แล้วไปสู้ต่อ', 'เย็นสบายดีแฮะ', 'อย่าจ้องนานสิ...', 'ทีนี้ถึงตาฉันบ้าง'])}</span>${won ? '<small>พลัง +20%</small>' : ''}`; }, 900);
   band.animate([{ transform: 'translateX(-14px) skewX(-10deg)' }, { transform: 'translateX(12px) skewX(-10deg)' }, { transform: 'translateX(0) skewX(-10deg)' }], { duration: 260 });
   img.animate([{ transform: `skewX(10deg)${fl2} scale(1.12)` }, { transform: `skewX(10deg)${fl2} scale(1)` }], { duration: 500, easing: 'ease-out' });
   if (won) { u.fx.push({ k: 'buff', dmg: .2, t: 3 }); renderUnits(); }
