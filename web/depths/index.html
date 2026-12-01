@@ -824,7 +824,7 @@ const SIG = {
   sword:   { n: 'ดาบล่าคอ', ic: 'sword', use: [1, 2], tgt: [1, 2], dmg: .9, acc: 90, crit: 20, d: 'ฟันจุดตาย คริติคอล +20%' },
   cleaver: { n: 'สับเฉือน', ic: 'cleaver', use: [1, 2], tgt: [1, 2], dmg: .7, acc: 90, bleed: [3, 3], d: 'แผลลึก เลือดออกหนัก 3 รอบ' },
   gun:     { n: 'ยิงเจาะเกราะ', ic: 'gun', use: [1, 2, 3], tgt: [1, 2, 3], dmg: 1.1, acc: 80, d: 'ยิงทะลุถึงแถวไหนก็ได้ แรงแต่พลาดง่าย', fx: 'shot:bullet' },
-  bow:     { n: 'ฝนลูกศร', ic: 'bow', use: [2, 3], tgt: [2, 3], aoe: true, dmg: .5, acc: 85, cd: 2, d: 'ยิงโค้งลงแถวหลังทั้งหมด', fx: 'shot:arrow' },
+  bow:     { n: 'ฝนลูกศร', ic: 'bow', use: [2, 3], tgt: [2, 3], aoe: true, dmg: .5, acc: 85, cd: 2, d: 'ยิงโค้งลงแถวหลังทั้งหมด', fx: 'shot:rain' },
   whip:    { n: 'หวดฉีกผ้า', ic: 'whip', use: [1, 2, 3], tgt: [1, 2, 3], dmg: .45, acc: 92, tear: .85, d: 'หวดให้ผ้าขาด แทบไม่พลาด' },
   staff:   { n: 'เซรุ่มเร่งพลัง', ic: 'flask', use: [1, 2, 3], tgt: 'ally', buff: { dmg: .2, acc: 10, t: 2 }, cd: 2, d: 'เพื่อน 1 คน: พลัง +20% แม่น +10 นาน 2 รอบ' },
   ball:    { n: 'ลูกเด้งสองเด้ง', ic: 'ball', use: [1, 2, 3], tgt: [1, 2], aoe: true, dmg: .55, acc: 88, stun: .2, d: 'ลูกบอลกระดอนโดนแถวหน้าสองตัว', fx: 'shot:ball' },
@@ -2357,7 +2357,7 @@ function endRun(success, wipe) {
 
 /* ========================= SPRITES + JIGGLE (ported from Bara Duel) ========================= */
 // Jay's FOOT top is the tip of his raised bow, not his head, so the auto-fit left him a head shorter than the others; measure from his head instead
-FOOT.jay = [32, 180];
+FOOT.jay = [20, 175];
 function footStyle(id) {
   const f = FOOT[id]; if (!f) return '';
   const [top, bot] = f, sc = clamp(166 / (bot - top), 1, 1.28);
@@ -2712,6 +2712,16 @@ function sweepArc(t, dir) {
     if (k > .1 && k < .5) for (let i = 0; i < 3; i++) { const f = (k * 2 + i * .15) % 1; dot(T.x - dir * W + dir * W * 2.1 * f, y0 - Math.sin(f * Math.PI) * 13, 1, cols[1]); } } });
   setTimeout(() => sparkSpray(T.x, y0, 14, dir > 0 ? 0 : Math.PI, 1.6), 120);
 }
+/* arrow rain: arrows drop on a slant out of the dark above and stick in around the target, each kicking a little dust */
+function arrowRain(t, dir) {
+  if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
+  const T = vp(t), F = anchorOf(t, 'feet'), fy = F.y / PX;
+  for (let i = 0; i < 8; i++) { const ex = T.x + (Math.random() - .5) * T.w * .9, ey = T.y - 6 + Math.random() * (fy - T.y), sx = ex - dir * 30, sy = -10;
+    add({ life: .5, delay: i * .06, draw(p, k) { const f = Math.min(1, k / .45), x = sx + (ex - sx) * f, y = sy + (ey - sy) * f * f, ang = Math.atan2(ey - sy, ex - sx);
+      for (let j = 0; j < 16; j++) dot(x - Math.cos(ang) * j, y - Math.sin(ang) * j, j < 3 ? 2 : 1, j < 3 ? '#ffffff' : j < 13 ? '#c89a6a' : '#f0e8d8');
+      if (f < 1) for (let j = 16; j < 30; j += 2) dot(x - Math.cos(ang) * j, y - Math.sin(ang) * j, 1, '#ffffff55');
+      if (f >= 1 && !p.hit) { p.hit = 1; sparkSpray(ex, ey, 5, -Math.PI / 2, 2, ['#ffffff', '#e8f0ff', '#b8c8e8', '#5a6a8a']); } } }); }
+}
 function chopArc(t, dir) {
   if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
   const T = vp(t), H = anchorOf(t, 'head'), x0 = T.x - dir * 34, y0 = H.y / PX - 22, x1 = T.x + dir * 18, y1 = T.y + 20;
@@ -2831,6 +2841,11 @@ async function playFx(u, sk, targets) {
   if (window.SPEED === 0 || !VF.cx) return;
   const kind = fxKind(sk), [k, sub] = kind.split(':'), A = vp(u), dir = u.side === 'h' ? 1 : -1; B.kind = k;
   if (k === 'heal') sfx('heal'); else if (k === 'buff' || k === 'roar') sfx('buff'); else if (k === 'guard') sfx('buff'); else if (k === 'dark') sfx('dread'); else if (k === 'quake') sfx('crit'); else if (k === 'mark') sfx('ui');
+  if (k === 'shot' && sub === 'rain') {   // loose high, the arrows come down on the targets
+    burst(A.x + dir * A.w * .3, A.y - 6, 4, { dir: -Math.PI / 2, spread: .6, speed: 60, life: .25, col: COL.bone }); sfx('arrow');
+    add({ life: .35, draw(p, k) { const x = A.x + dir * A.w * .3 + dir * k * 20, y = A.y - k * 60; for (let j = 0; j < 8; j++) dot(x - dir * j * .3, y + j, 1, j < 2 ? '#ffffff' : '#b88a5a'); } });
+    await sleep(320); targets.forEach(t => arrowRain(t, dir)); await sleep(360); return;
+  }
   if (k === 'shot' || k === 'magic') {
     const from = { x: A.x + dir * A.w * .3, y: A.y };
     if (k === 'magic') { glow(u, '#a98bff', 700); burst(from.x, from.y, 14, { speed: 30, life: .4, col: COL.magic }); sfx('magic'); await sleep(200); }
@@ -4595,12 +4610,12 @@ $('#bNew').onclick = async () => {
 
 /* effect showcase: open the game with ?fx to play every hit, crit and charge on a training dummy */
 if (/[?&]fx\b/.test(location.search)) setTimeout(() => {
-  newGame(); S.roster.push(mkHero(BYID.tiger), mkHero(BYID.dave)); S.tips = new Proxy({}, { get: () => 1 });
-  window.AUTOASK = (t, b) => 0; startRun(AREAS[0].id, 'short', S.roster.slice(0, 3), { food: 6 }); battle(false);
+  newGame(); S.roster.push(mkHero(BYID.tiger), mkHero(BYID.jay), mkHero(BYID.dave)); S.tips = new Proxy({}, { get: () => 1 });
+  window.AUTOASK = (t, b) => 0; startRun(AREAS[0].id, 'short', [S.roster[0], S.roster[2], S.roster[3]], { food: 6 }); battle(false);
   setTimeout(() => { window.AUTOASK = null; B.over = true;
     const L = [
       ['ทุบ', 'blunt', 'ben'], ['ฟันดาบ', 'slash:blade', 'tiger'], ['ฟันขวานจากบน', 'slash:chop', 'ben'], ['ฟันกวาด', 'slash:sweep', 'ben'],
-      ['แทง', 'pierce', 'tiger'], ['ยิงปืน', 'shot:bullet', 'dave'], ['ยิงธนู', 'shot:arrow', 'dave'], ['ปามีด', 'shot:knife', 'dave'],
+      ['แทง', 'pierce', 'tiger'], ['ยิงปืน', 'shot:bullet', 'dave'], ['ยิงธนู', 'shot:arrow', 'jay'], ['ฝนลูกศร', 'shot:rain', 'jay'], ['ปามีด', 'shot:knife', 'dave'],
       ['เวท', 'magic', 'dave'], ['เงามืด', 'dark', 'dave'], ['ฮีล', 'heal:aid', 'dave'], ['ปลอบใจ', 'heal:comfort', 'dave'], ['บัฟพลัง', 'buff:fury', 'tiger'], ['บัฟหลบ', 'buff:evade', 'tiger'], ['ปกป้อง', 'guard', 'tiger'],
       ['กอดรัด', 'grab', 'ben'], ['มึน', '#stun', 'ben'], ['ชาร์จ (กายภาพ)', '#chg', 'ben'], ['ชาร์จ (เวท)', '#chgm', 'dave'],
     ];
