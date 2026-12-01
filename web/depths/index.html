@@ -453,6 +453,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #cgv .pic{height:100%;aspect-ratio:176/128;max-width:62%;background:#000 center/contain no-repeat;image-rendering:pixelated;transition:opacity .5s;border:1px solid var(--line2);flex:none}
 #cgv .pic.port{aspect-ratio:128/180}
 #cgv .pic.art{image-rendering:auto;aspect-ratio:3/4}
+#cgv .pic.smooth{image-rendering:auto}
 #cgv .pic.strip{aspect-ratio:3/5;background-size:100% auto;background-position:50% 0}
 .imp-dark{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 55%,#0006,#000c);animation:impdk .9s ease-out forwards}
 @keyframes impdk{0%{opacity:0}12%,55%{opacity:1}100%{opacity:0}}
@@ -3300,7 +3301,7 @@ function scene(steps) {
       i++; if (i >= steps.length) return close();
       const st = steps[i];
       if (st.black) pic.style.opacity = 0;
-      else if (st.img) { pic.style.opacity = 1; pic.style.backgroundImage = `url(${st.img})`; pic.classList.toggle('port', !!st.port); pic.classList.toggle('art', !!st.art); pic.classList.toggle('strip', !!st.strip);
+      else if (st.img) { pic.style.opacity = 1; pic.style.backgroundImage = `url(${st.img})`; pic.classList.toggle('port', !!st.port); pic.classList.toggle('art', !!st.art); pic.classList.toggle('smooth', /\.webp$/.test(st.img)); pic.classList.toggle('strip', !!st.strip);
         pic.getAnimations().forEach(a => a.cancel()); pic.style.backgroundPosition = '';
         if (st.strip) pic.animate([{ backgroundPosition: '50% 0%' }, { backgroundPosition: '50% 68%' }], { duration: 6000, delay: 600, easing: 'ease-in-out', fill: 'forwards' }); if (!st.port || st.art) seeCG(st.img); }
       if (st.steam !== undefined) v.classList.toggle('steamy', !!st.steam);
@@ -3354,7 +3355,8 @@ async function loveScene(h) {
   Object.assign(steps[0], { bg: CAMP_BG, dim: .4, blur: 0, eyes: 'open', mood: 'dark', ch: { id: h.id, pos: 'c', nm: h.name, k: sprKey(h.cloth, h.clothMax) } });
   await vn(steps);
   await scene([
-    ...((ARTS[h.id] || {}).night ? [{ img: ARTS[h.id].night, art: true, port: true, warm: true, t: h.name + ARTS[h.id].nightT }, { who: h.name, t: '...มานี่สิ' }] : []),
+    ...(Array.isArray((ARTS[h.id] || {}).night) ? ARTS[h.id].night.map((im, i) => ({ img: im, art: true, port: true, warm: true, t: ARTS[h.id].nightL[i] }))
+      : (ARTS[h.id] || {}).night ? [{ img: ARTS[h.id].night, art: true, port: true, warm: true, t: h.name + ARTS[h.id].nightT }, { who: h.name, t: '...มานี่สิ' }] : []),
     { img: L.cg[0], warm: true, t: L.a[0] }, { who: h.name, t: L.a[1] }, { who: h.name, t: L.a[2] },
     { steam: true, t: 'ไอน้ำจากกาต้มบนกองไฟลอยขึ้นเป็นม่านบางๆ... ภาพตรงหน้าค่อยๆ พร่ามัว เหลือแค่เสียงลมหายใจที่ใกล้ขึ้นเรื่อยๆ' },
     { black: true, steam: false, t: 'ตะเกียงถูกหรี่ลง... จังหวะหายใจสองจังหวะค่อยๆ กลายเป็นจังหวะเดียว' },
@@ -3981,10 +3983,11 @@ const ARTS = {
     campT: [['นั่งบนลังไม้ วางมีดพาดเข่า เท้าคางมองกองไฟแล้วยิ้มกว้างใต้เครา', 'หิวรึยัง... เชฟเก็บส่วนพิเศษไว้ให้เอ็งคนเดียว'],
       ['คุกเข่าข้างหม้อซุป ผ้ากันเปื้อนผูกเอว ตักซุปขึ้นชิมแล้วหัวเราะลั่น', 'อร่อยเกินไปหน่อยแฮะ... มาชิมให้หน่อยสิ']],
     nightT: 'เอนหลังพิงกระสอบข้าวสาร เหลือแค่ผ้ากันเปื้อน ยกแขนหนุนหัว หม้อซุปส่งไอร้อนอยู่ข้างตัว' },
-  singh: { crit: ['../art/paint/singh_1.webp', 6, 50], tear: ['../art/paint/singh_3.webp', 6, 50], tear2: ['../art/paint/singh_5.webp', 6, 50], night: '../art/paint/singh_8.webp',
-    camp: ['../art/paint/singh_2.webp', '../art/paint/singh_6.webp'], show: [3, 4, 5, 6, 7].map(n => `../art/paint/singh_${n}.webp`),
+  singh: { crit: ['../art/paint/singh_1.webp', 6, 50], tear: ['../art/paint/singh_3.webp', 6, 50], tear2: ['../art/paint/singh_5.webp', 6, 50], night: [1, 2, 3].map(n => `../art/paint/singh_bed${n}.webp`), nightL: ['ป้อมยามกลางดึก พี่สิงห์นอนเอนบนเตียงพับ ปลดเสื้อยูนิฟอร์มทีละเม็ด', 'นิ้วหนาๆ เลิกเสื้อกล้ามขึ้นช้าๆ อีกมือปลดหัวเข็มขัด', 'เขายื่นมือมาหา... "เข้ามาตรวจบัตรหน่อยไหม"', 'พี่สิงห์ดึงเสื้อเปิดออกจนสุด ยิ้มกว้างใต้หนวด "ตรวจละเอียดเลยนะ"'],
+    camp: ['../art/paint/singh_2.webp', '../art/paint/singh_6.webp', '../art/paint/singh_love3.webp'], show: [3, 4, 5, 6, 7].map(n => `../art/paint/singh_${n}.webp`),
     campT: [['นั่งบนขั้นบันไดหิน เท้าคางมองกองไฟ ไฟฉายวางส่องอยู่ข้างเท้า', 'ข้าเฝ้าประตูมาทั้งคืน... ขอนั่งข้างเอ็งสักพัก'],
-      ['นั่งบนเก้าอี้ไม้แกะเชือกรองเท้าบู๊ต เหลือแค่กางเกงในลายพราง', 'เท้าข้าบวมหมดแล้ว... อย่าหัวเราะสิ']],
+      ['นั่งบนเก้าอี้ไม้แกะเชือกรองเท้าบู๊ต เหลือแค่กางเกงในลายพราง', 'เท้าข้าบวมหมดแล้ว... อย่าหัวเราะสิ'],
+      ['เอนบนเตียงในป้อมยาม หมวกยังอยู่บนหัว เสื้อเปิดอ้า ยิ้มเจ้าเล่ห์', 'ประตูล็อกแล้ว... ไม่มีใครมาหรอก']],
     nightT: 'นอนเอนบนเตียงสนาม เหลือแค่กางเกงในลายพราง ยกแขนหนุนหัว หลับตายิ้ม ไฟฉายส่องขึ้นจากพื้น' },
   dave: { crit: ['../art/paint/dave_crit.webp', 5, 45, 1], tear: ['../art/paint/dave_tear.webp', 5, 50], tear2: ['../art/paint/dave_s4.webp', 4, 50], night: '../art/paint/dave_night.webp',
     camp: [1, 2, 3].map(n => `../art/paint/dave_camp${n}.webp`), show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/dave_s${n}.webp`),
