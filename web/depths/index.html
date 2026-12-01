@@ -279,7 +279,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #bFx{position:absolute;inset:0;pointer-events:none;z-index:12}
 #bFxBack{position:absolute;inset:0;pointer-events:none;z-index:1}
 #fxc,#fxf{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
-#fxc{z-index:12} #fxf{z-index:1}
+#fxc{z-index:12} #fxf{z-index:1} #fxb{z-index:2}
 .vfxs{position:absolute;pointer-events:none;image-rendering:pixelated;background-repeat:no-repeat;z-index:13;filter:drop-shadow(0 0 6px #0008)}
 .fx{position:absolute;width:0;height:0}
 .fx.proj i{position:absolute;display:block;transform:translate(-50%,-50%)}
@@ -2452,10 +2452,12 @@ const COL = { bone: ['#ffffff', '#ece6d6', '#b8b0a0', '#6a6458'], blood: ['#ff5a
   dark: ['#8a7fb8', '#4b3f6e', '#2a1c3d', '#120b1a'], dust: ['#b8b0a0', '#8b857a', '#57534c'] };
 function vfxInit() {
   const st = $('#bStage'); let cv = $('#fxc'), fl = $('#fxf');
+  let bk = $('#fxb');
   if (!cv) { fl = document.createElement('canvas'); fl.id = 'fxf'; cv = document.createElement('canvas'); cv.id = 'fxc'; st.insertBefore(fl, $('#hSide')); st.appendChild(cv); }
+  if (!bk) { bk = document.createElement('canvas'); bk.id = 'fxb'; st.insertBefore(bk, $('#hSide')); }   // behind the men, cleared every frame: the back half of anything that wraps around them
   VF.w = Math.ceil(st.offsetWidth / PX); VF.h = Math.ceil(st.offsetHeight / PX);
-  [cv, fl].forEach(c => { c.width = VF.w; c.height = VF.h; });
-  VF.cv = cv; VF.cx = cv.getContext('2d'); VF.floor = fl.getContext('2d'); VF.parts = [];
+  [cv, fl, bk].forEach(c => { c.width = VF.w; c.height = VF.h; });
+  VF.cv = cv; VF.cx = cv.getContext('2d'); VF.fcx = VF.cx; VF.floor = fl.getContext('2d'); VF.bx = bk.getContext('2d'); VF.bx.imageSmoothingEnabled = false; VF.parts = [];
   VF.cx.imageSmoothingEnabled = false; VF.floor.imageSmoothingEnabled = false;
   if (!VF.run) { VF.run = true; requestAnimationFrame(vfxLoop); }
 }
@@ -2464,6 +2466,8 @@ const floorY = () => VF.h * .95 - 2;
 function add(p) { p.age = 0; VF.parts.push(p); return p; }
 function pal(c, t) { return c[Math.min(c.length - 1, Math.floor(t * c.length))]; }
 function dot(x, y, s, c) { VF.cx.fillStyle = c; VF.cx.fillRect(Math.round(x), Math.round(y), s, s); }
+/* depth-aware dot for things that wrap around a man: the far half (above the ring's centre line) goes behind him */
+function dotZ(x, y, s, c, front) { const g = front ? VF.fcx : (VF.bx || VF.fcx); g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), s, s); }
 function circlePx(cx, cy, r, c, s = 1, gaps = 0) {       // pixel-perfect ring
   const n = Math.max(12, Math.round(r * 6));
   for (let i = 0; i < n; i++) { if (gaps && (i % gaps) < gaps / 2) continue; const a = i / n * Math.PI * 2; dot(cx + Math.cos(a) * r, cy + Math.sin(a) * r, s, c); }
@@ -2472,11 +2476,11 @@ let vLast = 0;
 function vfxLoop(t) {
   const dt = Math.min(.05, (t - (vLast || t)) / 1000); vLast = t;
   if (VF.cx) {
-    const c = VF.cx; c.clearRect(0, 0, VF.w, VF.h);
+    VF.cx = VF.fcx; VF.cx.clearRect(0, 0, VF.w, VF.h); if (VF.bx) VF.bx.clearRect(0, 0, VF.w, VF.h);
     VF.parts = VF.parts.filter(p => {
       p.age += dt; const k = p.age / p.life; if (k >= 1) { p.end && p.end(p); return false; }
       if (p.delay && p.age < p.delay) return true;
-      p.draw(p, k, dt); return true;
+      if (p.back && VF.bx) { VF.cx = VF.bx; p.draw(p, k, dt); VF.cx = VF.fcx; } else p.draw(p, k, dt); return true;
     });
   }
   requestAnimationFrame(vfxLoop);
@@ -2708,7 +2712,7 @@ function magicBurst(t, cols = ['#ffffff', '#f2d0ff', '#c070ff', '#6a2ab0']) {
   if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
   const T = vp(t);
   add({ life: .55, draw(p, k) { const R = 8 + k * 30, o = k < .7 ? 1 : (1 - k) / .3; VF.cx.globalAlpha = o;
-    for (let a = 0; a < Math.PI * 2; a += .05) dot(T.x + Math.cos(a + k * 2) * R, T.y + Math.sin(a + k * 2) * R * .9, 1, cols[2]);
+    for (let a = 0; a < Math.PI * 2; a += .05) { const aa = a + k * 2; dotZ(T.x + Math.cos(aa) * R, T.y + Math.sin(aa) * R * .35, 1, cols[2], Math.sin(aa) > 0); }
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 - k * 3; const x = T.x + Math.cos(a) * R * .75, y = T.y + Math.sin(a) * R * .7; dot(x - 1, y - 1, 3, cols[1]); dot(x, y, 1, cols[0]); }
     const r = Math.round((1 - k) * 14); for (let j = -r; j <= r; j++) { dot(T.x + j, T.y, 1, Math.abs(j) < 3 ? cols[0] : cols[1]); dot(T.x, T.y + j, 1, Math.abs(j) < 3 ? cols[0] : cols[1]); }
     VF.cx.globalAlpha = 1; } });
@@ -2721,14 +2725,14 @@ function healFx(t, comfort) {
   const T = vp(t), F = anchorOf(t, 'feet'), fy = F.y / PX, W = T.w * .5, cols = comfort ? ['#ffffff', '#ffd0e0', '#ff8fb8', '#b04070'] : ['#ffffff', '#e0ffe4', '#8fe09c', '#2f7a42'];
   const rgb = comfort ? '255,143,184' : '143,224,156';
   // a soft breathing glow: radial pool on the floor and a faint column fading upward, no hard lines
-  add({ life: 1.1, draw(p, k) { const c = VF.cx, o = Math.sin(Math.min(1, k * 1.2) * Math.PI) * .55;
+  add({ life: 1.1, back: true, draw(p, k) { const c = VF.cx, o = Math.sin(Math.min(1, k * 1.2) * Math.PI) * .55;
     c.save(); c.globalAlpha = o;
     const g = c.createRadialGradient(T.x, fy, 1, T.x, fy, W * 1.4); g.addColorStop(0, `rgba(${rgb},.9)`); g.addColorStop(1, `rgba(${rgb},0)`);
     c.translate(T.x, fy); c.scale(1, .3); c.translate(-T.x, -fy); c.fillStyle = g; c.beginPath(); c.arc(T.x, fy, W * 1.4, 0, Math.PI * 2); c.fill(); c.restore();
     c.save(); c.globalAlpha = o * .6; const top = T.y - 26, lg = c.createLinearGradient(0, fy, 0, top); lg.addColorStop(0, `rgba(${rgb},.55)`); lg.addColorStop(1, `rgba(${rgb},0)`);
     const rg = c.createLinearGradient(T.x - W, 0, T.x + W, 0); c.fillStyle = lg; c.beginPath(); c.ellipse(T.x, (fy + top) / 2, W * .8, (fy - top) / 2, 0, 0, Math.PI * 2); c.fill(); c.restore(); } });
   // motes drifting up on a lazy sway, twinkling; crosses (or hearts) pop, sway and fade
-  for (let i = 0; i < 26; i++) add({ x: T.x + (Math.random() - .5) * W * 2, y: fy - Math.random() * 10, vy: -14 - Math.random() * 22, ph: Math.random() * 6, life: .9 + Math.random() * .5, delay: Math.random() * .4,
+  for (let i = 0; i < 26; i++) add({ back: i % 2 === 0, x: T.x + (Math.random() - .5) * W * 2, y: fy - Math.random() * 10, vy: -14 - Math.random() * 22, ph: Math.random() * 6, life: .9 + Math.random() * .5, delay: Math.random() * .4,
     draw(p, k, dt) { p.y += p.vy * dt; const x = p.x + Math.sin(p.age * 4 + p.ph) * 3, tw = Math.sin(p.age * 14 + p.ph) > .3; dot(x, p.y, tw ? 2 : 1, pal(cols, k * .9)); } });
   for (let i = 0; i < 6; i++) add({ x: T.x + (Math.random() - .5) * W * 1.6, y: fy - 6 - Math.random() * 16, vy: -18 - Math.random() * 10, ph: Math.random() * 6, life: 1, delay: .1 + i * .09,
     draw(p, k, dt) { p.y += p.vy * dt; const x = p.x + Math.sin(p.age * 3 + p.ph) * 4, sc = k < .2 ? k / .2 * 1.3 : k < .35 ? 1.3 - (k - .2) / .15 * .3 : 1, c = pal(cols, k);
@@ -2741,11 +2745,14 @@ function buffFx(t, sub) {
   if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
   const T = vp(t), F = anchorOf(t, 'feet'), fy = F.y / PX, W = T.w * .5;
   if (sub === 'evade') {
-    for (let r = 0; r < 3; r++) add({ life: .9, delay: r * .12, draw(p, k) { const y = fy - k * (fy - T.y + 20), R = W * (1 - k * .4);
-      for (let a = 0; a < Math.PI * 1.6; a += .06) { const aa = a + k * 9 + r; dot(T.x + Math.cos(aa) * R, y + Math.sin(aa) * R * .25, 1, pal(['#ffffff', '#d8f0ff', '#9fd6ff', '#4a8ac8'], a / 5)); } } });
+    for (let r = 0; r < 3; r++) add({ life: 1, delay: r * .14, ph: r * 2, draw(p, k) { const y = fy - k * (fy - T.y + 22) - r * 2, R = W * (1.05 - k * .35), sp = p.age * 9 + p.ph;
+      for (let a = 0; a < Math.PI * 1.4; a += .05) { const aa = a + sp, f = a / (Math.PI * 1.4), x = T.x + Math.cos(aa) * R, yy = y + Math.sin(aa) * R * .28, front = Math.sin(aa) > 0;
+        const al = f * (1 - k * .6); if (al < .15) continue; VF.cx.globalAlpha = 1; dotZ(x, yy, f > .8 ? 2 : 1, pal(['#4a8ac8', '#9fd6ff', '#d8f0ff', '#ffffff'], f), front); } } });
+    for (let i = 0; i < 14; i++) add({ a: Math.random() * 6, life: .9, delay: Math.random() * .4, draw(p, k) { const aa = p.a + p.age * 8, R = W * (1 - k * .3), y = fy - k * (fy - T.y + 22);
+      dotZ(T.x + Math.cos(aa) * R, y + Math.sin(aa) * R * .28, 1, '#ffffff', Math.sin(aa) > 0); } });
     return;
   }
-  for (let i = 0; i < 26; i++) add({ x: T.x + (Math.random() - .5) * W * 2, y: fy - Math.random() * 6, h: 8 + Math.random() * 14, sp: 30 + Math.random() * 30, life: .8, delay: Math.random() * .35,
+  for (let i = 0; i < 30; i++) add({ back: i % 3 !== 0, x: T.x + (Math.random() - .5) * W * 2, y: fy - Math.random() * 6, h: 8 + Math.random() * 14, sp: 30 + Math.random() * 30, life: .8, delay: Math.random() * .35,
     draw(p, k) { const y = p.y - p.sp * p.age; for (let j = 0; j < p.h * (1 - k); j++) dot(p.x + Math.sin((p.age * 12) + j * .4) * 1.2, y + j, j < 2 ? 2 : 1, pal(['#fff3a0', '#ffb347', '#ff5a1a', '#8a1a0a'], j / p.h)); } });
   for (let i = 0; i < 3; i++) add({ x: T.x + (i - 1) * W * .7, y: T.y + 6, life: .7, delay: .2 + i * .1, draw(p, k) { const y = p.y - k * 24;
     for (let j = 0; j < 6; j++) dot(p.x, y + j, 1, '#ffd84a'); for (let j = 1; j <= 3; j++) { dot(p.x - j, y + j, 1, '#ffd84a'); dot(p.x + j, y + j, 1, '#ffd84a'); } } });
@@ -2753,10 +2760,15 @@ function buffFx(t, sub) {
 /* guard: a hexagon of light snaps up in front of him and shimmers */
 function guardFx(t) {
   if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
-  const T = vp(t), d = t.side === 'h' ? 1 : -1, cx = T.x + d * 12;
-  add({ life: .8, draw(p, k) { const s = Math.min(1, k * 4), o = k < .6 ? 1 : (1 - k) / .4, R = 18 * s; VF.cx.globalAlpha = o;
-    for (let i = 0; i < 6; i++) { const a0 = i / 6 * Math.PI * 2 + Math.PI / 6, a1 = a0 + Math.PI / 3; for (let f = 0; f <= 1; f += .05) dot(cx + (Math.cos(a0) * (1 - f) + Math.cos(a1) * f) * R * .45, T.y + (Math.sin(a0) * (1 - f) + Math.sin(a1) * f) * R, 2, '#ece6d6'); }
-    for (let y = -R; y < R; y += 3) if (Math.random() < .4) dot(cx + (Math.random() - .5) * R * .7, T.y + y, 1, '#ffffff');
+  const T = vp(t), d = t.side === 'h' ? 1 : -1, F = anchorOf(t, 'feet'), fy = F.y / PX, H = fy - T.y + 18, W = T.w * .32;
+  // three thin rings of light rise around him like a barrier forming; far side faint behind him, near side in front
+  for (let r = 0; r < 3; r++) add({ life: .9, delay: r * .1, draw(p, k) { const y = fy - (r / 2) * H * Math.min(1, k * 2.4), o = k < .6 ? 1 : (1 - k) / .4, R = W * (1 - r * .12);
+    for (let a = 0; a < Math.PI * 2; a += .06) { const fr = Math.sin(a) > 0; const g = fr ? VF.fcx : (VF.bx || VF.fcx); g.globalAlpha = o * (fr ? .95 : .4);
+      dotZ(T.x + Math.cos(a + p.age * 2) * R, y + Math.sin(a + p.age * 2) * R * .26, 1, Math.abs(Math.cos(a + p.age * 6)) > .92 ? '#ffffff' : '#cfe2ff', fr); }
+    VF.fcx.globalAlpha = 1; if (VF.bx) VF.bx.globalAlpha = 1; } });
+  // a brief hex glint in front, small, where a blow would land
+  add({ life: .5, delay: .25, draw(p, k) { const R = 7 * Math.min(1, k * 4), cx = T.x + d * (W + 2), o = 1 - k; VF.cx.globalAlpha = o;
+    for (let i = 0; i < 6; i++) { const a0 = i / 6 * Math.PI * 2 + Math.PI / 6, a1 = a0 + Math.PI / 3; for (let f = 0; f <= 1; f += .1) dot(cx + (Math.cos(a0) * (1 - f) + Math.cos(a1) * f) * R * .5, T.y + (Math.sin(a0) * (1 - f) + Math.sin(a1) * f) * R, 1, '#ffffff'); }
     VF.cx.globalAlpha = 1; } });
 }
 /* dark: black-violet smoke tendrils curl in on his head and a cold eye opens above him */
@@ -2774,9 +2786,9 @@ function stunFx(t) {
   if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
   const H = anchorOf(t, 'head'), hx = H.x / PX, hy = H.y / PX - 6;
   for (let i = 0; i < 5; i++) add({ a: i / 5 * Math.PI * 2, life: .9, delay: i * .06, draw(p, k) {
-    const a = p.a + k * 5, x = hx + Math.cos(a) * 12, y = hy + Math.sin(a) * 4, on = Math.floor(p.age * 18) % 3 !== 0;
+    const a = p.a + k * 5, x = hx + Math.cos(a) * 12, y = hy + Math.sin(a) * 4, on = Math.floor(p.age * 18) % 3 !== 0, fr = Math.sin(a) > 0;
     if (!on) return; let px = x, py = y; const col = pal(['#ffffff', '#fff3a0', '#ffd84a', '#8fd8ff'], k);
-    for (let j = 0; j < 4; j++) { const nx = px + (j % 2 ? 3 : -2), ny = py - 2; for (let d = 0; d <= 3; d++) dot(px + (nx - px) * d / 3, py + (ny - py) * d / 3, 1, col); px = nx; py = ny; }
+    for (let j = 0; j < 4; j++) { const nx = px + (j % 2 ? 3 : -2), ny = py - 2; for (let d = 0; d <= 3; d++) dotZ(px + (nx - px) * d / 3, py + (ny - py) * d / 3, 1, col, fr); px = nx; py = ny; }
   } });
 }
 async function playFx(u, sk, targets) {
@@ -3051,11 +3063,11 @@ async function chargeUp(u, sk) {
     for (let i = 0; i < 18; i++) add({ x: A.x + (Math.random() - .5) * A.w * .8, y: fy - Math.random() * 6, L: 6 + Math.random() * 10, sp: 60 + Math.random() * 50, life: .6, delay: Math.random() * .9,
       draw(p, k) { const y = p.y - p.sp * p.age; for (let j = 0; j < p.L; j++) dot(p.x, y + j, 1, j < 2 ? '#ffffff' : pal([cols[1], cols[2], cols[3]], k)); } });
     for (const dl of [0, .45]) add({ life: .55, delay: dl, draw(p, k) { const R = A.w * (.3 + k * .7), n = 14;
-      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = fx + Math.cos(a) * R, y = fy + Math.sin(a) * R * .22, r = Math.round((1 - k) * 3);
-        for (let j = -r; j <= r; j++) { dot(x + j, y, 1, j ? cols[1] : '#ffffff'); dot(x, y + j * .5, 1, cols[1]); } } } });
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = fx + Math.cos(a) * R, y = fy + Math.sin(a) * R * .22, r = Math.round((1 - k) * 3), fr = Math.sin(a) > 0;
+        for (let j = -r; j <= r; j++) { dotZ(x + j, y, 1, j ? cols[1] : '#ffffff', fr); dotZ(x, y + j * .5, 1, cols[1], fr); } } } });
   }
   // rune circle on the floor (magic only): two flattened rings turning opposite ways, tick marks between
-  if (magic) add({ life: 1.35, draw(p, k) { const o = .85 * Math.min(1, k * 5) * (k > .85 ? (1 - k) / .15 : 1), R = A.w * .7 * Math.min(1, k * 4), ry = .28;
+  if (magic) add({ life: 1.35, back: true, draw(p, k) { const o = .85 * Math.min(1, k * 5) * (k > .85 ? (1 - k) / .15 : 1), R = A.w * .7 * Math.min(1, k * 4), ry = .28;
     if (o <= 0) return; VF.cx.globalAlpha = o;
     for (const [r, sp, c] of [[R, 1, cols[1]], [R * .78, -1.6, cols[2]]]) { const n = Math.round(r * 5);
       for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + p.age * sp; if (r === R && i % 9 < 2) continue; dot(fx + Math.cos(a) * r, fy + Math.sin(a) * r * ry, 1, c); } }
@@ -4551,7 +4563,7 @@ if (/[?&]fx\b/.test(location.search)) setTimeout(() => {
     const L = [
       ['ทุบ', 'blunt', 'ben'], ['ฟันดาบ', 'slash:blade', 'tiger'], ['ฟันขวานจากบน', 'slash:chop', 'ben'], ['ฟันกวาด', 'slash:sweep', 'ben'],
       ['แทง', 'pierce', 'tiger'], ['ยิงปืน', 'shot:bullet', 'dave'], ['ยิงธนู', 'shot:arrow', 'dave'], ['ปามีด', 'shot:knife', 'dave'],
-      ['เวท', 'magic', 'dave'], ['เงามืด', 'dark', 'dave'], ['ฮีล', 'heal:aid', 'dave'], ['ปลอบใจ', 'heal:comfort', 'dave'], ['บัฟพลัง', 'buff:fury', 'tiger'], ['บัฟหลบ', 'buff:evade', 'tiger'], ['ปกป้อง', 'guard', 'ben'],
+      ['เวท', 'magic', 'dave'], ['เงามืด', 'dark', 'dave'], ['ฮีล', 'heal:aid', 'dave'], ['ปลอบใจ', 'heal:comfort', 'dave'], ['บัฟพลัง', 'buff:fury', 'tiger'], ['บัฟหลบ', 'buff:evade', 'tiger'], ['ปกป้อง', 'guard', 'tiger'],
       ['กอดรัด', 'grab', 'ben'], ['มึน', '#stun', 'ben'], ['ชาร์จ (กายภาพ)', '#chg', 'ben'], ['ชาร์จ (เวท)', '#chgm', 'dave'],
     ];
     const box = document.createElement('div'); box.className = 'fxdemo';
