@@ -3198,6 +3198,7 @@ function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
 async function tearCloth(t) {
   if (t.side === 'h') tally(t.uid, 'torn');
   if (t.side === 'h' && t.cloth === t.clothMax) await cutIn(t, 'tear', 'เสื้อขาด!');
+  if (t.boss && BOSS_ART[t.id] && t.cloth === t.clothMax) await cutIn(t, 'tear', 'เกราะพิธีขาด!');
   const from = t.cloth; t.cloth--; sfx('tear');
   const el = unitEl(t), flip = el.querySelector('.flip');
   const parts = t.clothMax === 1 ? ['c1', 'c0'] : [from === 2 ? 'c1' : 'c0'];
@@ -3784,11 +3785,25 @@ function intro() {
     { who: 'ลุงต้น', t: 'เอ็งสู้เองไม่ได้หรอก แต่เอ็งผูกใจคนได้ พาหนุ่มๆ ลงไป แล้วพาพวกเขากลับขึ้นมาให้ครบนะ' }]);
 }
 const BOSS_CG = { prison: 1, forge: 2, theatre: 4, casino: 7 };
+/* painted bosses: intro pose, the rip in battle, and the man under the mask once he falls */
+const BOSS_ART = {
+  wsumo: { intro: [1, 2], tear: 3, fall: [
+    [4, 'ผู้คุมซูโม่ทรุดลงคุกเข่า หน้ากากเหล็กร้าวเป็นทางยาว เสียงหอบดังก้องไปทั้งห้องขัง'],
+    [5, 'หน้ากากหลุดไปครึ่งซีก ตาข้างที่โผล่ออกมาไม่ได้ดุร้ายเลย... มันเหนื่อย และอ่อนโยน'],
+    [6, 'เขาถือหน้ากากไว้ในมือ มองมันเหมือนไม่เคยเห็นมาก่อน "ข้า... ใส่ไอ้นี่มานานแค่ไหนแล้ว"'],
+    [7, 'โซ่ที่ข้อมือหลุดออกเอง เขานั่งลงขัดสมาธิ ยื่นมือมาหาคุณพร้อมรอยยิ้มบางๆ "ขอบใจนะ... ที่ตีข้าจนตื่น"'],
+    [8, 'แล้วร่างยักษ์ก็เอนหลังลงกับพื้นหิน หัวเราะเสียงดังจนเพดานสะเทือน เป็นอิสระแล้ว'],
+  ] },
+};
+const bossArt = (id, n) => `../art/paint/${id}_${n}.webp`;
 function bossIntro() {
-  const a = AREAS.find(x => x.id === RUN.area);
+  const a = AREAS.find(x => x.id === RUN.area), BA = BOSS_ART[a.bossId];
+  if (BA) return scene(BA.intro.map((n, i) => ({ img: bossArt(a.bossId, n), art: true, port: true, t: i ? `${a.bossN}ย่อตัวลงต่ำ ยื่นมือหนาทั้งสองมาข้างหน้า โซ่ครูดพื้นดังกึกก้อง` : `ประตูเหล็กบานใหญ่ครางเปิด ${a.bossN}ยกขาขึ้นสูงแล้วกระทืบลงจนพื้นสั่น หน้ากากดำเรืองแสงเขียวจางๆ` })));
   return scene([{ img: `../art/cg/st_boss${BOSS_CG[a.id]}.png`, t: `ประตูเหล็กบานใหญ่ครางเปิด ${a.bossN} ยืนรออยู่ในความมืด เหมือนรอมาเป็นพันปี` }, { who: 'วาเอล', t: pick(NARR.boss) }]);
 }
 async function victoryScene() {
+  const a = AREAS.find(x => x.id === RUN.area), BA = BOSS_ART[a.bossId];
+  if (BA) await scene(BA.fall.map(([n, t]) => ({ img: bossArt(a.bossId, n), art: true, port: true, t })));
   const ps = partyHeroes(); if (!ps.length) return;
   const h = pick(ps); ps.forEach(p => p.love = Math.min(10, p.love + 1));
   await scene([{ img: art(h.id, 'B'), port: true, t: `ผู้คุมล้มลง ฝุ่นยังไม่ทันจาง ${h.name} หันมาหาคุณ ตัวยังร้อนผ่าวจากการต่อสู้ เลือดกับเหงื่อไหลเป็นทางลงแผงอก` },
@@ -4005,6 +4020,7 @@ const ARTS = {
       ['นั่งบนเก้าอี้ไม้แกะเชือกรองเท้าบู๊ต เหลือแค่กางเกงในลายพราง', 'เท้าข้าบวมหมดแล้ว... อย่าหัวเราะสิ'],
       ['เอนบนเตียงในป้อมยาม หมวกยังอยู่บนหัว เสื้อเปิดอ้า ยิ้มเจ้าเล่ห์', 'ประตูล็อกแล้ว... ไม่มีใครมาหรอก']],
     nightT: 'นอนเอนบนเตียงสนาม เหลือแค่กางเกงในลายพราง ยกแขนหนุนหัว หลับตายิ้ม ไฟฉายส่องขึ้นจากพื้น' },
+  wsumo: { tear: ['../art/paint/wsumo_3.webp', 2, 38] },
   dave: { crit: ['../art/paint/dave_crit.webp', 5, 45, 1], tear: ['../art/paint/dave_tear.webp', 5, 50], tear2: ['../art/paint/dave_s4.webp', 4, 50], night: '../art/paint/dave_night.webp',
     camp: [1, 2, 3].map(n => `../art/paint/dave_camp${n}.webp`), show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/dave_s${n}.webp`),
     campT: [['นั่งเอนพิงอานม้าข้างกองไฟ แตะปีกหมวกทัก แล้วยิ้มกว้างเห็นฟัน', 'นั่งตรงนี้สิไอ้หนู... ป๋าเล่าเรื่องหกนัดให้ฟัง'],
@@ -4223,7 +4239,7 @@ async function camp() {
   renderExplore();
 }
 /* ---- gallery & bonds ---- */
-function allCG() { return [...new Set(allCG0().concat([1, 2, 3, 4, 5, 6, 7, 8].map(TONP)))]; }
+function allCG() { return [...new Set(allCG0().concat([1, 2, 3, 4, 5, 6, 7, 8].map(TONP), Object.entries(BOSS_ART).flatMap(([id, B]) => B.intro.concat(B.fall.map(f => f[0])).map(n => bossArt(id, n)))))]; }
 function allCG0() { const out = []; Object.values(LOVE).forEach(L => out.push(L.cg[0], L.mid, L.cg[1])); Object.values(ARTS).forEach(A => ['crit', 'tear'].forEach(k => A[k] && out.push(A[k][0])) || ['camp', 'night'].forEach(k => A[k] && out.push(...[].concat(A[k]))) || (A.show || []).forEach(x => out.push(x))); return Object.values(BOSS_CG).map(n => `../art/cg/st_boss${n}.png`).concat(['../art/cg/st_intro1.png', '../art/cg/st_intro2.png', '../art/cg/st_intro3.png'], out); }
 $('#bGallery').onclick = () => {
   let tab = 'spr';
