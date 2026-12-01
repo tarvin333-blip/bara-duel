@@ -342,6 +342,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #map{position:absolute;right:10px;top:30px;bottom:10px;z-index:5;aspect-ratio:1;max-width:46%;padding:4px}
 #map svg{width:100%;height:100%;display:block}
 #map .rm{cursor:pointer}
+#map .rm.go rect{animation:mgo 1.2s ease-in-out infinite alternate}@keyframes mgo{from{stroke-opacity:.45}to{stroke-opacity:1}}
+#map .you-pulse{animation:ypul 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes ypul{0%{opacity:1;transform:scale(.85)}100%{opacity:0;transform:scale(1.35)}}
 .party{position:absolute;bottom:5%;left:5%;display:flex;flex-direction:row-reverse;z-index:2}
 .party .u{width:calc(var(--uw) * .95);margin:0 calc(var(--uw) * -.11)}
 .party.walk .u .body{animation:walk .42s infinite alternate}
@@ -1610,9 +1612,15 @@ function renderExplore(msg) {
   Object.values(M.rooms).forEach(r => {
     const adjNow = M.adj[M.cur].includes(r.k), isCur = r.k === M.cur, [x, y] = P(r);
     const k = r.done ? (r.t === 'entry' ? 'door' : r.t === 'boss' ? 'skull' : 'dot') : r.t === 'boss' ? (RUN.goal === 'explore' ? 'lock' : 'skull') : r.seen ? ({ battle: 'swords', curio: 'ask', tale: 'ask', treasure: 'chest', empty: 'dot' }[r.t] || 'ask') : 'ask';
-    s += `<g class="rm" data-k="${r.k}" opacity="${!r.seen && !adjNow && r.t !== 'boss' ? .4 : 1}"><rect x="${x - 17}" y="${y - 17}" width="34" height="34" fill="${isCur ? '#2a2520' : '#0c0b0a'}" stroke="${isCur ? '#ece6d6' : adjNow ? '#d42a2a' : '#3a3733'}" stroke-width="${isCur || adjNow ? 2 : 1}"/>
-      ${GI[k] ? `<svg x="${x - 11}" y="${y - 11}" width="22" height="22" viewBox="0 0 512 512" style="color:${r.t === 'boss' && !r.done ? '#d42a2a' : '#d9d3c5'}">${GI[k]}</svg>` : `<circle cx="${x}" cy="${y}" r="2" fill="#8b857a"/>`}</g>`;
+    s += `<g class="rm${adjNow && !RUN.busy ? ' go' : ''}" data-k="${r.k}" opacity="${!r.seen && !adjNow && r.t !== 'boss' ? .4 : 1}"><rect x="${x - 17}" y="${y - 17}" width="34" height="34" fill="${isCur ? '#2a2016' : '#0c0b0a'}" stroke="${isCur ? '#f2d48a' : adjNow ? '#c9a05a' : '#3a3733'}" stroke-width="${isCur ? 2.5 : adjNow ? 1.5 : 1}" ${adjNow ? 'stroke-dasharray="5 3"' : ''}/>
+      ${isCur && !M.walk ? '' : GI[k] ? `<svg x="${x - 11}" y="${y - 11}" width="22" height="22" viewBox="0 0 512 512" style="color:${r.t === 'boss' && !r.done ? '#d42a2a' : '#d9d3c5'}">${GI[k]}</svg>` : `<circle cx="${x}" cy="${y}" r="2" fill="#8b857a"/>`}</g>`;
   });
+  // you are here: the leader's little figure in a gold ring, on the room or walking along the hall
+  { const lead = partyHeroes()[0]; let px, py;
+    if (M.walk) { const [x1, y1] = P(M.rooms[M.walk.a]), [x2, y2] = P(M.rooms[M.walk.b]); px = x1 + (x2 - x1) * M.walk.f; py = y1 + (y2 - y1) * M.walk.f; } else [px, py] = P(M.rooms[M.cur]);
+    s += `<g class="you" pointer-events="none"><circle cx="${px}" cy="${py}" r="21" fill="none" stroke="#f2d48a" stroke-width="1.5" class="you-pulse"/>
+      ${lead ? `<image href="${art(lead.id, sprKey(lead.cloth, lead.clothMax))}" x="${px - 13}" y="${py - 17}" width="26" height="36" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>` : ''}
+      <text x="${px}" y="${py - 22}" text-anchor="middle" font-size="9" fill="#f2d48a" style="paint-order:stroke;stroke:#000;stroke-width:3px">คุณอยู่ที่นี่</text></g>`; }
   if (M.patrol && (lightMod() <= 1 || M.adj[M.cur].includes(M.patrol))) { const [x, y] = P(M.rooms[M.patrol]);
     s += `<g class="patrol"><circle cx="${x + 13}" cy="${y - 13}" r="9" fill="#2a0606" stroke="#d42a2a" stroke-width="1.5"/><svg x="${x + 6}" y="${y - 20}" width="14" height="14" viewBox="0 0 512 512" style="color:#ff5a4a">${GI.eye || ''}</svg></g>`; }
   $('#map').innerHTML = s + '</svg>';
@@ -1679,6 +1687,7 @@ async function travel(k) {
   const hall = M.halls[[M.cur, k].sort().join('|')];
   sfx('ui');
   for (let i = 0; i < hall.segs.length; i++) {
+    M.walk = { a: M.cur, b: k, f: (i + 1) / (hall.segs.length + 1) };
     renderParty(true);
     RUN.steps++; $('#xBg').style.backgroundPosition = `${-RUN.steps * 90}px bottom`;
     for (let s = 0; s < 3; s++) { sfx('step'); await sleep(200); }
@@ -1688,7 +1697,7 @@ async function travel(k) {
     if (RUN.steps % 5 === 0) await hunger();
     if (!hall.done) { const ev = hall.segs[i]; hall.segs[i] = 'empty'; if (!(await doEvent(ev, true))) return; }
   }
-  hall.done = true; M.cur = k; const room = M.rooms[k]; room.seen = true;
+  hall.done = true; M.walk = null; M.cur = k; const room = M.rooms[k]; room.seen = true;
   renderParty(false);
   if (!(await patrolStep())) return;
   if (!room.done) { room.done = true; if (!(await doEvent(room.t, false))) return; } else renderExplore();
