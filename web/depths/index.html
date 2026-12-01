@@ -465,6 +465,16 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .tl-wrap{display:flex;gap:10px;min-height:0;flex:1}.tl-art{flex:0 0 26%;background:#0a0706 center/contain no-repeat;border:1px solid var(--line2);min-height:150px}
 .tl-r{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 @media (max-aspect-ratio:1/1){.tl-art{display:none}}
+.d20{position:absolute;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 55%,#000a,#000e);display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:d20in .25s ease-out}
+@keyframes d20in{from{opacity:0}to{opacity:1}}
+.d20 canvas{position:absolute;inset:0}
+.d20-t{position:relative;margin-top:5%;font-size:14px;color:#ece6d6;text-align:center;padding:6px 18px;background:linear-gradient(90deg,transparent,#000c 15%,#000c 85%,transparent);text-shadow:0 2px 0 #000}
+.d20-r{position:absolute;bottom:9%;display:flex;gap:10px;align-items:baseline;opacity:0;transform:translateY(10px);transition:.3s;font-family:var(--hd,serif);text-shadow:0 3px 0 #000}
+.d20-r.on{opacity:1;transform:none}.d20-r b{font-size:40px;color:#fff3df}.d20-r span{font-size:20px;color:#e8c27a}
+.d20-r em{font-style:normal;font-size:24px;margin-left:8px}.d20-r em.ok{color:#9fe0a8}.d20-r em.no{color:#ff5a4a}
+.d20-n{position:absolute;bottom:3%;font-size:11px;color:var(--mute);opacity:0;transition:opacity .3s .4s}.d20-n.on{opacity:1}
+.d20.flash{animation:d20f .6s ease-out}@keyframes d20f{0%{background-color:#fff8}100%{background-color:transparent}}
+.d20.shake{animation:d20s .4s}@keyframes d20s{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
 .ci-img{position:absolute;left:12%;width:46%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
@@ -1729,15 +1739,15 @@ async function hunger() {
   else { RUN.items.food = 0; ps.forEach(h => { addFadeQuiet(h, 12); h.hp = Math.max(1, h.hp - 2); }); sfx('fade'); await ask('หิว', 'เสบียงหมด ท้องร้องดังก้องทางเดิน ทุกคน HP −2 ความหลงลืม +12', [{ t: 'ไปต่อ' }]); }
 }
 const CURIOS = [
-  { n: 'ตู้เสื้อผ้าผุๆ', d: 'กลิ่นอับของผ้าเก่าลอยออกมา ข้างในมีเสื้อแขวนอยู่ไม่กี่ตัว... บางตัวยังมีคราบเลือด', item: 'sew',
-    good: h => { h.cloth = h.clothMax; return `${h.name} ได้เสื้อที่พอดีตัว ชุดกลับมาครบ`; }, open: () => chance(.55) ? ['gold', R(40, 90)] : ['fade', 12] },
-  { n: 'กระจกบานใหญ่', d: 'เงาในกระจกขยับช้ากว่าตัวจริงเสี้ยววินาที แล้วมันก็ยิ้ม', item: 'wine',
-    good: h => { h.fade = Math.max(0, h.fade - 30); return `${h.name} ยกจอกให้เงาตัวเอง แล้วรู้สึกสงบลงมาก`; }, open: () => chance(.5) ? ['calm', 20] : ['fade', 18] },
-  { n: 'แท่นบูชาวาเอล', d: 'แท่นหินอุ่นเหมือนผิวคน มีรอยมือนับร้อยประทับอยู่', item: 'oil',
-    good: () => { setLight(100); return 'น้ำมันลุกโชนบนแท่น แสงสว่างไปทั่วโถง'; }, open: () => chance(.45) ? ['buff', 0] : ['strip', 0] },
-  { n: 'ศพนักรบ', d: 'ยังกำถุงเงินไว้แน่นในมือที่เหลือแต่กระดูก', item: 'band',
-    good: () => { RUN.gold += 80; return 'พันมือป้องกันไว้ก่อนค่อยๆ แงะ ได้ทองมาอย่างปลอดภัย'; }, open: () => chance(.6) ? ['gold', R(50, 110)] : ['bleed', 0] },
-  { n: 'บ่อน้ำร้อนลับ', d: 'ไอน้ำอุ่นๆ ลอยขึ้นมาจากรอยแยกพื้น', item: null, open: () => chance(.7) ? ['heal', 0] : ['fade', 10] },
+  { n: 'ตู้เสื้อผ้าผุๆ', chk: 'spd', d: 'กลิ่นอับของผ้าเก่าลอยออกมา ข้างในมีเสื้อแขวนอยู่ไม่กี่ตัว... บางตัวยังมีคราบเลือด', item: 'sew',
+    good: h => { h.cloth = h.clothMax; return `${h.name} ได้เสื้อที่พอดีตัว ชุดกลับมาครบ`; }, open: (w) => (w ?? chance(.55)) ? ['gold', R(40, 90)] : ['fade', 12] },
+  { n: 'กระจกบานใหญ่', chk: 'wil', d: 'เงาในกระจกขยับช้ากว่าตัวจริงเสี้ยววินาที แล้วมันก็ยิ้ม', item: 'wine',
+    good: h => { h.fade = Math.max(0, h.fade - 30); return `${h.name} ยกจอกให้เงาตัวเอง แล้วรู้สึกสงบลงมาก`; }, open: (w) => (w ?? chance(.5)) ? ['calm', 20] : ['fade', 18] },
+  { n: 'แท่นบูชาวาเอล', chk: 'wil', d: 'แท่นหินอุ่นเหมือนผิวคน มีรอยมือนับร้อยประทับอยู่', item: 'oil',
+    good: () => { setLight(100); return 'น้ำมันลุกโชนบนแท่น แสงสว่างไปทั่วโถง'; }, open: (w) => (w ?? chance(.45)) ? ['buff', 0] : ['strip', 0] },
+  { n: 'ศพนักรบ', chk: 'spd', d: 'ยังกำถุงเงินไว้แน่นในมือที่เหลือแต่กระดูก', item: 'band',
+    good: () => { RUN.gold += 80; return 'พันมือป้องกันไว้ก่อนค่อยๆ แงะ ได้ทองมาอย่างปลอดภัย'; }, open: (w) => (w ?? chance(.6)) ? ['gold', R(50, 110)] : ['bleed', 0] },
+  { n: 'บ่อน้ำร้อนลับ', chk: 'str', d: 'ไอน้ำอุ่นๆ ลอยขึ้นมาจากรอยแยกพื้น', item: null, open: (w) => (w ?? chance(.7)) ? ['heal', 0] : ['fade', 10] },
 ];
 async function doEvent(t, hall) {
   const ps = partyHeroes();
@@ -1850,6 +1860,94 @@ async function tale() {
   if (RUN.ambush) { RUN.ambush = false; return doEvent('battle'); }
   renderExplore(); return true;
 }
+/* ======================== D20 ========================
+   A 3D icosahedron drawn on a canvas: it tumbles in, bounces twice and lands with the rolled face toward you.
+   Checks: d20 + the man's modifier against a DC; a natural 20 always succeeds big, a natural 1 always fails. */
+const STAT = { str: { n: 'พลัง', m: h => { const s = hStats(h); return Math.floor((s.dmin + s.dmax) / 6); } },
+  spd: { n: 'ความไว', m: h => Math.floor(hStats(h).spd / 2) }, wil: { n: 'ใจ', m: h => Math.floor((200 - h.fade) / 50) - 1 } };
+const D20 = (() => {
+  const p = (1 + Math.sqrt(5)) / 2, V = [[-1, p, 0], [1, p, 0], [-1, -p, 0], [1, -p, 0], [0, -1, p], [0, 1, p], [0, -1, -p], [0, 1, -p], [p, 0, -1], [p, 0, 1], [-p, 0, -1], [-p, 0, 1]];
+  const F = [];
+  for (let a = 0; a < 12; a++) for (let b = a + 1; b < 12; b++) for (let c = b + 1; c < 12; c++) {
+    const d = (i, j) => Math.hypot(V[i][0] - V[j][0], V[i][1] - V[j][1], V[i][2] - V[j][2]);
+    if (Math.abs(d(a, b) - 2) < .01 && Math.abs(d(b, c) - 2) < .01 && Math.abs(d(a, c) - 2) < .01) F.push([a, b, c]);
+  }
+  const L = [20, 8, 14, 2, 17, 11, 5, 13, 1, 19, 7, 16, 4, 10, 15, 3, 9, 6, 18, 12];   // a scattered numbering, as on a real die
+  return { V: V.map(v => { const l = Math.hypot(...v); return v.map(x => x / l); }), F, L };
+})();
+const m3 = (A, B) => A.map((r, i) => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+const ax3 = (ax, t) => { const [x, y, z] = ax, c = Math.cos(t), s = Math.sin(t), C = 1 - c;
+  return [[c + x * x * C, x * y * C - z * s, x * z * C + y * s], [y * x * C + z * s, c + y * y * C, y * z * C - x * s], [z * x * C - y * s, z * y * C + x * s, c + z * z * C]]; };
+const mv3 = (M, v) => [0, 1, 2].map(i => M[i][0] * v[0] + M[i][1] * v[1] + M[i][2] * v[2]);
+function drawD20(cx, x, y, r, M, glow) {
+  const P = D20.V.map(v => mv3(M, v)), Lt = (() => { const l = [-.45, -.6, .66], n = Math.hypot(...l); return l.map(a => a / n); })();
+  const faces = D20.F.map((f, i) => { const a = P[f[0]], b = P[f[1]], c = P[f[2]], cz = (a[2] + b[2] + c[2]) / 3;
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const nl = Math.hypot(...n); n = n.map(q => q / nl);
+    const cen = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, cz]; if (n[0] * cen[0] + n[1] * cen[1] + n[2] * cen[2] < 0) n = n.map(q => -q);
+    return { i, pts: [a, b, c], cz, n, cen }; }).filter(f => f.n[2] > 0).sort((a, b) => a.cz - b.cz);
+  const pr = v => [x + v[0] * r, y - v[1] * r];
+  if (glow) { cx.save(); cx.shadowColor = glow; cx.shadowBlur = r * .6; }
+  faces.forEach(f => {
+    const sh = .28 + .72 * Math.max(0, f.n[0] * Lt[0] + f.n[1] * Lt[1] + f.n[2] * Lt[2]);
+    cx.beginPath(); f.pts.forEach((v, k) => { const [px, py] = pr(v); k ? cx.lineTo(px, py) : cx.moveTo(px, py); }); cx.closePath();
+    const g = cx.createLinearGradient(...pr(f.pts[0]), ...pr(f.pts[2]));
+    g.addColorStop(0, `rgb(${Math.round(120 * sh + 20)},${Math.round(22 * sh + 6)},${Math.round(30 * sh + 10)})`); g.addColorStop(1, `rgb(${Math.round(70 * sh + 14)},${Math.round(12 * sh + 4)},${Math.round(20 * sh + 8)})`);
+    cx.fillStyle = g; cx.fill(); cx.lineWidth = Math.max(1, r * .03); cx.strokeStyle = `rgba(242,212,138,${.35 + .5 * f.n[2]})`; cx.stroke();
+    if (f.n[2] > .35) { const [px, py] = pr(f.cen), fs = r * .36 * Math.pow(f.n[2], 1.3);
+      cx.save(); cx.translate(px, py); cx.scale(1, .55 + .45 * f.n[2]);
+      cx.font = `900 ${fs}px ${getComputedStyle(document.body).getPropertyValue('--hd') || 'serif'}`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillStyle = '#000a'; cx.fillText(D20.L[f.i], 1, 2); cx.fillStyle = f.n[2] > .97 ? '#fff3df' : '#f2d48a'; cx.fillText(D20.L[f.i], 0, 0);
+      if (D20.L[f.i] === 6 || D20.L[f.i] === 9) cx.fillRect(-fs * .22, fs * .42, fs * .44, Math.max(1, fs * .06)); cx.restore(); }
+  });
+  if (glow) cx.restore();
+}
+/* roll on screen; resolves to the natural roll. The die always lands on the number chosen in advance (fair: picked uniformly). */
+function rollD20(label, mod, dc) {
+  const nat = 1 + Math.floor(Math.random() * 20);
+  if (window.AUTOASK || window.SPEED === 0) return Promise.resolve(nat);
+  return new Promise(res => {
+    const app = $('#app'), W = app.clientWidth, H = app.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    const ov = document.createElement('div'); ov.className = 'd20';
+    ov.innerHTML = `<canvas></canvas><div class="d20-t">${label}</div><div class="d20-r"></div><div class="d20-n">แตะเพื่อไปต่อ</div>`; app.appendChild(ov);
+    const cv = ov.querySelector('canvas'); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const cx = cv.getContext('2d'); cx.scale(dpr, dpr);
+    // the final orientation: the chosen face's normal turned toward the camera, with a random roll about the view axis
+    const fi = D20.L.indexOf(nat), f = D20.F[fi], c = [0, 1, 2].map(j => (D20.V[f[0]][j] + D20.V[f[1]][j] + D20.V[f[2]][j]) / 3), cl = Math.hypot(...c), n = c.map(q => q / cl);
+    const axis = [n[1], -n[0], 0], al = Math.hypot(...axis), ang = Math.acos(Math.max(-1, Math.min(1, n[2])));
+    let Mf = al < 1e-6 ? (n[2] > 0 ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : ax3([1, 0, 0], Math.PI)) : ax3(axis.map(q => q / al), ang);
+    Mf = m3(ax3([0, 0, 1], (Math.random() - .5) * .6), Mf);
+    const sa = (() => { const a = [Math.random() - .5, Math.random() - .5, Math.random() - .5], l = Math.hypot(...a); return a.map(q => q / l); })(), spin = 7 + Math.random() * 3;
+    const r = Math.min(W, H) * .17, gx = W / 2, gy = H * .55, T = 1700, t0 = performance.now();
+    const crit = nat === 20, fum = nat === 1, hit = crit || (!fum && nat + mod >= dc);
+    let done = false, raf;
+    const frame = now => {
+      const t = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - t, 3);
+      // path: in from the left, two bounces on the tray
+      const px = gx - W * .45 * (1 - e), hop = t < .45 ? Math.abs(Math.sin(t / .45 * Math.PI)) * (1 - t / .45) * H * .28 + (1 - t / .45) * H * .1 : t < .8 ? Math.abs(Math.sin((t - .45) / .35 * Math.PI)) * H * .06 : 0;
+      const py = gy - hop;
+      cx.clearRect(0, 0, W, H);
+      // tray: a dark round felt with a gold rim
+      const tg = cx.createRadialGradient(gx, gy + r * .78, r * .2, gx, gy + r * .78, r * 2.6); tg.addColorStop(0, '#2a1410'); tg.addColorStop(1, '#0a0605');
+      cx.fillStyle = tg; cx.beginPath(); cx.ellipse(gx, gy + r * .78, r * 2.4, r * .62, 0, 0, Math.PI * 2); cx.fill(); cx.strokeStyle = '#8a6a3a'; cx.lineWidth = 2; cx.stroke();
+      cx.fillStyle = `rgba(0,0,0,${.55 - hop / H})`; cx.beginPath(); cx.ellipse(px, gy + r * .86, r * (.85 - hop / H), r * .2, 0, 0, Math.PI * 2); cx.fill();
+      const M = m3(ax3(sa, spin * (1 - e) * Math.PI), Mf);
+      drawD20(cx, px, py, r, M, t >= 1 ? (hit ? (crit ? '#fff2a8' : '#f2d48a') : '#ff3b3b') : null);
+      if (t < 1) raf = requestAnimationFrame(frame); else land();
+    };
+    const land = () => {
+      sfx(hit ? (crit ? 'crit' : 'coin') : 'hit');
+      if (crit) for (let i = 0; i < 2; i++) setTimeout(() => ov.classList.add('flash'), i * 10);
+      if (fum) ov.classList.add('shake');
+      const rr = ov.querySelector('.d20-r');
+      rr.innerHTML = `<b>${nat}</b>${mod ? `<span>${mod > 0 ? '+' : '−'} ${Math.abs(mod)}</span><span>= ${nat + mod}</span>` : ''}<em class="${hit ? 'ok' : 'no'}">${crit ? 'สำเร็จอย่างงดงาม!' : nat === 1 ? 'พลาดมหันต์!' : hit ? 'ผ่าน' : 'ไม่ผ่าน'}</em>`;
+      rr.classList.add('on'); ov.querySelector('.d20-n').classList.add('on');
+      const end = () => { if (done) return; done = true; cancelAnimationFrame(raf); ov.remove(); res(nat); };
+      setTimeout(() => ov.onclick = end, 350);
+    };
+    sfx('ui'); raf = requestAnimationFrame(frame);
+  });
+}
 async function curio() {
   await tip('curio');
   const c = pick(CURIOS), it = RUN.items, ps = partyHeroes(), sh = SHOP.find(s => s.k === c.item);
@@ -1857,11 +1955,17 @@ async function curio() {
   if (sh) btns.push({ t: `ใช้${sh.n}`, cls: 'hi', dis: !(it[c.item] > 0) });
   const i = await ask(c.n, c.d, btns);
   if (i === 0) { renderExplore(); return true; }
-  const h = pick(ps); let msg = '';
+  let h = pick(ps), msg = '';
   if (i === 2) { it[c.item]--; msg = c.good(h); sfx('heal'); }
   else {
-    const [k, v] = c.open();
-    if (k === 'gold') { RUN.gold += v; msg = `${h.name} ค้นเจอทอง ${v}`; sfx('coin'); }
+    // pick who checks it; his stat is the modifier
+    const st = STAT[c.chk || 'spd'], dc = 11 + Math.floor((AREAS.find(a => a.id === RUN.area).lv - 1) * 1.5);
+    if (!window.AUTOASK && ps.length > 1) { const who = await askNow(`${c.n} · ใครจะเข้าไป?`, `ทอย d20 + ${st.n} · ต้องได้ ${dc} ขึ้นไป`, ps.map(p => ({ t: `${p.name} (${st.n} ${st.m(p) >= 0 ? '+' : ''}${st.m(p)})` }))); h = ps[who] || h; }
+    const mod = st.m(h), nat = await rollD20(`${h.name} ตรวจดู${c.n} · ทอย d20 ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} (${st.n}) · ต้องได้ ${dc}`, mod, dc);
+    const win = nat === 20 || (nat !== 1 && nat + mod >= dc);
+    const [k, v0] = c.open(win), v = nat === 20 && typeof v0 === 'number' ? Math.round(v0 * 1.5) : v0;
+    if (nat === 20 && k === 'gold') msg = 'ทอยได้ 20! ';
+    if (k === 'gold') { RUN.gold += v; msg += `${h.name} ค้นเจอทอง ${v}`; sfx('coin'); }
     if (k === 'fade') { addFadeQuiet(h, v); msg = `${h.name} เห็นอะไรบางอย่างที่ไม่ควรเห็น... ความหลงลืม +${v}`; sfx('fade'); }
     if (k === 'calm') { h.fade = Math.max(0, h.fade - v); msg = `${h.name} จำหน้าคนที่บ้านได้ชัดขึ้น ความหลงลืม −${v}`; sfx('heal'); }
     if (k === 'buff') { h.blessed = true; msg = `${h.name} รู้สึกร้อนวูบไปทั้งตัว (พลัง +25% ในการต่อสู้ครั้งหน้า)`; sfx('heal'); }
