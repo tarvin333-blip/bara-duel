@@ -2005,6 +2005,8 @@ function endRun(success, wipe) {
 }
 
 /* ========================= SPRITES + JIGGLE (ported from Bara Duel) ========================= */
+// Jay's FOOT top is the tip of his raised bow, not his head, so the auto-fit left him a head shorter than the others; measure from his head instead
+FOOT.jay = [32, 180];
 function footStyle(id) {
   const f = FOOT[id]; if (!f) return '';
   const [top, bot] = f, sc = clamp(166 / (bot - top), 1, 1.28);
