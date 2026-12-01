@@ -69,6 +69,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .hcard img{width:100%;aspect-ratio:128/180;object-fit:contain;display:block}
 .hcard .nm{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--bone)}
 .hcard .cl{font-size:10px;color:var(--dim)}
+.hc-hp{margin:2px 0}.hc-hp span{display:block;font-size:10px;color:#f0c9c0;white-space:nowrap}
 .hcard.sel{border-color:var(--bone);box-shadow:inset 0 0 0 1px var(--bone)}
 .hcard.off{opacity:.35}
 .hcard .badge{position:absolute;top:3px;left:3px;background:var(--bone);color:#000;font-weight:800;width:20px;height:20px;font-size:12px;line-height:20px}
@@ -388,6 +389,20 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .ate-l{position:absolute;z-index:31;pointer-events:none;left:50%;top:10px;transform:translateX(-50%);white-space:nowrap;font-size:16px;color:#fff3df;padding:8px 40px;background:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);text-shadow:0 2px 0 #000}
 .ate-n{position:absolute;left:0;top:34px;transform:translateX(-50%);font-size:18px;color:#ff8fb8;text-shadow:0 2px 0 #000}
 .ate-bar{position:absolute;left:50%;bottom:10%;width:min(320px,50%);height:6px;transform:translateX(-50%);background:#000a;border:1px solid #ffffff44}.ate-bar i{display:block;height:100%;background:#ff8fb8}
+.ate-w{position:absolute;left:0;top:-62px;transform:translateX(-50%);font:900 44px/1 var(--hd,serif);color:#ffd84a;text-shadow:0 3px 0 #000,0 0 16px #ff3b1a;animation:atew .26s ease-in-out infinite alternate;display:none}
+.ate.warn .ate-w{display:block}.ate.warn .ring,.ate.warn .core{opacity:0}
+@keyframes atew{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.25)}}
+.ate-flash{position:absolute;inset:0;z-index:29;pointer-events:none;box-shadow:inset 0 0 0 4px #ff3b1a,inset 0 0 90px #ff1a1a88;animation:ateflash .7s ease-out forwards}
+@keyframes ateflash{0%,40%{opacity:1}100%{opacity:0}}
+.az{position:absolute;inset:0;z-index:43;cursor:pointer;touch-action:manipulation;background:#0009}
+.az-p{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a0a1a,#0a0306 70%);border:0}
+.az-p img{position:absolute;image-rendering:pixelated;pointer-events:none;transform-origin:var(--ox) var(--oy)}
+.az-edge{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.az .ate-n{left:50%;top:auto;bottom:16%;font-size:30px;z-index:2}
+.az .ate-bar{bottom:8%;z-index:2}
+.az .ate-l{z-index:2}
+.az-h{position:absolute;z-index:3;pointer-events:none;color:#ff8fb8;font-style:normal;font-size:22px;transform:translate(-50%,-50%);text-shadow:0 2px 0 #000;animation:azh .6s ease-out forwards}
+@keyframes azh{to{transform:translate(-50%,-160%) scale(1.4);opacity:0}}
 .ate.perfect .ring{border-color:#fff;box-shadow:0 0 24px #ffd88a}.ate.bad{opacity:.3;transition:opacity .2s}
 #app[data-scr=battle] #banner{top:auto;bottom:4%;padding:6px 0;background:linear-gradient(90deg,transparent,#000e 25%,#000e 75%,transparent)}
 #blog .vael{color:#c9a6ff}
@@ -1009,6 +1024,7 @@ function heroCard(h, extra = '') {
   return `<div class="hcard ${busy ? 'off' : ''}" data-u="${h.uid}">${extra}<span class="lv">Lv${h.lvl}</span>
     <img class="px" src="${art(h.id, sprKey(h.cloth, h.clothMax))}" alt="">
     <div class="nm">${h.name}</div><div class="cl">${CLS[h.tribe].n}${busy ? ' · พัก' : ''}</div>
+    ${RUN && RUN.party.includes(h.uid) ? (st => `<div class="hc-hp"><div class="bar2"><i style="width:${Math.round(h.hp / st.hpMax * 100)}%;background:${h.dd ? '#7a1010' : '#c0392b'}"></i></div><span>${h.dd ? 'ปางตาย' : `HP ${h.hp}/${st.hpMax}`} · ผ้า ${'▮'.repeat(h.cloth)}${'▯'.repeat(h.clothMax - h.cloth)}</span></div>`)(hStats(h)) : ''}
     <div class="bar2"><i style="width:${h.fade / 2}%;background:var(--fade)"></i></div>${fadeTag(h)}</div>`;
 }
 function heroSheet(h) {
@@ -2538,16 +2554,21 @@ function ateLayer(u, part, html, label) {
   const st = $('#bStage'), A = anchorOf(u, part), d = document.createElement('div');
   d.className = 'ate'; d.innerHTML = `<div class="ate-at" style="left:${A.x}px;top:${A.y}px">${html}</div>`; st.appendChild(d);
   const l = document.createElement('b'); l.className = 'ate-l'; l.textContent = label; st.parentElement.appendChild(l);   // outside the zoomed stage so it never slides off screen
-  const rm = d.remove.bind(d); d.remove = () => { l.remove(); rm(); }; return d;
+  const rm = d.remove.bind(d); d.remove = () => { l.remove(); rm(); }; d.lab = l; return d;
 }
 function ateRing(u, part = 'chest', ms = 900) {
   return new Promise(res => {
-    const d = ateLayer(u, part, '<i class="ring"></i><i class="core"></i>', 'แตะตอนวงแหวนชนวงใน · ปัดป้อง!'), ring = d.querySelector('.ring'), t0 = performance.now();
-    ring.animate([{ transform: 'translate(-50%,-50%) scale(3.2)', opacity: .35 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: ms, easing: 'linear', fill: 'forwards' });
-    let done = false;
+    const d = ateLayer(u, part, '<b class="ate-w">!</b><i class="ring"></i><i class="core"></i>', 'ระวัง! โดนโจมตี'), ring = d.querySelector('.ring'), lab = d.lab;
+    d.classList.add('warn'); sfx('crit');
+    const fl = document.createElement('div'); fl.className = 'ate-flash'; $('#battle').appendChild(fl); setTimeout(() => fl.remove(), 700);
+    let done = false, t0 = 0;
     const end = r => { if (done) return; done = true; d.classList.add(r === 2 ? 'perfect' : r === 1 ? 'ok' : 'bad'); setTimeout(() => d.remove(), 260); res(r); };
-    d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); const k = (performance.now() - t0) / ms; end(k > .86 ? 2 : k > .55 ? 1 : 0); };
-    setTimeout(() => end(0), ms + 90);
+    d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (!t0) return; const k = (performance.now() - t0) / ms; end(k > .86 ? 2 : k > .55 ? 1 : 0); };
+    setTimeout(() => {   // the warning beat is over: the ring starts closing, taps count from here
+      d.classList.remove('warn'); if (lab) lab.textContent = 'แตะตอนวงแหวนชนวงใน · ปัดป้อง!'; t0 = performance.now();
+      ring.animate([{ transform: 'translate(-50%,-50%) scale(3.2)', opacity: .35 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: ms, easing: 'linear', fill: 'forwards' });
+      setTimeout(() => end(0), ms + 90);
+    }, 520);
   });
 }
 function ateMash(u, part, ms = 1700, label = 'กดรัวๆ!') {
@@ -2560,6 +2581,34 @@ function ateMash(u, part, ms = 1700, label = 'กดรัวๆ!') {
       const A = anchorOf(u, part); add({ x: A.x / PX, y: A.y / PX, vx: (Math.random() - .5) * 30, vy: -25 - Math.random() * 20, life: .5, draw(p, k, dt) { p.x += p.vx * dt; p.y += p.vy * dt; dot(p.x, p.y, 2, pal(['#ffd0e0', '#ff8fb8', '#b04070'], k)); } });
       if (taps % 2) sfx('ui'); };
     setTimeout(() => { d.classList.add('ok'); setTimeout(() => d.remove(), 220); res(taps); }, ms);
+  });
+}
+/* mash cut-in: the spot to tap is blown up in a slanted panel; the panel's cut (flat, rising, falling, upright) depends on the man and the spot */
+const AZ_SH = { h: ['0,30 100,30 100,74 0,74', 52], du: ['0,52 100,14 100,58 0,96', 55], dd: ['0,14 100,52 100,96 0,58', 55], v: ['32,0 68,0 68,100 32,100', 50] };
+function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
+  return new Promise(res => {
+    const bt = $('#battle'), W = bt.clientWidth, H = bt.clientHeight;
+    const rg = regOf(u.id, u._key || 'A') || {}, [top, bot] = FOOT[u.id] || [4, 176];
+    const c = part === 'crotch' ? (rg.crotch || [64, top + (bot - top) * .56]) : (rg.pec || rg.belly || rg.butt || [64, top + (bot - top) * .38]);
+    const keys = Object.keys(AZ_SH), hs = [...u.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const [poly, cy] = AZ_SH[keys[(hs + (part === 'crotch' ? 1 : 0)) % keys.length]], vert = poly === AZ_SH.v[0];
+    const S = Math.max(3, Math.round((vert ? H * .62 : H * .46) / 62)), mir = u.side === 'e', sx = mir ? 128 - c[0] : c[0];
+    const ox = W / 2, oy = H * cy / 100, cp = poly.split(' ').map(q => q.split(',').map(Number)).map(([x, y]) => `${x}% ${y}%`).join(',');
+    const d = document.createElement('div'); d.className = 'az';
+    d.innerHTML = `<div class="az-p" style="clip-path:polygon(${cp})"><img src="${art(u.id, u._key || 'A')}" style="width:${128 * S}px;height:${180 * S}px;left:${ox - sx * S}px;top:${oy - c[1] * S}px;--ox:${sx * S}px;--oy:${c[1] * S}px;transform:${mir ? 'scaleX(-1)' : 'none'}"></div>
+      <svg class="az-edge" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${poly}" fill="none" stroke="#ff8fb8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <b class="ate-l">${label}</b><b class="ate-n">0</b><div class="ate-bar"><i></i></div>`;
+    bt.appendChild(d);
+    const p = d.querySelector('.az-p'), im = p.querySelector('img'), n = d.querySelector('.ate-n'), fl = mir ? 'scaleX(-1) ' : '';
+    p.animate([{ opacity: 0, transform: 'scale(1.25)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' });
+    d.querySelector('.ate-bar i').animate([{ width: '100%' }, { width: '0%' }], { duration: ms, easing: 'linear', fill: 'forwards' });
+    let taps = 0;
+    d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); taps++; n.textContent = taps; kick(u.uid, 16, part === 'crotch' ? 'crotch' : 'pec');
+      im.animate([{ transform: fl + 'scale(1)' }, { transform: fl + 'scale(1.07,.95)' }, { transform: fl + 'scale(.98,1.03)' }, { transform: fl + 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+      const r = bt.getBoundingClientRect(), h = document.createElement('i'); h.className = 'az-h'; h.textContent = '♥';
+      Object.assign(h.style, { left: e.clientX - r.left + 'px', top: e.clientY - r.top + 'px' }); d.appendChild(h); setTimeout(() => h.remove(), 600);
+      if (taps % 2) sfx('ui'); };
+    setTimeout(() => { d.style.transition = 'opacity .2s'; d.style.opacity = 0; setTimeout(() => d.remove(), 220); res(taps); }, ms);
   });
 }
 async function tearCloth(t) {
@@ -2587,14 +2636,14 @@ async function tearCloth(t) {
   const atk = B.active;
   if (t.side === 'e' && !t.dead && atk && atk.side === 'h' && ateOn() && (!t.cloth || chance(.35))) {
     clearTimeout(B.zt); zoomTo(t, 1.3, part); tipLater('tease');
-    const taps = await ateMash(t, part, 1700, part === 'crotch' ? 'กดรัวๆ ที่เป้า!' : 'กดรัวๆ ที่อก!');
+    const taps = await ateZoom(t, part, 1900, `กดรัวๆ ที่${part === 'crotch' ? 'เป้า' : rg.pec || rg.belly ? 'อก' : rg.butt ? 'ก้น' : 'อก'}!`);
     zoomTo(null);
     if (taps) { const bonus = Math.min(14, taps); floater(t, `+${bonus} ยั่ว`, '#ff8fb8', 'big'); dealRaw(t, bonus); if (taps >= 10) addFade(atk, -6, true); }
   }
   // struggle: an enemy just stripped one of ours bare — tap to fight it off and keep his head clear
   else if (t.side === 'h' && !t.cloth && atk && atk.side === 'e' && ateOn()) {
     clearTimeout(B.zt); zoomTo(t, 1.3, 'crotch'); tipLater('struggle');
-    const taps = await ateMash(t, 'crotch', 1500, 'ดิ้นหนี! กดรัวๆ');
+    const taps = await ateZoom(t, 'crotch', 1700, 'ดิ้นหนี! กดรัวๆ');
     zoomTo(null);
     if (taps >= 10) { addFade(t, -10, true); t.fx.push({ k: 'buff', dodge: 15, t: 3 }); floater(t, 'ตั้งสติได้', '#9fe0a8', 's'); }
     else if (taps >= 5) { addFade(t, -5, true); floater(t, 'ดิ้นหลุด', '#ece6d6', 's'); }
@@ -3333,13 +3382,13 @@ const ARTS = {
     show: [1, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/ben_s${n}.webp`), strip: true,
     campT: ['ปลดกระดุมเสื้อทีละเม็ด ลูบเคราช้าๆ แล้วยิ้มมุมปาก เหมือนรู้ว่าคุณมองอยู่ตั้งแต่แรก', '...มองนานแบบนี้ ผมเขินนะ'],
     nightT: 'นั่งพิงโซฟาหนังเก่าในมุมมืดของค่าย เสื้อพาดไหล่ไว้ข้างเดียว มือหนาวางนิ่งบนหัวเข็มขัด' },
-  tiger: { crit: ['../art/paint/tiger_art2.webp', 24, 22], tear: ['../art/paint/tiger_art8.webp', 7, 55], camp: ['../art/paint/tiger_art7.webp', '../art/paint/tiger_art4.webp', '../art/paint/tiger_art5.webp'], night: '../art/paint/tiger_art6.webp',
+  tiger: { crit: ['../art/paint/tiger_art2.webp', 24, 22, 1], tear: ['../art/paint/tiger_art8.webp', 7, 55, 1], camp: ['../art/paint/tiger_art7.webp', '../art/paint/tiger_art4.webp', '../art/paint/tiger_art5.webp'], night: '../art/paint/tiger_art6.webp',
     show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/tiger_s${n}.webp`),
     campT: [['นั่งพันผ้าที่ข้อมือใหม่ทีละรอบอย่างตั้งใจ แล้วเงยหน้าขึ้นมาสบตาคุณ', 'มาช่วยผูกปมให้หน่อยสิ... มือเดียวมันผูกไม่ถนัด'],
       ['หันหลังให้ข้างกองไฟ เกี่ยวนิ้วดึงฮู้ดขึ้นพ้นไหล่ แล้วเหลียวมามองข้ามไหล่ช้าๆ', 'จ้องแผ่นหลังผมอยู่ใช่ไหม... รู้นะ'],
       ['พิงเสาไม้ เสื้อฮู้ดพาดบ่า เงยหน้ามองเพดาน ขาข้างหนึ่งงอยันเสาไว้', 'ไฟอุ่นดีนะคืนนี้... มายืนใกล้ๆ กันก็ได้']],
     nightT: 'เอนหลังลงบนเสื้อฮู้ดที่ถอดกองไว้ ยกแขนประสานหลังศีรษะ เหงื่อเป็นเม็ดไหลผ่านรอยแผลเป็นบนหน้าท้อง' },
-  dave: { crit: ['../art/paint/dave_crit.webp', 5, 45], tear: ['../art/paint/dave_tear.webp', 5, 50], night: '../art/paint/dave_night.webp',
+  dave: { crit: ['../art/paint/dave_crit.webp', 5, 45, 1], tear: ['../art/paint/dave_tear.webp', 5, 50], night: '../art/paint/dave_night.webp',
     camp: [1, 2, 3].map(n => `../art/paint/dave_camp${n}.webp`), show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/dave_s${n}.webp`),
     campT: [['นั่งเอนพิงอานม้าข้างกองไฟ แตะปีกหมวกทัก แล้วยิ้มกว้างเห็นฟัน', 'นั่งตรงนี้สิไอ้หนู... ป๋าเล่าเรื่องหกนัดให้ฟัง'],
       ['หันหลังให้ ถอดหมวกถือไว้ข้างไหล่ มืออีกข้างเกี่ยวขอบกางเกง แล้วเหลียวมาขยิบตา', 'มองข้างหลังป๋าอยู่ใช่ไหม... ไม่ต้องอาย ป๋าก็แอบมองเอ็งเหมือนกัน'],
@@ -3389,11 +3438,14 @@ async function cutIn(u, kind, label) {
   if (!await Promise.race([artImg(a[0]).then(() => 1), sleep(350).then(() => 0)])) return;
   B.ci[u.uid + kind] = 1;
   const d = document.createElement('div'), from = u.side === 'h' ? -1 : 1;
-  d.className = 'cutin'; d.innerHTML = `<div class="ci-band"><div class="ci-img" style="background-image:url(${a[0]});background-position:${a[2] == null ? 50 : a[2]}% ${a[1]}%"></div><b class="ci-n">${label || u.name}</b></div>`;
+  const fl = a[3] && u.side === 'h' ? ' scaleX(-1)' : '';   // a[3]: the painting looks left, so mirror it to face the enemy line
+  d.className = 'cutin'; d.innerHTML = `<div class="ci-band"><div class="ci-img" style="background-image:url(${a[0]});background-position:${a[2] == null ? 50 : a[2]}% ${a[1]}%;transform:skewX(10deg)${fl}"></div><b class="ci-n">${label || u.name}</b></div>`;
   $('#battle').appendChild(d); sfx(kind === 'crit' ? 'crit' : 'tear');
   const band = d.querySelector('.ci-band');
-  band.animate([{ transform: `translateX(${from * 110}%) skewX(-10deg)` }, { transform: 'translateX(0) skewX(-10deg)', offset: .22 }, { transform: 'translateX(0) skewX(-10deg)', offset: .78 }, { transform: `translateX(${-from * 110}%) skewX(-10deg)` }], { duration: 1150, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
-  await sleep(1150); d.remove();
+  const CI = 2000;
+  band.animate([{ transform: `translateX(${from * 110}%) skewX(-10deg)` }, { transform: 'translateX(0) skewX(-10deg)', offset: .14 }, { transform: 'translateX(0) skewX(-10deg)', offset: .86 }, { transform: `translateX(${-from * 110}%) skewX(-10deg)` }], { duration: CI, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+  d.querySelector('.ci-img').animate([{ transform: `skewX(10deg)${fl} scale(1)` }, { transform: `skewX(10deg)${fl} scale(1.07)` }], { duration: CI, easing: 'ease-out', fill: 'forwards' });
+  await sleep(CI); d.remove();
 }
 async function campNight(a) {
   const L = LOVE[a.id], lv = hearts(a);
