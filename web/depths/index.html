@@ -51,19 +51,32 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #title .btn{width:220px}
 
 /* ---------- town ---------- */
-#town .bg{position:absolute;inset:0;background:url(../art/bg/camp.png) center/auto 100% repeat-x;image-rendering:pixelated;filter:grayscale(.85) brightness(.25) contrast(1.2)}
+#town .bg{position:absolute;inset:0;background:url(../art/bg/battle_hall.webp) center 60%/cover no-repeat;filter:brightness(.42) saturate(.85)}
+#town .bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 90% at 50% 55%,transparent 30%,#000c 100%),linear-gradient(#000a,transparent 18%,transparent 70%,#000c)}
 .top{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 12px;background:linear-gradient(#000,#0000)}
 .top .sp{flex:1}
 .tmain{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;padding:0 12px 10px;min-height:0}
-.bld{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.t-title{font-size:19px;letter-spacing:.06em;padding:3px 18px;background:linear-gradient(90deg,transparent,#2a170c 18%,#2a170c 82%,transparent);border-block:1px solid #8a6a3a;color:#f2d48a;text-shadow:0 2px 0 #000}
+.t-chip{background:#120a06cc;border-color:#8a6a3a}
+#tTools{display:flex;gap:4px}.t-tool{padding:4px 8px;font-size:11px;gap:4px;background:#120a06cc;border-color:#5a4228}.t-tool .ic{width:16px;height:16px}
+.bld{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-content:start}
+.t-tool em{font-style:normal}
 .bld button{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 9px;min-height:46px;justify-content:flex-start}
-.bld button .ic{width:22px;height:22px;color:var(--bone)}
+.bld button.tile{width:100%;max-width:none!important;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:3px;padding:8px 4px 6px;min-height:84px;background:linear-gradient(#24170d,#0e0805);border:1px solid #6a4e2a;box-shadow:inset 0 0 14px #e8c27a18,0 2px 6px #000a}
+.bld button.tile:hover{border-color:#c9a05a;box-shadow:inset 0 0 18px #e8c27a33,0 0 10px #e8c27a33}
+.bld .medal{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:radial-gradient(#4a2e18,#120a06 70%);border:1px solid #8a6a3a;box-shadow:0 0 8px #000}
+.bld button.tile span{display:none}.bld button.tile b{font-size:12px;white-space:nowrap;letter-spacing:-.01em}
+.bld button.go{width:100%}
+.bld button .ic{width:22px;height:22px;color:#f2d48a}
 .bld button b{display:block;font-family:var(--hd);font-weight:400;font-size:13px;color:var(--bone)}
 .bld button span{display:block;font-size:10.5px;color:var(--dim);font-weight:400;line-height:1.2}
-.bld button.go{grid-column:1/-1;background:linear-gradient(90deg,#3b0a0a,#120303);border-color:#6d1515;min-height:54px}
+.bld button.go{grid-column:1/-1;background:linear-gradient(90deg,#4a0c0c,#1a0505 70%,#0a0202);border:1px solid #a8342a;min-height:58px;box-shadow:inset 0 0 22px #ff3b1a33,0 0 12px #7a0a0a66}
+.bld button.go .medal{background:radial-gradient(#7a1a12,#1a0505 70%);border-color:#d4553a}
 .bld button.go b{font-size:17px}
 .bld button[disabled]{opacity:.35;pointer-events:none}
 .rpanel{display:flex;flex-direction:column;min-height:0;padding:8px}
+#town .rpanel{background:linear-gradient(#140c08e6,#0a0605f0);border:1px solid #6a4e2a;box-shadow:inset 0 0 24px #000,0 4px 14px #000a}
+#town .rpanel h3{color:#f2d48a}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;align-content:start}
 .hcard{position:relative;background:linear-gradient(#141312,#090908);border:1px solid var(--line);padding:3px 3px 5px;text-align:center;cursor:pointer;overflow:hidden}
 .hcard img{width:100%;aspect-ratio:128/180;object-fit:contain;display:block}
@@ -157,6 +170,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 /* ---------- shared stage (explore + battle) ---------- */
 .stage{position:relative;flex:1;min-height:0;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 .stage .bgl{position:absolute;inset:-4% -2% 0;background-position:center bottom;background-size:auto 100%;background-repeat:repeat-x;image-rendering:pixelated;filter:grayscale(.9) brightness(.42) contrast(1.25);transition:background-position 1.2s linear}
+.stage .bgl.paint{inset:0;background-size:cover;background-position:50% 62%;background-repeat:no-repeat;image-rendering:auto;filter:brightness(.62) saturate(.9) contrast(1.05)}
 .stage .floor{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(#0000,#000 85%)}
 .stage .shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 85% at 50% 62%,transparent 30%,#000d 85%);animation:torch 3.2s infinite alternate}
 .stage .tint{position:absolute;inset:0;pointer-events:none}
@@ -343,6 +357,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #map svg{width:100%;height:100%;display:block}
 #map .rm{cursor:pointer}
 #map .rm.go rect{animation:mgo 1.2s ease-in-out infinite alternate}@keyframes mgo{from{stroke-opacity:.45}to{stroke-opacity:1}}
+.you-blink{animation:yblink .8s steps(2,jump-none) infinite}@keyframes yblink{0%{opacity:1}100%{opacity:.15}}
 #map .you-pulse{animation:ypul 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes ypul{0%{opacity:1;transform:scale(.85)}100%{opacity:0;transform:scale(1.35)}}
 .party{position:absolute;bottom:5%;left:5%;display:flex;flex-direction:row-reverse;z-index:2}
 .party .u{width:calc(var(--uw) * .95);margin:0 calc(var(--uw) * -.11)}
@@ -529,9 +544,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
   <section id="town" class="scr">
     <div class="bg"></div>
     <div class="top">
-      <h2 style="font-size:17px">ค่ายลุงต้น</h2><span class="sp"></span>
-      <span class="chip">สัปดาห์ <b id="tWeek">1</b></span>
-      <span class="chip" id="tGoldC"></span>
+      <h2 class="t-title">ค่ายลุงต้น</h2><span class="sp"></span>
+      <span class="chip t-chip">สัปดาห์ <b id="tWeek">1</b></span>
+      <span class="chip t-chip" id="tGoldC"></span><span id="tTools"></span>
     </div>
     <div class="tmain">
       <div class="bld scroll" id="tBld"></div>
@@ -1076,7 +1091,8 @@ const BLD = [
   { id: 'bHelp', ic: 'book', n: 'วิธีเล่น', d: 'กฎของหอ' },
   { id: 'bMenu', ic: 'menu', n: 'เมนู', d: 'สุสาน · เต็มจอ · ลบเซฟ' },
 ];
-$('#tBld').innerHTML = BLD.map(b => `<button class="btn ${b.go ? 'go' : ''}" id="${b.id}">${I(b.ic)}<div><b>${b.n}</b><span>${b.d}</span></div></button>`).join('');
+$('#tBld').innerHTML = BLD.filter(b => !['bHelp', 'bMenu'].includes(b.id)).map(b => `<button class="btn ${b.go ? 'go' : 'tile'}" id="${b.id}"><i class="medal">${I(b.ic)}</i><div><b>${b.n}</b><span>${b.d}</span></div></button>`).join('');
+$('#tTools').innerHTML = BLD.filter(b => ['bHelp', 'bMenu'].includes(b.id)).map(b => `<button class="btn t-tool" id="${b.id}" title="${b.n}">${I(b.ic)}<em>${b.n}</em><span hidden></span></button>`).join('');
 const UNL = { bOnsen: f => f.tigerHome, bTailor: f => f.tailor, bGym: f => f.gate, bGate: f => f.gate, bBonds: f => f.bonds, bGallery: f => f.bonds };
 function renderTown() {
   show('town');
@@ -1250,7 +1266,7 @@ async function npcEvent(key) {
     const party = await pickHeroes(Math.min(RANKS, pool.length), `ประลองกับ${n.nm} · เลือกทีม`, pool); if (!party) return renderTown();
     party.forEach(h => { h.hp = hStats(h).hpMax; h.dd = false; });
     RUN = { area: 'prison', len: 'short', party: party.map(h => h.uid), items: {}, light: 100, gold: 0, steps: 0, lost: [], battles: 0, safe: true, spar: true, foes: [sparFoe(key)], freedHunks: [], xp: 0 };
-    $('#bBg').style.backgroundImage = `url(../art/bg/${key === 'onsen' ? 'onsen' : 'camp'}.png)`;
+    $('#bBg').style.backgroundImage = `url(../art/bg/battle_hall.webp)`; $('#bBg').classList.add('paint');
     const res = await battle(true);
     party.forEach(h => { h.cloth = h.clothMax; delete h.hp; delete h.dd; delete h.blessed; });
     RUN = null; show('town');
@@ -1519,7 +1535,7 @@ function startRun(areaId, len, party, items) {
   const area = AREAS.find(a => a.id === areaId);
   party.forEach(h => { h.hp = hStats(h).hpMax; h.dd = false; h.runs++; preArt(h, ['crit', 'tear']); });
   RUN = { area: areaId, len, party: party.map(h => h.uid), items, light: 100, gold: 0, steps: 0, map: placeCast(genMap(len === 'med' ? 9 : 6), areaId), bossDown: false, freedHunks: [], xp: 0, lost: [], battles: 0, safe: (S.prog || 0) < 2, goal: bossOpen(areaId) ? 'boss' : 'explore' };
-  [$('#xBg'), $('#bBg')].forEach(e => e.style.backgroundImage = `url(../art/bg/${area.bg}.png)`);
+  $('#xBg').style.backgroundImage = `url(../art/bg/${area.bg}.png)`; $('#bBg').style.backgroundImage = `url(../art/bg/battle_${area.id}.webp)`; $('#bBg').classList.add('paint');
   $('#xParty').dataset.sig = '';
   show('explore'); narr('enter'); renderExplore(); tip('explore');
 }
@@ -1631,12 +1647,13 @@ function renderExplore(msg) {
     s += `<g class="rm${adjNow && !RUN.busy ? ' go' : ''}" data-k="${r.k}" opacity="${!r.seen && !adjNow && r.t !== 'boss' ? .55 : 1}"><image href="../art/map/room_${tile}.webp" x="${x - 19}" y="${y - 19}" width="38" height="38"/><rect x="${x - 19}" y="${y - 19}" width="38" height="38" fill="none" stroke="${isCur ? '#f2d48a' : adjNow ? '#c9a05a' : 'none'}" stroke-width="${isCur ? 2.5 : 1.5}" ${adjNow ? 'stroke-dasharray="5 3"' : ''}/>
       ${k === 'lock' && GI.lock ? `<svg x="${x + 6}" y="${y + 4}" width="14" height="14" viewBox="0 0 512 512" style="color:#ff5a4a">${GI.lock}</svg>` : ''}</g>`;
   });
-  // you are here: the leader's little figure in a gold ring, on the room or walking along the hall
-  { const lead = partyHeroes()[0]; let px, py;
-    if (M.walk) { const [x1, y1] = P(M.rooms[M.walk.a]), [x2, y2] = P(M.rooms[M.walk.b]); px = x1 + (x2 - x1) * M.walk.f; py = y1 + (y2 - y1) * M.walk.f; } else [px, py] = P(M.rooms[M.cur]);
-    s += `<g class="you" pointer-events="none"><circle cx="${px}" cy="${py}" r="21" fill="none" stroke="#f2d48a" stroke-width="1.5" class="you-pulse"/>
-      ${lead ? `<image href="${art(lead.id, sprKey(lead.cloth, lead.clothMax))}" x="${px - 13}" y="${py - 17}" width="26" height="36" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>` : ''}
-      <text x="${px}" y="${py - 22}" text-anchor="middle" font-size="9" fill="#f2d48a" style="paint-order:stroke;stroke:#000;stroke-width:3px">คุณอยู่ที่นี่</text></g>`; }
+  // you are here: a blinking gold frame around the current room; while walking, a blinking diamond on the hall
+  { let px, py;
+    if (M.walk) { const [x1, y1] = P(M.rooms[M.walk.a]), [x2, y2] = P(M.rooms[M.walk.b]); px = x1 + (x2 - x1) * M.walk.f; py = y1 + (y2 - y1) * M.walk.f;
+      s += `<g class="you" pointer-events="none"><path d="M${px} ${py - 9}L${px + 9} ${py}L${px} ${py + 9}L${px - 9} ${py}Z" fill="#f2d48a" stroke="#000" stroke-width="1.5" class="you-blink"/></g>`; }
+    else { [px, py] = P(M.rooms[M.cur]);
+      s += `<g class="you" pointer-events="none"><rect x="${px - 23}" y="${py - 23}" width="46" height="46" fill="none" stroke="#f2d48a" stroke-width="3" class="you-blink"/>
+        ${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => `<path d="M${px + a * 27} ${py + b * 19}V${py + b * 27}H${px + a * 19}" fill="none" stroke="#fff3df" stroke-width="2.5" class="you-blink"/>`).join('')}</g>`; } }
   if (M.patrol && (lightMod() <= 1 || M.adj[M.cur].includes(M.patrol))) { const [x, y] = P(M.rooms[M.patrol]);
     s += `<g class="patrol"><circle cx="${x + 13}" cy="${y - 13}" r="9" fill="#2a0606" stroke="#d42a2a" stroke-width="1.5"/><svg x="${x + 6}" y="${y - 20}" width="14" height="14" viewBox="0 0 512 512" style="color:#ff5a4a">${GI.eye || ''}</svg></g>`; }
   $('#map').innerHTML = s + '</svg>';
