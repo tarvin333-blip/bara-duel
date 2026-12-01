@@ -3221,7 +3221,7 @@ async function applySkill(u, sk, t0) {
     parried = await ateRing(t, 'chest', 900);
     if (parried === 1) { dmg = Math.max(1, Math.round(dmg * .4)); floater(t, 'ปัดป้อง', '#9fd6ff', 's'); sfxSprite('parry', t, { fitW: .9 }); sfx('miss'); }
     if (parried === 2) {
-      dmg = 0; floater(t, 'สวนกลับ!', '#ffd88a', 'big'); sfxSprite('parry', t, { fitW: 1 }); sfx('crit'); kick(t.uid, 20, 'pec');
+      dmg = 0; if (u.boss) B.countered = true; floater(t, 'สวนกลับ!', '#ffd88a', 'big'); sfxSprite('parry', t, { fitW: 1 }); sfx('crit'); kick(t.uid, 20, 'pec');
       await sleep(180); const back = Math.max(1, Math.round(R(t.dmin, t.dmax) * .9 * (1 - protOf(u))));
       // the counter is his own first attack, with its own effect (a shot, a slash, a slam...)
       const csk = (t.sk || []).find(x => x.dmg > 0 && Array.isArray(x.tgt)) || { n: 'สวนกลับ', ic: 'fist', dmg: 1 };
@@ -3939,7 +3939,14 @@ const BOSS_ART = {
     [8, 'แล้วร่างยักษ์ก็เอนหลังลงกับพื้นหิน หัวเราะเสียงดังจนเพดานสะเทือน เป็นอิสระแล้ว'],
   ] },
 };
-BOSS_ART.wgorilla = { intro: [1, 2], tear: 3, rip: 'สายรัดเกราะขาด!', introT: ['ไฟในเตาหลอมลุกพรึ่บ ผู้คุมกอริลลายืนกอดอกขวางทาง ถุงมือเหล็กหนามแหลมกระทบกันดังเคร้ง', 'เขาก้าวเข้ามาหนึ่งก้าว ยื่นกำปั้นเหล็กมาข้างหน้า ราวกับท้าให้คุณเข้ามาลองดู'], fall: [
+BOSS_ART.wgorilla = { intro: [1, 2], tear: 3, rip: 'สายรัดเกราะขาด!',
+  // his special: strip him bare AND beat him at his own game: land at least one perfect counter in the fight
+  special: { flag: 'gorillaNight', check: () => B && B.bossBared && B.countered, hint: 'ผู้คุมกอริลลามองกำปั้นตัวเองนาน... เหมือนยังไม่ยอมรับว่าแพ้ให้ใครจริงๆ',
+    need: '(ฉากพิเศษ: ถอดผู้คุมกอริลลาจนหมด และสวนกลับเขาได้อย่างน้อยหนึ่งครั้งในการต่อสู้)', steps: [
+    ['sl1', 'คืนนั้นเขารอคุณอยู่หน้าเตาหลอม เกราะไหล่ยังติดตัว แต่หมวกเหล็กหายไปแล้ว เขายื่นมือเปล่ามาหา', 'ไม่เคยมีใครสวนหมัดข้าได้... เอ็งเป็นคนแรก'],
+    ['sl2', 'เขานั่งลงข้างคุณบนม้านั่ง เหลือแค่เสื้อกล้าม แขนหนักๆ พาดมาโอบไหล่ หัวเราะเสียงต่ำในอก', 'ข้าลืมไปแล้วว่าการนั่งเฉยๆ ข้างใครสักคนมันสบายแบบนี้'],
+    ['sl3', 'ตะเกียงหรี่ลง คุณซุกหน้าลงบนอกกว้างที่ยังอุ่นจากเตาหลอม มือหยาบกร้านลูบผมคุณช้าๆ', 'คืนนี้ข้าไม่ต้องชกใครแล้ว... อยู่ตรงนี้แหละ'],
+  ] }, introT: ['ไฟในเตาหลอมลุกพรึ่บ ผู้คุมกอริลลายืนกอดอกขวางทาง ถุงมือเหล็กหนามแหลมกระทบกันดังเคร้ง', 'เขาก้าวเข้ามาหนึ่งก้าว ยื่นกำปั้นเหล็กมาข้างหน้า ราวกับท้าให้คุณเข้ามาลองดู'], fall: [
   [4, 'ผู้คุมกอริลลากระชากหมวกเหล็กบุบๆ ออกจากหัว ใบหน้าที่ซ่อนอยู่มีรอยแผลกับตาช้ำ... แล้วเขาก็หัวเราะลั่น'],
   [5, 'ถุงมือเหล็กหล่นกระแทกพื้น กางเกงขาดรุ่งริ่งรูดลง เขายื่นมือเปล่ามาหาคุณ "มือนี้... ไม่ต้องต่อยใครอีกแล้วใช่ไหม"'],
   [6, 'ร่างยักษ์คุกเข่าลงกลางโรงหลอม ยกแขนประสานหลังศีรษะ ยิ้มกว้างทั้งที่เหงื่อยังหยด "ข้าแพ้... และข้าไม่เคยดีใจที่แพ้ขนาดนี้มาก่อน"'],
@@ -3955,7 +3962,7 @@ async function victoryScene() {
   if (BA) await scene(BA.fall.map(([n, t]) => ({ img: bossArt(a.bossId, n), art: true, port: true, t })));
   const SPc = BA && BA.special;
   if (SPc && !(S.flags || {})[SPc.flag]) {
-    const ok = B && B.bossBared && !partyHeroes().some(h => h.dd);
+    const ok = SPc.check ? SPc.check() : B && B.bossBared && !partyHeroes().some(h => h.dd);
     if (ok) { S.flags[SPc.flag] = 1; save();
       await scene(SPc.steps.flatMap(([n, t, w]) => [{ img: bossArt(a.bossId, n), art: true, port: true, warm: true, t }, { who: a.bossN.replace('ผู้คุม', ''), t: w }])
         .concat([{ black: true, t: 'รุ่งเช้าเขาหายไปแล้ว เหลือแค่กำไลทองวางไว้ข้างหมอนคุณ' }])); }
