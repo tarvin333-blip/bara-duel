@@ -469,6 +469,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes d20in{from{opacity:0}to{opacity:1}}
 .d20 canvas{position:absolute;inset:0}
 .d20-t{position:relative;margin-top:5%;font-size:14px;color:#ece6d6;text-align:center;padding:6px 18px;background:linear-gradient(90deg,transparent,#000c 15%,#000c 85%,transparent);text-shadow:0 2px 0 #000}
+.d20-adv{font-size:12px;margin-top:4px}.d20-adv.up{color:#9fe0a8}.d20-adv.dn{color:#ff8a6a}
+.d20-pair{font-size:16px!important;color:#b8b0a0!important}
 .d20-r{position:absolute;bottom:9%;display:flex;gap:10px;align-items:baseline;opacity:0;transform:translateY(10px);transition:.3s;font-family:var(--hd,serif);text-shadow:0 3px 0 #000}
 .d20-r.on{opacity:1;transform:none}.d20-r b{font-size:40px;color:#fff3df}.d20-r span{font-size:20px;color:#e8c27a}
 .d20-r em{font-style:normal;font-size:24px;margin-left:8px}.d20-r em.ok{color:#9fe0a8}.d20-r em.no{color:#ff5a4a}
@@ -1906,50 +1908,83 @@ function drawD20(cx, x, y, r, M, glow) {
   });
   if (glow) cx.restore();
 }
-/* roll on screen; resolves to the natural roll. The die always lands on the number chosen in advance (fair: picked uniformly). */
-function rollD20(label, mod, dc) {
-  const nat = 1 + Math.floor(Math.random() * 20);
+/* dice sounds, synthesized: a rattle while it tumbles, a wooden clack on each bounce, and a soft chime (pass) or low knell (fail) */
+function diceSnd(kind) {
+  if (!audioOn('sfx') || window.SPEED === 0) return;
+  try { audioInit(); if (!AC) return; const t = AC.currentTime;
+    const noise = (dur, f, q, vol, at = 0) => { const n = Math.floor(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      const src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = b; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; g.gain.value = vol;
+      src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(t + at); };
+    const tone = (f, dur, vol, at = 0, type = 'sine') => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(vol, t + at + .01); g.gain.exponentialRampToValueAtTime(.001, t + at + dur); o.connect(g); g.connect(AC.destination); o.start(t + at); o.stop(t + at + dur + .05); };
+    if (kind === 'rattle') for (let i = 0; i < 7; i++) noise(.03, 2200 + Math.random() * 1800, 6, .35, i * .045 + Math.random() * .02);
+    if (kind === 'clack') { noise(.06, 1400, 3, .9); noise(.04, 3200, 5, .5, .012); tone(320, .07, .12, 0, 'triangle'); }
+    if (kind === 'settle') { noise(.04, 1800, 4, .5); noise(.03, 2400, 5, .3, .06); noise(.025, 2600, 5, .18, .1); }
+    if (kind === 'pass') { tone(784, .5, .12); tone(1175, .7, .1, .08); }
+    if (kind === 'nat20') { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .8, .1, i * .07)); }
+    if (kind === 'fail') { tone(196, .6, .14, 0, 'triangle'); tone(147, .8, .12, .12, 'triangle'); }
+  } catch (e) {}
+}
+/* roll on screen; resolves to the natural roll kept. adv: 1 advantage (roll two, keep higher), -1 disadvantage (keep lower).
+   Each die always lands on its number chosen in advance (fair: picked uniformly). */
+function rollD20(label, mod, dc, adv = 0, why = '') {
+  const n1 = 1 + Math.floor(Math.random() * 20), n2 = 1 + Math.floor(Math.random() * 20);
+  const nat = !adv ? n1 : adv > 0 ? Math.max(n1, n2) : Math.min(n1, n2);
   if (window.AUTOASK || window.SPEED === 0) return Promise.resolve(nat);
   return new Promise(res => {
     const app = $('#app'), W = app.clientWidth, H = app.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
     const ov = document.createElement('div'); ov.className = 'd20';
-    ov.innerHTML = `<canvas></canvas><div class="d20-t">${label}</div><div class="d20-r"></div><div class="d20-n">แตะเพื่อไปต่อ</div>`; app.appendChild(ov);
+    ov.innerHTML = `<canvas></canvas><div class="d20-t">${label}${adv ? `<div class="d20-adv ${adv > 0 ? 'up' : 'dn'}">${adv > 0 ? 'ได้เปรียบ · ทอย 2 ลูก เอาลูกสูง' : 'เสียเปรียบ · ทอย 2 ลูก เอาลูกต่ำ'}${why ? ` (${why})` : ''}</div>` : ''}</div><div class="d20-r"></div><div class="d20-n">แตะเพื่อไปต่อ</div>`; app.appendChild(ov);
     const cv = ov.querySelector('canvas'); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
     const cx = cv.getContext('2d'); cx.scale(dpr, dpr);
-    // the final orientation: the chosen face's normal turned toward the camera, with a random roll about the view axis
-    const fi = D20.L.indexOf(nat), f = D20.F[fi], c = [0, 1, 2].map(j => (D20.V[f[0]][j] + D20.V[f[1]][j] + D20.V[f[2]][j]) / 3), cl = Math.hypot(...c), n = c.map(q => q / cl);
-    const axis = [n[1], -n[0], 0], al = Math.hypot(...axis), ang = Math.acos(Math.max(-1, Math.min(1, n[2])));
-    let Mf = al < 1e-6 ? (n[2] > 0 ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : ax3([1, 0, 0], Math.PI)) : ax3(axis.map(q => q / al), ang);
-    Mf = m3(ax3([0, 0, 1], (Math.random() - .5) * .6), Mf);
-    const sa = (() => { const a = [Math.random() - .5, Math.random() - .5, Math.random() - .5], l = Math.hypot(...a); return a.map(q => q / l); })(), spin = 7 + Math.random() * 3;
-    const r = Math.min(W, H) * .17, gx = W / 2, gy = H * .55, T = 1700, t0 = performance.now();
-    const crit = nat === 20, fum = nat === 1, hit = crit || (!fum && nat + mod >= dc);
-    let done = false, raf;
-    const frame = now => {
-      const t = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - t, 3);
-      // path: in from the left, two bounces on the tray
-      const px = gx - W * .45 * (1 - e), hop = t < .45 ? Math.abs(Math.sin(t / .45 * Math.PI)) * (1 - t / .45) * H * .28 + (1 - t / .45) * H * .1 : t < .8 ? Math.abs(Math.sin((t - .45) / .35 * Math.PI)) * H * .06 : 0;
-      const py = gy - hop;
+    const orient = n => { const fi = D20.L.indexOf(n), f = D20.F[fi], c = [0, 1, 2].map(j => (D20.V[f[0]][j] + D20.V[f[1]][j] + D20.V[f[2]][j]) / 3), cl = Math.hypot(...c), nn = c.map(q => q / cl);
+      const axis = [nn[1], -nn[0], 0], al = Math.hypot(...axis), ang = Math.acos(Math.max(-1, Math.min(1, nn[2])));
+      const M = al < 1e-6 ? (nn[2] > 0 ? [[1, 0, 0], [0, 1, 0], [0, 0, 1]] : ax3([1, 0, 0], Math.PI)) : ax3(axis.map(q => q / al), ang);
+      return m3(ax3([0, 0, 1], (Math.random() - .5) * .6), M); };
+    const rax = () => { const a = [Math.random() - .5, Math.random() - .5, Math.random() - .5], l = Math.hypot(...a); return a.map(q => q / l); };
+    const r = Math.min(W, H) * (adv ? .14 : .17), gy = H * .55;
+    const dice = (adv ? [[n1, W / 2 - r * 1.35, 0], [n2, W / 2 + r * 1.35, .08]] : [[n1, W / 2, 0]]).map(([n, gx, lag]) => ({ n, gx, lag, Mf: orient(n), sa: rax(), spin: 7 + Math.random() * 3 }));
+    const keep = adv ? dice.find(d => d.n === nat) : dice[0];
+    const T = 1700, t0 = performance.now(), crit = nat === 20, fum = nat === 1, hit = crit || (!fum && nat + mod >= dc);
+    let done = false, raf, landed = false, lastB = [0, 0];
+    const bounceAt = [.45, .8];
+    const draw = (now, fin) => {
       cx.clearRect(0, 0, W, H);
-      // tray: a dark round felt with a gold rim
-      const tg = cx.createRadialGradient(gx, gy + r * .78, r * .2, gx, gy + r * .78, r * 2.6); tg.addColorStop(0, '#2a1410'); tg.addColorStop(1, '#0a0605');
-      cx.fillStyle = tg; cx.beginPath(); cx.ellipse(gx, gy + r * .78, r * 2.4, r * .62, 0, 0, Math.PI * 2); cx.fill(); cx.strokeStyle = '#8a6a3a'; cx.lineWidth = 2; cx.stroke();
-      cx.fillStyle = `rgba(0,0,0,${.55 - hop / H})`; cx.beginPath(); cx.ellipse(px, gy + r * .86, r * (.85 - hop / H), r * .2, 0, 0, Math.PI * 2); cx.fill();
-      const M = m3(ax3(sa, spin * (1 - e) * Math.PI), Mf);
-      drawD20(cx, px, py, r, M, t >= 1 ? (hit ? (crit ? '#fff2a8' : '#f2d48a') : '#ff3b3b') : null);
-      if (t < 1) raf = requestAnimationFrame(frame); else land();
+      const tgx = W / 2, tr = adv ? r * 3.6 : r * 2.4;
+      const tg = cx.createRadialGradient(tgx, gy + r * .78, r * .2, tgx, gy + r * .78, tr * 1.1); tg.addColorStop(0, '#2a1410'); tg.addColorStop(1, '#0a0605');
+      cx.fillStyle = tg; cx.beginPath(); cx.ellipse(tgx, gy + r * .78, tr, r * .62, 0, 0, Math.PI * 2); cx.fill(); cx.strokeStyle = '#8a6a3a'; cx.lineWidth = 2; cx.stroke();
+      dice.forEach(d => {
+        const t = fin ? 1 : Math.max(0, Math.min(1, ((now - t0) / T - d.lag) / (1 - d.lag))), e = 1 - Math.pow(1 - t, 3);
+        const hop = t < .45 ? Math.abs(Math.sin(t / .45 * Math.PI)) * (1 - t / .45) * H * .28 + (1 - t / .45) * H * .1 : t < .8 ? Math.abs(Math.sin((t - .45) / .35 * Math.PI)) * H * .06 : 0;
+        const px = d.gx - W * .45 * (1 - e), py = gy - hop;
+        cx.fillStyle = `rgba(0,0,0,${.55 - hop / H})`; cx.beginPath(); cx.ellipse(px, gy + r * .86, r * (.85 - hop / H), r * .2, 0, 0, Math.PI * 2); cx.fill();
+        const dim = fin && adv && d !== keep;
+        if (dim) cx.globalAlpha = .32;
+        drawD20(cx, px, py, r, m3(ax3(d.sa, d.spin * (1 - e) * Math.PI), d.Mf), fin && !dim ? (hit ? (crit ? '#fff2a8' : '#f2d48a') : '#ff3b3b') : null);
+        cx.globalAlpha = 1;
+      });
+    };
+    let lastRattle = 0;
+    const frame = now => {
+      const t = Math.min(1, (now - t0) / T);
+      if (t < .45 && now - lastRattle > 120) { lastRattle = now; diceSnd('rattle'); }
+      bounceAt.forEach((b, i) => { if (!lastB[i] && t >= b) { lastB[i] = 1; diceSnd(i ? 'settle' : 'clack'); } });
+      draw(now, false);
+      if (t < 1 + (adv ? .1 : 0)) raf = requestAnimationFrame(frame); else land();
     };
     const land = () => {
-      sfx(hit ? (crit ? 'crit' : 'coin') : 'hit');
-      if (crit) for (let i = 0; i < 2; i++) setTimeout(() => ov.classList.add('flash'), i * 10);
+      draw(0, true);
+      diceSnd(crit ? 'nat20' : hit ? 'pass' : 'fail');
+      if (crit) ov.classList.add('flash');
       if (fum) ov.classList.add('shake');
       const rr = ov.querySelector('.d20-r');
-      rr.innerHTML = `<b>${nat}</b>${mod ? `<span>${mod > 0 ? '+' : '−'} ${Math.abs(mod)}</span><span>= ${nat + mod}</span>` : ''}<em class="${hit ? 'ok' : 'no'}">${crit ? 'สำเร็จอย่างงดงาม!' : nat === 1 ? 'พลาดมหันต์!' : hit ? 'ผ่าน' : 'ไม่ผ่าน'}</em>`;
+      rr.innerHTML = `${adv ? `<span class="d20-pair">${n1} / ${n2} →</span>` : ''}<b>${nat}</b>${mod ? `<span>${mod > 0 ? '+' : '−'} ${Math.abs(mod)}</span><span>= ${nat + mod}</span>` : ''}<em class="${hit ? 'ok' : 'no'}">${crit ? 'สำเร็จอย่างงดงาม!' : fum ? 'พลาดมหันต์!' : hit ? 'ผ่าน' : 'ไม่ผ่าน'}</em>`;
       rr.classList.add('on'); ov.querySelector('.d20-n').classList.add('on');
       const end = () => { if (done) return; done = true; cancelAnimationFrame(raf); ov.remove(); res(nat); };
       setTimeout(() => ov.onclick = end, 350);
     };
-    sfx('ui'); raf = requestAnimationFrame(frame);
+    diceSnd('rattle'); raf = requestAnimationFrame(frame);
   });
 }
 async function curio() {
@@ -1965,7 +2000,10 @@ async function curio() {
     // pick who checks it; his stat is the modifier
     const st = STAT[c.chk || 'spd'], dc = 11 + Math.floor((AREAS.find(a => a.id === RUN.area).lv - 1) * 1.5);
     if (!window.AUTOASK && ps.length > 1) { const who = await askNow(`${c.n} · ใครจะเข้าไป?`, `ทอย d20 + ${st.n} · ต้องได้ ${dc} ขึ้นไป`, ps.map(p => ({ t: `${p.name} (${st.n} ${st.m(p) >= 0 ? '+' : ''}${st.m(p)})` }))); h = ps[who] || h; }
-    const mod = st.m(h), nat = await rollD20(`${h.name} ตรวจดู${c.n} · ทอย d20 ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} (${st.n}) · ต้องได้ ${dc}`, mod, dc);
+    // advantage in good light or with a calm head; disadvantage in the dark or when he is half gone. Both cancel out.
+    const up = [], dn = []; if (RUN.light >= 75) up.push('แสงสว่าง'); if (h.fade < 30) up.push('ใจนิ่ง'); if (lightMod() >= 2) dn.push('มืด'); if (h.fade >= 100) dn.push('หลงลืม');
+    const adv = Math.sign(up.length - dn.length), why = (adv > 0 ? up : dn).join(' · ');
+    const mod = st.m(h), nat = await rollD20(`${h.name} ตรวจดู${c.n} · ทอย d20 ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} (${st.n}) · ต้องได้ ${dc}`, mod, dc, adv, why);
     const win = nat === 20 || (nat !== 1 && nat + mod >= dc);
     const [k, v0] = c.open(win), v = nat === 20 && typeof v0 === 'number' ? Math.round(v0 * 1.5) : v0;
     if (nat === 20 && k === 'gold') msg = 'ทอยได้ 20! ';
@@ -2406,6 +2444,61 @@ function fxCrush(t, dir = 1) {
   setTimeout(() => { kick(t.uid, 34, 'belly'); sfx('tear'); }, 560);
 }
 
+/* ---- hand-drawn pixel hits ----
+   bluntHit: a jagged yellow starburst with a white core that pops and shrinks, plus a dust puff at the feet
+   hitSpark: a white four-point flash with long thin rays and a few sparks (cuts and thrusts)
+   slashArc: a crescent sweep, white core, blue rim, tapering at both ends
+   stunFx:   jagged yellow-white concussion sparks crackling around the head, no stars */
+function bluntHit(t, big) {
+  if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
+  const T = vp(t), R0 = (big ? 16 : 12), N = 11, seed = Math.random() * 6;
+  add({ life: .34, draw(p, k) {
+    const g = k < .25 ? k / .25 : 1 - (k - .25) / .75 * .6, R = R0 * (.5 + g * .7);
+    for (let ring = 0; ring < 3; ring++) {
+      const rr = R * [1, .72, .42][ring], col = k > .7 ? ['#a8501a', '#ff8a2a', '#ffd84a'][ring] : ['#ff9a2a', '#ffd84a', '#ffffff'][ring];
+      for (let a = 0; a < Math.PI * 2; a += .035) {
+        const spike = .62 + .38 * Math.abs(Math.sin(a * N / 2 + seed)), L = rr * spike;
+        for (let d = 0; d < L; d += 1.2) dot(T.x + Math.cos(a) * d, T.y + Math.sin(a) * d * .9, 1, col);
+      }
+    }
+  } });
+  const F = anchorOf(t, 'feet'), fx = F.x / PX, fy = F.y / PX;
+  for (let i = 0; i < 14; i++) add({ x: fx + (Math.random() - .5) * 12, y: fy - Math.random() * 3, vx: (Math.random() - .5) * 40, vy: -8 - Math.random() * 14, s: 2 + (Math.random() < .4 ? 1 : 0), life: .55, delay: .05,
+    draw(p, k, dt) { p.vx *= .92; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= .9; const s = Math.max(1, Math.round(p.s * (1 + k))); dot(p.x - s / 2, p.y - s / 2, s, pal(['#e8dcc0', '#c8b898', '#8b7d68', '#57534c'], k)); } });
+}
+function hitSpark(t, cols = ['#ffffff', '#dff0ff', '#8fc4ff', '#3a6fd0']) {
+  if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
+  const T = vp(t), rot = Math.random() * .6 - .3;
+  add({ life: .3, draw(p, k) {
+    const L = (k < .3 ? k / .3 : 1 - (k - .3) / .7) * 22;
+    for (let q = 0; q < 4; q++) { const a = rot + q * Math.PI / 2, len = q % 2 ? L * .7 : L;
+      for (let d = 0; d < len; d += 1) { const w = Math.max(0, Math.round((1 - d / len) * 2.2)); for (let o = -w; o <= w; o++) dot(T.x + Math.cos(a) * d - Math.sin(a) * o, T.y + Math.sin(a) * d + Math.cos(a) * o, 1, Math.abs(o) < 1 ? cols[0] : d < len * .5 ? cols[1] : cols[2]); } }
+    for (let q = 0; q < 4; q++) { const a = rot + Math.PI / 4 + q * Math.PI / 2; for (let d = 2; d < L * .45; d += 1) dot(T.x + Math.cos(a) * d, T.y + Math.sin(a) * d, 1, cols[2]); }
+  } });
+  for (let i = 0; i < 8; i++) { const a = Math.random() * Math.PI * 2, sp = 50 + Math.random() * 60;
+    add({ x: T.x, y: T.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: .3, draw(p, k, dt) { p.x += p.vx * dt; p.y += p.vy * dt; dot(p.x, p.y, 1, pal([cols[0], cols[1], cols[2], cols[3]], k)); } }); }
+}
+function slashArc(t, dir, cols = ['#ffffff', '#f2f6ff', '#8fc4ff', '#4a7ad8']) {
+  if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
+  const T = vp(t), R = 20, ry = .55, tilt = -.35;
+  add({ life: .32, draw(p, k) {
+    const sweep = Math.min(1, k / .45), fade = k < .45 ? 1 : 1 - (k - .45) / .55, a0 = -Math.PI * .75, a1 = a0 + Math.PI * 1.25 * sweep;
+    for (let a = a0; a <= a1; a += .02) {
+      const f = (a - a0) / (Math.PI * 1.25), w = Math.sin(Math.PI * f) * 6 * fade + .5;
+      for (let o = 0; o < w; o += 1) { const rr = R - o, x = Math.cos(a) * rr, y = Math.sin(a) * rr * ry, X = x * Math.cos(tilt) - y * Math.sin(tilt), Y = x * Math.sin(tilt) + y * Math.cos(tilt);
+        dot(T.x + X * dir, T.y + Y, 1, o < w * .35 ? cols[0] : o < w * .6 ? cols[1] : o < w * .85 ? cols[2] : cols[3]); }
+    }
+  } });
+}
+function stunFx(t) {
+  if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
+  const H = anchorOf(t, 'head'), hx = H.x / PX, hy = H.y / PX - 6;
+  for (let i = 0; i < 5; i++) add({ a: i / 5 * Math.PI * 2, life: .9, delay: i * .06, draw(p, k) {
+    const a = p.a + k * 5, x = hx + Math.cos(a) * 12, y = hy + Math.sin(a) * 4, on = Math.floor(p.age * 18) % 3 !== 0;
+    if (!on) return; let px = x, py = y; const col = pal(['#ffffff', '#fff3a0', '#ffd84a', '#8fd8ff'], k);
+    for (let j = 0; j < 4; j++) { const nx = px + (j % 2 ? 3 : -2), ny = py - 2; for (let d = 0; d <= 3; d++) dot(px + (nx - px) * d / 3, py + (ny - py) * d / 3, 1, col); px = nx; py = ny; }
+  } });
+}
 async function playFx(u, sk, targets) {
   if (window.SPEED === 0 || !VF.cx) return;
   const kind = fxKind(sk), [k, sub] = kind.split(':'), A = vp(u), dir = u.side === 'h' ? 1 : -1; B.kind = k;
@@ -2429,10 +2522,10 @@ async function playFx(u, sk, targets) {
   if (k === 'quake') { const y = floorY(); add({ life: .6, draw(p, kk) { for (let x = 0; x < VF.w; x += 2) if (Math.random() < .5 - kk * .4) dot(x, y - R(0, 3), 1, pal(COL.dust, kk)); } }); burst(A.x, y, 30, { dir: -Math.PI / 2, spread: 2.4, speed: 60, g: 160, life: .6, col: COL.dust }); shake(); await sleep(260); return; }
   for (const t of targets) {
     const T = vp(t);
-    if (k === 'slash') sfxSprite('fx_slash', t, { fitW: sub === 'heavy' ? .75 : .6, flip: dir < 0, speed: 1.2 });
-    if (k === 'pierce') sfxSprite('fx_thrust', t, { fitW: .85, flip: dir < 0, speed: 1.1 });
-    if (k === 'charge') sfxSprite('fx_impact', t, { fitW: .7 });
-    if (k === 'blunt') sfxSprite('fx_impact', t, { fitW: .6 });
+    if (k === 'slash') { slashArc(t, dir, sub === 'heavy' ? ['#ffffff', '#fff3a0', '#ffb347', '#c0501a'] : undefined); setTimeout(() => hitSpark(t), 90); }
+    if (k === 'pierce') { sfxSprite('fx_thrust', t, { fitW: .85, flip: dir < 0, speed: 1.1 }); hitSpark(t, ['#ffffff', '#f2e6ff', '#c09aff', '#6a3ad0']); }
+    if (k === 'charge') bluntHit(t, true);
+    if (k === 'blunt') bluntHit(t, sub === 'heavy');
     if (k === 'grab') fxCrush(t, dir);
     if (k === 'heal') { sfxSprite('fx_heal', t, { at: 'center', fitH: .75 }); glow(t, '#7fd68e', 900); }
     if (k === 'buff') {
@@ -2966,9 +3059,9 @@ async function applySkill(u, sk, t0) {
   if (t.dead) { renderUnits(); return; }
   if (heroAtk && dmg && !t.corpse && t.hp > 0) {   // relic procs on our hits
     if (rel('bleedP') && chance(rel('bleedP'))) { t.fx = t.fx.filter(f => f.k !== 'bleed'); t.fx.push({ k: 'bleed', v: 2, t: 3 }); floater(t, 'เลือดออก', '#ff3b3b', 's'); }
-    if (rel('stunP') && chance(rel('stunP') - (t.boss ? .1 : 0)) && !hasFx(t, 'stun')) { t.fx.push({ k: 'stun' }); floater(t, 'มึน', '#e8c27a', 's'); sfx('stun'); }
+    if (rel('stunP') && chance(rel('stunP') - (t.boss ? .1 : 0)) && !hasFx(t, 'stun')) { t.fx.push({ k: 'stun' }); floater(t, 'มึน', '#e8c27a', 's'); sfx('stun'); stunFx(t); }
   }
-  if (sk.stun && chance(sk.stun - (t.boss ? .35 : 0))) { if (!hasFx(t, 'stun')) t.fx.push({ k: 'stun' }); floater(t, 'มึน', '#e8c27a', 's'); sfx('stun'); sfxSprite('weak2', t, { at: 'head', fitW: .55 }); }
+  if (sk.stun && chance(sk.stun - (t.boss ? .35 : 0))) { if (!hasFx(t, 'stun')) t.fx.push({ k: 'stun' }); floater(t, 'มึน', '#e8c27a', 's'); sfx('stun'); stunFx(t); }
   if (sk.bleed) { sfxSprite('bleed', t, { fitW: .45 }); t.fx = t.fx.filter(f => f.k !== 'bleed'); t.fx.push({ k: 'bleed', v: sk.bleed[0] + (u.side === 'e' ? Math.floor(AREAS.find(a => a.id === RUN.area).lv / 2) : 0), t: sk.bleed[1] }); floater(t, 'เลือดออก', '#ff3b3b', 's'); }
   if (sk.mark) { t.fx = t.fx.filter(f => f.k !== 'mark'); t.fx.push({ k: 'mark', t: sk.mark + 1 }); floater(t, 'ติดเป้า', '#ff7a5a', 's'); }
   if (sk.weak) { t.fx = t.fx.filter(f => f.k !== 'weak'); t.fx.push({ k: 'weak', v: sk.weak, t: 3 }); floater(t, 'อ่อนแรง', '#8b857a', 's'); }
@@ -4095,12 +4188,12 @@ $('#bNew').onclick = async () => {
 /* dice practice: open the game with ?dice to roll the d20 without playing */
 if (/[?&]dice\b/.test(location.search)) setTimeout(() => {
   const app = $('#app'), box = document.createElement('div'); box.className = 'dprac';
-  box.innerHTML = `<h3>ฝึกทอยเต๋า d20</h3><div class="row">${['พลัง +2 · ต้องได้ 12', 'ความไว +4 · ต้องได้ 15', 'ใจ −1 · ต้องได้ 10', 'ไม่มีโบนัส · ต้องได้ 11'].map((t, i) => `<button class="btn ${i ? '' : 'hi'}" data-i="${i}">${t}</button>`).join('')}</div>
+  box.innerHTML = `<h3>ฝึกทอยเต๋า d20</h3><div class="row">${['พลัง +2 · ต้องได้ 12', 'ความไว +4 · ต้องได้ 15', 'ได้เปรียบ · ต้องได้ 14', 'เสียเปรียบ · ต้องได้ 10'].map((t, i) => `<button class="btn ${i ? '' : 'hi'}" data-i="${i}">${t}</button>`).join('')}</div>
     <div class="dim" id="dpLog">กดปุ่มเพื่อทอย</div><a class="btn" href="./">เข้าเกม</a>`;
   app.appendChild(box);
-  const C = [[2, 12, 'พลัง'], [4, 15, 'ความไว'], [-1, 10, 'ใจ'], [0, 11, '']], log = [];
-  box.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => { const [m, dc, n] = C[+b.dataset.i];
-    const nat = await rollD20(`ทอย d20 ${m ? (m > 0 ? '+ ' : '− ') + Math.abs(m) + ` (${n})` : ''} · ต้องได้ ${dc}`, m, dc);
+  const C = [[2, 12, 'พลัง', 0], [4, 15, 'ความไว', 0], [0, 14, '', 1, 'แสงสว่าง'], [0, 10, '', -1, 'มืด']], log = [];
+  box.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => { const [m, dc, n, adv, why] = C[+b.dataset.i];
+    const nat = await rollD20(`ทอย d20 ${m ? (m > 0 ? '+ ' : '− ') + Math.abs(m) + ` (${n})` : ''} · ต้องได้ ${dc}`, m, dc, adv, why);
     log.unshift(`${nat}${m ? (m > 0 ? '+' : '') + m : ''} → ${nat === 20 || (nat !== 1 && nat + m >= dc) ? 'ผ่าน' : 'ไม่ผ่าน'}`); $('#dpLog').textContent = log.slice(0, 8).join(' · '); });
 }, 300);
 </script>
