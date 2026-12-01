@@ -70,7 +70,28 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .hcard .nm{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--bone)}
 .hcard .cl{font-size:10px;color:var(--dim)}
 .hc-hp{margin:2px 0}.hc-hp span{display:block;font-size:10px;color:#f0c9c0;white-space:nowrap}
-.hcard.sel{border-color:var(--bone);box-shadow:inset 0 0 0 1px var(--bone)}
+.hcard.sel{border-color:var(--bone);box-shadow:inset 0 0 0 1px var(--bone);opacity:.45}
+.hcard,.fslot{touch-action:none;user-select:none}.hcard.dragging{opacity:.3}
+.dghost{position:fixed;z-index:9999;width:74px;pointer-events:none;transform:translate(-50%,-60%);filter:drop-shadow(0 4px 8px #000)}
+.emb{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:start}
+.emb-l{display:flex;flex-direction:column;gap:7px;min-width:0}.emb-r{max-height:100%;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+#modal .box:has(.emb){width:min(900px,100%)}
+@media (max-aspect-ratio:1/1){.emb{grid-template-columns:1fr}}.emb .row .sp{flex:1}
+.form{border:1px solid var(--line);padding:6px;background:linear-gradient(#0d0b0a,#050404)}
+.f-line{display:flex;gap:6px;align-items:stretch}.f-foe{writing-mode:vertical-rl;color:#ff5a4a;font-size:11px;opacity:.6;display:grid;place-items:center}
+.fslot{flex:1;min-height:104px;border:1px dashed #ffffff33;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:4px;position:relative;cursor:pointer;background:radial-gradient(ellipse at 50% 92%,#ffffff12,transparent 60%)}
+.fslot.on{border-style:solid;border-color:var(--line2)}.fslot.over{border-color:var(--bone);background:radial-gradient(ellipse at 50% 92%,#e8c27a33,transparent 70%)}
+.fslot img{height:62px;object-fit:contain}.fslot b{font-size:12px;color:var(--bone)}.fs-r{position:absolute;top:3px;left:5px;font-size:10px;color:var(--dim)}
+.fs-e{margin:auto;color:var(--mute);font-size:12px}.fs-k{font-size:10px;color:#9fe0a8}.fs-k.warn{color:#ff8a6a}
+.pack{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.pack .btn{margin-left:auto}
+.shop-h{display:flex;justify-content:space-between;align-items:center}
+.shop-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:4px 0;overflow-y:auto;min-height:0}
+#modal .box:has(.shop-g){width:min(760px,100%)}
+.scard{border:1px solid #8a6a3a;background:linear-gradient(#24170d,#100a06);padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:inset 0 0 14px #e8c27a22}
+.sc-t{font:400 14px/1 var(--hd,serif);color:var(--bone);background:#3a2410;border:1px solid #8a6a3a;padding:4px 10px;margin-top:-2px}
+.sc-i{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#4a301a,#120a06);color:#f2d48a}.sc-i .ic{width:32px;height:32px}
+.sc-d{font-size:10px;color:var(--dim);min-height:26px;line-height:1.3}.scard{position:relative}.sc-o{position:absolute;top:30px;right:6px;font-size:10px;color:var(--dim)}.sc-o b{color:var(--bone);font-size:13px}
+.sc-b{display:flex;gap:4px}.sc-b .btn{padding:5px 8px;font-size:12px}
 .hcard.off{opacity:.35}
 .hcard .badge{position:absolute;top:3px;left:3px;background:var(--bone);color:#000;font-weight:800;width:20px;height:20px;font-size:12px;line-height:20px}
 .hcard .lv{position:absolute;top:3px;right:3px;font-size:10px;background:#000c;padding:0 4px;border:1px solid var(--line)}
@@ -431,6 +452,14 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #comboN.on{opacity:1}#comboN b{font-size:34px}#comboN span{font-size:16px;margin-left:4px;color:#e8c27a;letter-spacing:.1em}
 #comboN i{display:block;font-style:normal;font-size:11px;color:#ffd88a}
 #comboN.pop b{display:inline-block;animation:cpop .25s ease-out}@keyframes cpop{from{transform:scale(1.6)}to{transform:scale(1)}}
+.rpick{display:flex;gap:10px;justify-content:center;padding:6px 0;flex-wrap:wrap}
+.rcard{flex:1 1 0;min-width:150px;max-width:210px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 10px;cursor:pointer;color:var(--ink,#ece6d6);
+  background:linear-gradient(#1c1410,#0c0806);border:1px solid var(--rc);box-shadow:inset 0 0 18px color-mix(in srgb,var(--rc) 25%,transparent);text-align:center;font:inherit}
+.rcard:hover,.rcard:focus{box-shadow:inset 0 0 24px color-mix(in srgb,var(--rc) 45%,transparent),0 0 12px color-mix(in srgb,var(--rc) 40%,transparent)}
+.rcard b{font-size:15px;color:var(--bone)}.rcard .rset{font-size:11px;color:var(--rc)}.rcard .rd{font-size:12px}.rcard .rnext{font-size:11px;color:var(--rc);border-top:1px dashed #ffffff22;padding-top:4px}
+.rl{display:inline-grid;place-items:center;width:18px;height:18px;color:var(--rc);filter:drop-shadow(0 0 3px var(--rc))}.rl .ic{width:15px;height:15px}
+.rl.big{width:46px;height:46px;border:1px solid var(--rc);border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--rc) 30%,#000),#000)}.rl.big .ic{width:28px;height:28px}
+.rchip{cursor:pointer;gap:2px}
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
 .ci-img{position:absolute;left:12%;width:46%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
@@ -1018,6 +1047,7 @@ async function townStory() {
 /* ========================= TOWN ========================= */
 const BLD = [
   { id: 'bEmbark', ic: 'swords', n: 'ออกสำรวจ', d: 'เลือก 3 คน ลงสู่ใต้หอ', go: true },
+  { id: 'bShop', ic: 'pouch', n: 'ร้านเสบียง', d: 'ซื้อของเก็บไว้ในค่าย' },
   { id: 'bOnsen', hint: 'มีไอน้ำลอยมาจากหลังค่าย...', ic: 'steam', n: 'ออนเซ็น', d: 'คลายความหลงลืม · พัก 1 รอบ', req: 1 },
   { id: 'bTailor', hint: 'ห้องของลุงต้นยังลงกลอนอยู่', ic: 'needle', n: 'ร้านตัดเสื้อ', d: 'ซ่อมเสื้อผ้า · ผ้าเหนียว', req: 1 },
   { id: 'bGym', hint: 'ลานหลังค่ายรกร้าง ไม่มีใครใช้', ic: 'gym', n: 'ยิม', d: 'อัปเกรดพลังโจมตี', req: 2 },
@@ -1328,49 +1358,79 @@ const ARMORY = () => [
   { need: 'ben', who: 'เบน', t: '...อันนี้มือผมจำได้' },
   { who: 'ลุงต้น', t: 'เลือกเอาเถอะ แล้วเอากลับมาคืนข้าด้วย ทั้งของ ทั้งคน' },
 ];
+/* ---- supply shop: its own building; what you buy is kept at camp (S.items) and goes down with the next team ---- */
+async function openShop(back) {
+  await npcMeet('supply');
+  S.items = S.items || {};
+  const draw = () => modal(`<div class="shop-h"><h3>${I('pouch')} ร้านเสบียง</h3><span class="chip">${gold(S.gold)}</span></div>${npcHead('supply')}
+    <div class="shop-g">${SHOP.map(it => `<div class="scard">
+      <div class="sc-t">${it.n}</div><div class="sc-i">${I(it.ic)}</div><div class="sc-d">${it.d}</div>
+      <div class="sc-o" title="ในค่าย">มี <b>${S.items[it.k] || 0}</b></div>
+      <div class="sc-b"><button class="btn red" data-b="${it.k}" data-n="1" ${S.gold < it.p ? 'disabled' : ''}>ซื้อ ${gold(it.p)}</button>
+        <button class="btn" data-b="${it.k}" data-n="5" ${S.gold < it.p * 5 ? 'disabled' : ''}>×5</button></div></div>`).join('')}</div>
+    <div class="dim" style="font-size:11px">ของในค่ายติดตัวไปทั้งหมดตอนออกสำรวจ · ที่เหลือกลับมาเก็บไว้ · ลุงต้นให้ชุดพื้นฐานฟรีทุกรอบ</div>
+    <div class="row"><button class="btn" data-close id="shX">${back ? 'กลับไปเตรียมทีม' : 'ปิด'}</button></div>`, b => {
+    b.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { const it = SHOP.find(q => q.k === x.dataset.b), n = +x.dataset.n; if (S.gold < it.p * n) return;
+      S.gold -= it.p * n; S.items[it.k] = (S.items[it.k] || 0) + n; npcAff('supply'); sfx('coin'); save(); renderTown(); draw(); });
+    b.querySelector('#shX').onclick = () => { closeModal(); if (back) back(); };
+  });
+  draw();
+}
+$('#bShop').onclick = () => openShop();
 $('#bEmbark').onclick = async () => {
   if (!(S.flags || {}).armory) { S.flags.armory = 1; save(); await vn(ARMORY()); }
-  await npcMeet('supply');
   await tip('embark');
   const areas = AREAS.slice(0, Math.min(S.unlocked, AREAS.length));
   let area = areas[areas.length - 1].id, len = 'short';
-  const party = [], cart = { oil: 3, food: 6, band: 2, sew: 0, wine: 0 };
-  const FREE = { oil: 3, food: npcSt('supply').won ? 10 : 6, band: 2 };   // Uncle Ton's basic pack costs nothing; only extras are paid
-  const costOf = () => SHOP.reduce((s, it) => s + Math.max(0, cart[it.k] - (FREE[it.k] || 0)) * it.p, 0);
-  // never start with a pack the camp cannot pay for: trim the default down to what is affordable
-  while (costOf() > S.gold) { const k = ['band', 'oil', 'food'].find(k => cart[k] > 0); if (!k) break; cart[k]--; }
-  // a broke camp still eats: once a week Uncle Ton presses a little food and oil into your hands
-  const gift = S.gold < 60 && S.giftWeek !== S.week ? { food: 4, oil: 1 } : null;
+  const slots = [null, null, null];   // slots[0] = rank 1 (front)
+  const FREE = { oil: 3, food: npcSt('supply').won ? 10 : 6, band: 2 };   // Uncle Ton's basic pack, every run
+  const gift = S.gold < 60 && S.giftWeek !== S.week ? { food: 4, oil: 1 } : null;   // a broke camp still eats
+  const RK = ['หน้า', 'กลาง', 'หลัง'];
+  const slotHtml = r => { const h = slots[r]; const sk = h ? kit(h) : [], ok = sk.filter(x => x.use && x.use.includes(r + 1)).length;
+    return `<div class="fslot ${h ? 'on' : ''}" data-s="${r}"><span class="fs-r">${RK[r]} · ${r + 1}</span>${h ? `<img class="px" src="${art(h.id, sprKey(h.cloth, h.clothMax))}" alt=""><b>${h.name}</b>
+      <span class="fs-k ${ok < 2 ? 'warn' : ''}">ใช้ได้ ${ok}/${sk.length} ท่า</span>` : '<span class="fs-e">ลากมาวาง</span>'}</div>`; };
   const draw = () => {
-    const cost = costOf();
-    modal(`<h3>เตรียมออกสำรวจ</h3>${npcHead('supply')}<div class="body">
-      <div class="row">${areas.map(a => `<button class="btn ${a.id === area ? 'hi' : ''}" data-a="${a.id}">${a.n}${S.beaten.includes(a.id) ? ' ✓' : ''}</button>`).join('')}</div>
-      <div class="row"><button class="btn ${len === 'short' ? 'hi' : ''}" data-l="short">สั้น · 6 ห้อง</button><button class="btn ${len === 'med' ? 'hi' : ''}" data-l="med">กลาง · 9 ห้อง · รางวัล x1.6</button></div>
-      <div><b class="bone">ทีม</b> <span class="dim">แตะตามลำดับ แถว 1 (หน้าสุด) → 3 · ${party.length}/3</span>
-        <div class="rgrid" style="margin-top:4px">${S.roster.map(h => { const i = party.indexOf(h); return heroCard(h, i >= 0 ? `<span class="badge">${i + 1}</span>` : '').replace('class="hcard', `class="hcard ${i >= 0 ? 'sel' : ''}`); }).join('')}</div></div>
-      <div><b class="bone">เสบียง</b>${SHOP.map(it => `<div class="item" style="margin-top:4px"><div>${I(it.ic)} <b>${it.n}</b> <span class="dim">${it.p} · ${it.d}</span></div>
-        <div class="qty"><button class="btn" data-m="${it.k}">−</button><b style="width:20px;text-align:center">${cart[it.k]}</b><button class="btn" data-p="${it.k}">+</button></div></div>`).join('')}</div>
-      ${gift ? `<div class="item" style="border-color:var(--bone)"><div>${I('bowl')} <b class="bone">ลุงต้นยัดห่อผ้าใส่มือ</b> <span class="dim">"เงินหมดก็ต้องกิน" · เสบียง 4 · น้ำมันตะเกียง 1 (ฟรี)</span></div></div>` : ''}
-      ${Object.values(S.items || {}).some(n => n) ? `<div class="item" style="border-color:var(--bone)"><div>${I('pouch')} <b class="bone">ของฝากในค่าย</b> <span class="dim">${SHOP.filter(it => (S.items || {})[it.k]).map(it => `${it.n} ${S.items[it.k]}`).join(' · ')} (ติดตัวไปฟรี)</span></div></div>` : ''}
-      <div class="dim" style="font-size:11px">เสบียงพื้นฐานฟรี (น้ำมัน 3 · เสบียง 6 · ผ้าพันแผล 2) · จ่ายเฉพาะที่เอาเพิ่ม</div>
-      ${cost > S.gold ? `<div class="red-t" style="font-size:12px">ทองไม่พอ (มี ${S.gold}) · ลดเสบียงด้วยปุ่ม − ก่อนลงไป</div>` : ''}
-      </div>
-      <div class="row"><button class="btn" data-close>ยกเลิก</button><button class="btn red" id="eGo" ${party.length < 1 || cost > S.gold ? 'disabled' : ''}>ลงไป · ${gold(cost)}</button></div>`,
+    const pack = { ...FREE }; [S.items || {}, gift || {}].forEach(o => Object.entries(o).forEach(([k, n]) => pack[k] = (pack[k] || 0) + n));
+    const n = slots.filter(Boolean).length;
+    modal(`<h3>เตรียมออกสำรวจ</h3><div class="body emb"><div class="emb-l">
+      <div class="row">${areas.map(a => `<button class="btn ${a.id === area ? 'hi' : ''}" data-a="${a.id}">${a.n}${S.beaten.includes(a.id) ? ' ✓' : ''}</button>`).join('')}
+        <span class="sp"></span><button class="btn ${len === 'short' ? 'hi' : ''}" data-l="short">สั้น · 6 ห้อง</button><button class="btn ${len === 'med' ? 'hi' : ''}" data-l="med">กลาง · 9 ห้อง · x1.6</button></div>
+      <div class="form"><div class="f-line">${[2, 1, 0].map(slotHtml).join('')}<div class="f-foe">ศัตรู ›</div></div>
+        <div class="dim" style="font-size:11px">ลากตัวละครลงช่อง · ลากสลับช่องได้ · แตะช่องเพื่อเอาออก · แตะการ์ดเพื่อใส่ช่องว่าง</div></div>
+      <div class="pack"><b class="bone">ติดตัวไป</b> ${SHOP.map(it => pack[it.k] ? `<span class="chip">${I(it.ic)} ${it.n} ${pack[it.k]}</span>` : '').join('')}
+        <button class="btn" id="eShop">${I('pouch')} ไปร้านเสบียง</button></div>
+      ${gift ? `<div class="dim" style="font-size:11px">ลุงต้นยัดห่อผ้าใส่มือ "เงินหมดก็ต้องกิน" (เสบียง 4 · น้ำมัน 1 ฟรี)</div>` : ''}
+      </div><div class="emb-r rgrid">${S.roster.map(h => heroCard(h).replace('class="hcard', `class="hcard ${slots.includes(h) ? 'sel' : ''}`)).join('')}</div></div>
+      <div class="row"><button class="btn" data-close>ยกเลิก</button><button class="btn red" id="eGo" ${n < 1 ? 'disabled' : ''}>ลงไป · ${n}/3 คน</button></div>`,
     b => {
       b.querySelectorAll('[data-a]').forEach(x => x.onclick = () => { area = x.dataset.a; draw(); });
       b.querySelectorAll('[data-l]').forEach(x => x.onclick = () => { len = x.dataset.l; draw(); });
-      b.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { cart[x.dataset.m] = Math.max(0, cart[x.dataset.m] - 1); draw(); });
-      b.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { cart[x.dataset.p]++; draw(); });
-      b.querySelectorAll('.hcard').forEach(el => el.onclick = () => {
-        const h = S.roster.find(x => x.uid === el.dataset.u); if (h.busy === S.week) return;
-        const i = party.indexOf(h); if (i >= 0) party.splice(i, 1); else if (party.length < RANKS) party.push(h); sfx('ui'); draw();
-      });
+      b.querySelector('#eShop').onclick = () => { closeModal(); openShop(draw); };
+      // drag and drop: a card or a filled slot can be dragged onto a slot; a short press is a tap
+      const put = (h, r) => { const from = slots.indexOf(h); if (from >= 0) slots[from] = slots[r]; slots[r] = h; sfx('ui'); draw(); };
+      const drag = (el, h, fromSlot) => el.onpointerdown = e => {
+        if (!h || h.busy === S.week) return; e.preventDefault();
+        const x0 = e.clientX, y0 = e.clientY; let g = null;
+        const mv = ev => { if (!g && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+          if (!g) { g = document.createElement('img'); g.className = 'px dghost'; g.src = art(h.id, sprKey(h.cloth, h.clothMax)); document.body.appendChild(g); el.classList.add('dragging'); }
+          g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px';
+          document.querySelectorAll('.fslot').forEach(z => z.classList.toggle('over', z.contains(document.elementFromPoint(ev.clientX, ev.clientY)))); };
+        const up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+          if (!g) { // tap
+            if (fromSlot != null) { slots[fromSlot] = null; sfx('ui'); return draw(); }
+            const i = slots.indexOf(h); if (i >= 0) slots[i] = null; else { const e2 = slots.indexOf(null); if (e2 < 0) return; slots[e2] = h; } sfx('ui'); return draw(); }
+          g.remove(); const z = document.elementFromPoint(ev.clientX, ev.clientY), sl = z && z.closest('.fslot');
+          if (sl) put(h, +sl.dataset.s); else if (fromSlot != null) { slots[fromSlot] = null; draw(); } else draw(); };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up);
+      };
+      b.querySelectorAll('.hcard').forEach(el => drag(el, S.roster.find(x => x.uid === el.dataset.u), null));
+      b.querySelectorAll('.fslot').forEach(el => drag(el, slots[+el.dataset.s], +el.dataset.s));
       b.querySelector('#eGo').onclick = async () => {
-        const avail = S.roster.filter(h => h.busy !== S.week).length;
+        const party = slots.filter(Boolean), avail = S.roster.filter(h => h.busy !== S.week).length;
         if (party.length < Math.min(RANKS, avail) && !await ask('ทีมไม่ครบ', `ลงไปแค่ ${party.length} คน?`, [{ t: 'กลับไปเลือก' }, { t: 'ลงไปเลย', cls: 'red' }])) return draw();
-        S.gold -= cost; npcAff('supply'); const items = { ...cart };
-        Object.entries(S.items || {}).forEach(([k, n]) => items[k] = (items[k] || 0) + n); S.items = {};   // gifts kept at camp go down with the team if (gift) { S.giftWeek = S.week; Object.entries(gift).forEach(([k, n]) => items[k] = (items[k] || 0) + n); }
-        closeModal(); startRun(area, len, party, items);
+        npcAff('supply'); const fromStash = { ...(S.items || {}) }; S.items = {};
+        if (gift) S.giftWeek = S.week;
+        closeModal(); startRun(area, len, party, pack); RUN.fromStash = fromStash;
       };
     });
   };
@@ -1416,6 +1476,93 @@ function startRun(areaId, len, party, items) {
 const partyHeroes = () => RUN.party.map(u => S.roster.find(h => h.uid === u)).filter(Boolean);
 function lightMod() { const l = RUN.light; return l >= 75 ? 0 : l >= 50 ? 1 : l >= 25 ? 2 : 3; }
 function setLight(v) { RUN.light = clamp(v, 0, 100); }
+/* ======================== RELICS ========================
+   Picked one of three after each won fight; they last for the run only. Each belongs to a set; holding 2 (and 3) of a set
+   wakes the set's bonus, so a run grows into a build: strip, bleed, stun, crit, gold, wisdom, tease, chain, mend, calm,
+   guard, lantern, show. Effects are plain keys summed by rel(); the battle code reads them where they matter. */
+const RSET = {
+  strip: { n: 'สายถอด', ic: 'rip', c: '#ff8fb8', b: { 2: [{ bareStun: 1 }, 'ผ้าชิ้นสุดท้ายหลุด ศัตรูมึน 1 เทิร์น'], 3: [{ tear: .15 }, 'โอกาสฉีก +15%'] } },
+  bleed: { n: 'สายเลือด', ic: 'drop', c: '#ff3b3b', b: { 2: [{ bleedUp: 2 }, 'เลือดออกแรงขึ้น +2 ต่อเทิร์น'], 3: [{ bleedP: .2 }, 'โอกาสทำเลือดออก +20%'] } },
+  stun: { n: 'สายมึน', ic: 'stun', c: '#e8c27a', b: { 2: [{ critStun: 1 }, 'ตีศัตรูที่มึน ติดคริเสมอ'], 3: [{ stunP: .1 }, 'โอกาสทำมึน +10%'] } },
+  crit: { n: 'สายคม', ic: 'dagger', c: '#ffd88a', b: { 2: [{ crit: 5 }, 'คริ +5%'], 3: [{ critDmg: .3 }, 'คริแรงขึ้น +30%'] } },
+  gold: { n: 'สายทอง', ic: 'coin', c: '#f2d48a', b: { 2: [{ gold: .2 }, 'ทองที่ได้ +20%'], 3: [{ killGold: 6 }, 'ล้มศัตรูได้ทอง +6'] } },
+  wise: { n: 'สายปัญญา', ic: 'book', c: '#9fd6ff', b: { 2: [{ xp: 1 }, 'XP จบรัน +1'], 3: [{ xp: 2 }, 'XP จบรัน +2 อีก'] } },
+  tease: { n: 'สายยั่ว', ic: 'heart', c: '#ff8fb8', b: { 2: [{ teaseStun: 1 }, 'กดรัวถึง 10 ศัตรูเขินจนมึน'], 3: [{ tease: .5 }, 'โบนัสยั่ว x1.5'] } },
+  chain: { n: 'สายคอมโบ', ic: 'swirl', c: '#d8c8ff', b: { 2: [{ comboKeep: 1 }, 'โดนตีครั้งแรก คอมโบไม่หลุด'], 3: [{ comboCap: .2 }, 'คอมโบสูงสุด +20%'] } },
+  mend: { n: 'สายฟื้น', ic: 'cross', c: '#9fe0a8', b: { 2: [{ vamp: 2 }, 'ล้มศัตรู คนตีฟื้น HP 2'], 3: [{ heal: .3 }, 'ฮีลแรงขึ้น +30%'] } },
+  calm: { n: 'สายใจนิ่ง', ic: 'moon', c: '#a99bd8', b: { 2: [{ calm: .2 }, 'ความหลงลืมขึ้นช้าลง 20%'], 3: [{ postFade: 6 }, 'จบการต่อสู้ ลืมลด 6'] } },
+  guard: { n: 'สายเกราะ', ic: 'shield', c: '#b8b0a0', b: { 2: [{ prot: .06, dodge: 4 }, 'เกราะ +6% หลบ +4'], 3: [{ prot: .08 }, 'เกราะ +8%'] } },
+  lamp: { n: 'สายแสง', ic: 'torch', c: '#ffb347', b: { 2: [{ lightSave: .3 }, 'แสงลดช้าลงอีก 30%'], 3: [{ dmgLight: .15 }, 'แสงเกิน 60 พลัง +15%'] } },
+  show: { n: 'สายโชว์', ic: 'flex', c: '#ffd0b0', b: { 2: [{ bareDodge: 10 }, 'ทีมเราที่เปลือยหลบ +10'], 3: [{ bareDmg: .15 }, 'ทีมเราที่เปลือยพลัง +15% อีก'] } },
+};
+const RELICS = [
+  { id: 'scis', set: 'strip', n: 'กรรไกรสนิม', d: 'โอกาสฉีกผ้าศัตรู +15%', fx: { tear: .15 } },
+  { id: 'hook', set: 'strip', n: 'ตะขอเกี่ยวผ้า', d: 'ศัตรูเปลือยโดนแรงขึ้น +20%', fx: { dmgBare: .2 } },
+  { id: 'glove', set: 'strip', n: 'ถุงมือซุกซน', d: 'ฉีก +10% · โบนัสยั่วสูงสุด +4', fx: { tear: .1, teaseCap: 4 } },
+  { id: 'thorn', set: 'bleed', n: 'เข็มหนาม', d: 'ตีโดน 25% ทำเลือดออก', fx: { bleedP: .25 } },
+  { id: 'saw', set: 'bleed', n: 'ใบมีดฟันเลื่อย', d: 'ศัตรูเลือดออกโดนแรงขึ้น +25%', fx: { dmgBleed: .25 } },
+  { id: 'leech', set: 'bleed', n: 'ปลิงดำในขวด', d: 'ศัตรูเลือดออกล้ม คนตีฟื้น HP 3', fx: { bleedVamp: 3 } },
+  { id: 'maul', set: 'stun', n: 'ค้อนหัวกลม', d: 'ตีโดน 15% ทำมึน', fx: { stunP: .15 } },
+  { id: 'bell', set: 'stun', n: 'ระฆังร้าว', d: 'ศัตรูมึนโดนแรงขึ้น +30%', fx: { dmgStun: .3 } },
+  { id: 'whet', set: 'crit', n: 'หินลับมีด', d: 'คริ +6%', fx: { crit: 6 } },
+  { id: 'hawk', set: 'crit', n: 'ตาเหยี่ยวดอง', d: 'คริ +4% · แม่น +5', fx: { crit: 4, acc: 5 } },
+  { id: 'fang', set: 'crit', n: 'เขี้ยวหมาป่า', d: 'คริแรงขึ้น +30%', fx: { critDmg: .3 } },
+  { id: 'purse', set: 'gold', n: 'กระเป๋ารั่ว', d: 'ทองจากการต่อสู้ +25%', fx: { gold: .25 } },
+  { id: 'tooth', set: 'gold', n: 'ฟันทอง', d: 'ล้มศัตรูได้ทอง 8', fx: { killGold: 8 } },
+  { id: 'diary', set: 'wise', n: 'สมุดเปื้อนเลือด', d: 'XP จบรัน +1', fx: { xp: 1 } },
+  { id: 'candle', set: 'wise', n: 'เทียนครึ่งเล่ม', d: 'XP จบรัน +1 · แสงลดช้าลง 15%', fx: { xp: 1, lightSave: .15 } },
+  { id: 'plume', set: 'tease', n: 'ขนนกหางยาว', d: 'โบนัสยั่ว x1.5', fx: { tease: .5 } },
+  { id: 'oil2', set: 'tease', n: 'น้ำมันนวดกลิ่นไม้', d: 'โบนัสยั่วสูงสุด +8 · กดรัวเวลา +0.5 วิ', fx: { teaseCap: 8, mashT: 500 } },
+  { id: 'beads', set: 'chain', n: 'ลูกประคำแตก', d: 'คอมโบแรงขึ้นทีละ +2% เพิ่ม', fx: { combo: .02 } },
+  { id: 'drum', set: 'chain', n: 'กลองศึกหนังวัว', d: 'เริ่มการต่อสู้ด้วยคอมโบ 3', fx: { comboStart: 3 } },
+  { id: 'cloth', set: 'mend', n: 'ผ้าพันแผลศักดิ์สิทธิ์', d: 'ฮีลแรงขึ้น +30%', fx: { heal: .3 } },
+  { id: 'herb', set: 'mend', n: 'สมุนไพรแห้ง', d: 'จบการต่อสู้ ทุกคนฟื้น HP 3', fx: { postHeal: 3 } },
+  { id: 'locket', set: 'calm', n: 'จี้เงินของแม่', d: 'ความหลงลืมขึ้นช้าลง 25%', fx: { calm: .25 } },
+  { id: 'tea', set: 'calm', n: 'ชาอุ่นในกระติก', d: 'จบการต่อสู้ ลืมลด 5', fx: { postFade: 5 } },
+  { id: 'hide', set: 'guard', n: 'หนังสัตว์หนา', d: 'เกราะ +6%', fx: { prot: .06 } },
+  { id: 'boots', set: 'guard', n: 'รองเท้าเงียบ', d: 'หลบ +6', fx: { dodge: 6 } },
+  { id: 'lamp2', set: 'lamp', n: 'ตะเกียงทองเหลือง', d: 'แสงลดช้าลง 40%', fx: { lightSave: .4 } },
+  { id: 'mirror', set: 'lamp', n: 'กระจกเงาเก่า', d: 'แสงเกิน 60 พลัง +15%', fx: { dmgLight: .15 } },
+  { id: 'loin', set: 'show', n: 'ผ้าเตี่ยวนำโชค', d: 'ทีมเราที่เปลือยพลัง +15%', fx: { bareDmg: .15 } },
+  { id: 'tattoo', set: 'show', n: 'รอยสักลับ', d: 'เปลือยแล้วไม่หลงลืมเพิ่ม', fx: { bareCalm: 1 } },
+];
+const RBY = Object.fromEntries(RELICS.map(r => [r.id, r]));
+const relSets = () => { const c = {}; ((RUN && RUN.relics) || []).forEach(id => { const r = RBY[id]; if (r) c[r.set] = (c[r.set] || 0) + 1; }); return c; };
+function rel(k) {
+  if (!RUN || !RUN.relics || !RUN.relics.length) return 0;
+  let v = 0; RUN.relics.forEach(id => { const r = RBY[id]; if (r && r.fx[k]) v += r.fx[k]; });
+  Object.entries(relSets()).forEach(([st, n]) => [2, 3].forEach(t => { if (n >= t) { const f = RSET[st].b[t][0]; if (f[k]) v += f[k]; } }));
+  return v;
+}
+const relIcon = (r, cls = '') => `<span class="rl ${cls}" style="--rc:${RSET[r.set].c}">${I(RSET[r.set].ic)}</span>`;
+async function relicPick(boss) {
+  if (!RUN || RUN.spar) return;
+  RUN.relics = RUN.relics || [];
+  const have = relSets(), pool = RELICS.filter(r => !RUN.relics.includes(r.id));
+  if (!pool.length) return;
+  // lean the offer toward sets already started so builds can form, but always keep something new in it
+  const w = r => 1 + (have[r.set] ? 2.2 : 0);
+  const offer = [];
+  while (offer.length < Math.min(3, pool.length)) { const left = pool.filter(r => !offer.includes(r)), tot = left.reduce((a, r) => a + w(r), 0); let x = Math.random() * tot; offer.push(left.find(r => (x -= w(r)) <= 0) || left[0]); }
+  if (window.AUTOASK) { RUN.relics.push(offer[0].id); return; }
+  const card = r => { const st = RSET[r.set], n = (have[r.set] || 0) + 1, nx = st.b[n] || st.b[3];
+    return `<button class="rcard" data-r="${r.id}" style="--rc:${st.c}">${relIcon(r, 'big')}<b>${r.n}</b><span class="rset">${st.n} ${'◆'.repeat(Math.min(3, n))}${'◇'.repeat(Math.max(0, 3 - n))}</span><span class="rd">${r.d}</span>
+      ${st.b[n] ? `<span class="rnext">ครบ ${n}: ${st.b[n][1]}</span>` : n < 2 ? `<span class="rnext dim">ครบ 2: ${st.b[2][1]}</span>` : ''}</button>`; };
+  const id = await new Promise(res => modal(`<h3>${boss ? 'ของจากผู้คุม' : 'ของที่หล่นอยู่'} · เลือก 1</h3><div class="rpick">${offer.map(card).join('')}</div>
+    <div class="dim" style="font-size:11px;text-align:center">ของติดตัวใช้ได้ทั้งรอบนี้ · ครบชุด 2 หรือ 3 ชิ้นได้โบนัสเพิ่ม</div>`,
+    b => b.querySelectorAll('[data-r]').forEach(x => x.onclick = () => { closeModal(); res(x.dataset.r); })));
+  RUN.relics.push(id); sfx('coin'); const r = RBY[id], n = relSets()[r.set];
+  if (RSET[r.set].b[n]) await ask(`ครบชุด ${RSET[r.set].n}!`, `${relIcon(r)} <b class="bone">${RSET[r.set].b[n][1]}</b>`, [{ t: 'เยี่ยม' }]);
+  renderExplore();
+}
+function relicList() {
+  const sets = relSets();
+  modal(`<h3>ของติดตัว</h3><div class="body">${(RUN.relics || []).length ? Object.entries(RSET).filter(([k]) => sets[k]).map(([k, st]) => `<div class="item" style="border-color:${st.c}55;display:block">
+    <b style="color:${st.c}">${I(st.ic)} ${st.n} ${'◆'.repeat(Math.min(3, sets[k]))}${'◇'.repeat(Math.max(0, 3 - sets[k]))}</b>
+    ${RUN.relics.map(id => RBY[id]).filter(r => r.set === k).map(r => `<div style="font-size:12px;margin-top:3px"><b class="bone">${r.n}</b> <span class="dim">${r.d}</span></div>`).join('')}
+    ${[2, 3].map(t => `<div style="font-size:11px;color:${sets[k] >= t ? st.c : 'var(--mute)'}">ครบ ${t}: ${st.b[t][1]}${sets[k] >= t ? ' ✓' : ''}</div>`).join('')}</div>`).join('') : '<p class="dim">ยังไม่มี · ชนะการต่อสู้แล้วจะได้เลือก</p>'}</div>
+    <div class="row"><button class="btn" data-close>ปิด</button></div>`);
+}
 
 function renderExplore(msg) {
   const area = AREAS.find(a => a.id === RUN.area), M = RUN.map;
@@ -1439,7 +1586,9 @@ function renderExplore(msg) {
   $('#map').querySelectorAll('.rm').forEach(g => g.onclick = () => travel(g.dataset.k));
   renderParty();
   const it = RUN.items;
-  $('#xSup').innerHTML = SHOP.map(s => `<span class="chip" title="${s.n}">${I(s.ic)} ${it[s.k] || 0}</span>`).join('');
+  $('#xSup').innerHTML = SHOP.map(s => `<span class="chip" title="${s.n}">${I(s.ic)} ${it[s.k] || 0}</span>`).join('')
+    + `<button class="chip rchip" id="xRel">${(RUN.relics || []).length ? RUN.relics.slice(-6).map(id => relIcon(RBY[id])).join('') : I('pouch')} <b>${(RUN.relics || []).length}</b></button>`;
+  $('#xRel').onclick = () => !RUN.busy && relicList();
   $('#xMsg').innerHTML = msg || (RUN.goal === 'explore' ? (roomsDone() >= 3 ? '<b class="bone">สำรวจครบแล้ว</b> จะกลับค่าย หรือสำรวจต่อเพื่อเก็บของก็ได้' : `ประตูผู้คุมยังลงกลอนอยู่ · สำรวจให้ได้ 3 ห้องแล้วกลับค่าย <b class="bone">(${roomsDone()}/3)</b>`) : RUN.bossDown ? '<b class="bone">ผู้คุมประจำชั้นล้มแล้ว</b> สำรวจต่อหรือกลับค่ายได้' : 'แตะห้องที่มีขอบแดงบนแผนที่เพื่อเดินไป · <span class="red-t">หัวกะโหลก</span> คือผู้คุมประจำชั้น');
   $('#xAct').innerHTML = `<button class="btn" id="xItems">${I('pouch')} ใช้ของ</button>${canCamp() ? `<button class="btn hi" id="xCamp">${I('fire')} ตั้งแคมป์</button>` : ''}<button class="btn ${runDone() ? 'hi' : 'red'}" id="xLeave">${I('flee')} ${runDone() ? 'กลับค่าย' : 'ถอยกลับ'}</button>`;
   $('#xItems').onclick = () => { if (!RUN.busy) useItemMenu(() => renderExplore()); };
@@ -1500,7 +1649,7 @@ async function travel(k) {
     renderParty(true);
     RUN.steps++; $('#xBg').style.backgroundPosition = `${-RUN.steps * 90}px bottom`;
     for (let s = 0; s < 3; s++) { sfx('step'); await sleep(200); }
-    setLight(RUN.light - 5);
+    setLight(RUN.light - 5 * Math.max(.2, 1 - rel('lightSave')));
     renderExplore('ลึกลงไปในทางเดิน... เสียงฝีเท้าสะท้อนกลับมาเหมือนมีใครเดินตาม'); renderParty(true);
     if (lightMod() >= 2 && chance(.25)) partyHeroes().filter(h => !trait(h).dark).forEach(h => addFadeQuiet(h, 3));
     if (RUN.steps % 5 === 0) await hunger();
@@ -1683,10 +1832,13 @@ async function curio() {
 async function afterBattle(boss) {
   const lm = lightMod();
   const g = Math.round((boss ? R(200, 280) : R(35, 70)) * (1 + lm * .2) * (1 + (AREAS.find(a => a.id === RUN.area).lv - 1) * .3));
-  RUN.gold += g; RUN.xp += boss ? 3 : 1; sfx('coin');
-  let txt = `ได้ทอง ${g}` + (lm >= 2 ? ' <span class="dim">(โบนัสความมืด)</span>' : '');
+  const gR = Math.round(g * rel('gold')); RUN.gold += g + gR; RUN.xp += boss ? 3 : 1; sfx('coin');
+  if (rel('postHeal')) partyHeroes().forEach(h => healH(h, rel('postHeal')));
+  if (rel('postFade')) partyHeroes().forEach(h => fadeDown(h, rel('postFade')));
+  let txt = `ได้ทอง ${g}${gR ? ` <span class="bone">+${gR}</span>` : ''}` + (lm >= 2 ? ' <span class="dim">(โบนัสความมืด)</span>' : '');
   if (chance(.3)) { const k = pick(['band', 'oil', 'wine', 'food', 'food']); RUN.items[k] = (RUN.items[k] || 0) + (k === 'food' ? 3 : 1); txt += `<br>เก็บได้ ${SHOP.find(s => s.k === k).n}`; }
   await ask(boss ? 'ผู้คุมพ่ายแพ้' : 'ชนะ', txt, [{ t: 'ไปต่อ' }]);
+  await relicPick(boss);
   if (RUN.joinTiger) {
     RUN.joinTiger = false; S.flags.tiger = 1; RUN.safe = true;   // nobody dies on the way home from finding him
     await vn(STORY_TIGER_FREED());
@@ -1789,6 +1941,7 @@ function runSummary(R) {
   });
 }
 function endRun(success, wipe) {
+  if (RUN.fromStash && !wipe) { S.items = S.items || {}; Object.entries(RUN.fromStash).forEach(([k, n]) => { const back = Math.min(n, RUN.items[k] || 0); if (back) S.items[k] = (S.items[k] || 0) + back; }); }
   const ps = partyHeroes(), area = AREAS.find(a => a.id === RUN.area);
   let bonus = 0;
   if (success) {
@@ -1801,7 +1954,7 @@ function endRun(success, wipe) {
   ps.forEach((h, i) => { h.love = Math.min(10, h.love + 1 + (success ? 1 : 0)); ps.forEach((o, j) => { if (j > i) addBond(h, o, 1 + (Math.abs(i - j) === 1 ? 1 : 0)); }); });
   const ups = [];
   ps.forEach(h => {
-    const before = h.lvl, gx = RUN.xp + (success ? 2 : 0);
+    const before = h.lvl, gx = RUN.xp + (success ? 2 : 0) + rel('xp');
     h.xp += gx; h.lvl = Math.min(XP_LV.length - 1, lvOf(h.xp));
     lines.push(`${h.name}: XP +${gx}${h.lvl > before ? ' <b class="bone">เลเวลอัป Lv' + h.lvl + '</b>' : ''}`); if (h.lvl > before) ups.push(h);
     delete h.hp; delete h.dd; delete h.blessed;
@@ -2183,7 +2336,7 @@ function rankOf(u) { let r = 1; for (const x of line(u.side)) { if (x === u) ret
 const occ = u => { const r = rankOf(u); return Array.from({ length: sizeOf(u) }, (_, i) => r + i); };
 const hasFx = (u, k) => u.fx.find(f => f.k === k);
 const fxSum = (u, key) => u.fx.reduce((s, f) => s + (f[key] || 0), 0);
-function protOf(u) { return clamp(u.prot + u.cloth * (.07 + S.tailor * .05) + (hasFx(u, 'guarding') ? .2 : 0), 0, .75); }
+function protOf(u) { return clamp(u.prot + u.cloth * (.07 + S.tailor * .05) + (hasFx(u, 'guarding') ? .2 : 0) + (u.side === 'h' ? rel('prot') : 0), 0, .75); }
 
 function battle(boss) {
   return new Promise(resolve => {
@@ -2192,7 +2345,7 @@ function battle(boss) {
     const units = RUN.foes || enemyGroup(area, boss);
     B = { units: [...partyHeroes().map(mkHU), ...units], round: 0, resolve, boss, over: false, focusH: null, logs: [] };
     partyHeroes().forEach(h => preArt(h, ['crit', 'tear']));
-    const oc = $('#comboN'); if (oc) oc.remove();
+    const oc = $('#comboN'); if (oc) oc.remove(); B.combo = rel('comboStart');
     show('battle'); buildBattleDOM(); if (boss && !RUN.spar) narr('boss'); if (RUN.spar) log(`<span class="o">ประลองกับ ${units[0].name} · ไม่มีใครตาย</span>`);
     const f = S.flags || {};
     (async () => {
@@ -2386,7 +2539,7 @@ async function chargeUp(u, sk) {
 }
 /* the hit counter: our hits chain until an enemy lands one on us */
 function combo(heroAtk) {
-  if (!B) return; if (!heroAtk) { B.combo = 0; const c = $('#comboN'); if (c) c.classList.remove('on'); return; }
+  if (!B) return; if (!heroAtk) { if (rel('comboKeep') && !B.ckeep) { B.ckeep = 1; return; } B.combo = 0; const c = $('#comboN'); if (c) c.classList.remove('on'); return; }
   B.combo = (B.combo || 0) + 1; if (B.combo < 2 || window.SPEED === 0) return;
   let c = $('#comboN'); if (!c) { c = document.createElement('div'); c.id = 'comboN'; $('#battle').appendChild(c); }
   c.innerHTML = `<b>${B.combo}</b><span>HIT</span>${B.combo >= 3 ? `<i>แรง +${Math.min(30, B.combo * 3)}%</i>` : ''}`;
@@ -2432,10 +2585,10 @@ async function finishBattle(res) {
 async function takeTurn(u) {
   B.active = u; if (u.side === 'h') B.focusH = u; renderUnits();
   const bl = hasFx(u, 'bleed');
-  if (bl) { await sleep(250); blood(u, 4); dealRaw(u, bl.v, true); if (u.dead || checkEnd()) return; }
+  if (bl) { await sleep(250); blood(u, 4); dealRaw(u, bl.v + (u.side === 'e' ? rel('bleedUp') : 0), true); if (u.dead || checkEnd()) return; }
   if (u.side === 'h') {
     const h = u.ref, t = trait(h);
-    if (!u.cloth && !t.show) addFade(u, 3 + (t.shy || 0), true);
+    if (!u.cloth && !t.show && !rel('bareCalm')) addFade(u, 3 + (t.shy || 0), true);
     if (h.mood === 'vi') { alive('h').forEach(a => a !== u && addFade(a, -4, true)); u.hp = Math.min(u.hpMax, u.hp + 2); }
     if (u.dead) return;
   }
@@ -2588,7 +2741,7 @@ function guardRedirect(t) { const g = hasFx(t, 'guarded'); if (!g) return t; ret
 async function applySkill(u, sk, t0) {
   if (sk.guard) { u.fx.push({ k: 'guarding', t: sk.guard + 1 }); if (t0 !== u) t0.fx.push({ k: 'guarded', by: u.uid, t: sk.guard + 1 }); floater(t0, 'ปกป้อง', null, 's'); return; }
   if (sk.heal || sk.fadeHeal || sk.cure || sk.buff || sk.buffE) {
-    if (sk.heal) { if (t0 !== u) bark(t0, 'healed'); const v = R(...sk.heal); t0.hp = Math.min(t0.hpMax, t0.hp + v); if (t0.dd && t0.hp > 0) t0.dd = false; floater(t0, '+' + v, '#7fae8a'); sfx('heal'); }
+    if (sk.heal) { if (t0 !== u) bark(t0, 'healed'); const v = Math.round(R(...sk.heal) * (1 + (u.side === 'h' ? rel('heal') : 0))); t0.hp = Math.min(t0.hpMax, t0.hp + v); if (t0.dd && t0.hp > 0) t0.dd = false; floater(t0, '+' + v, '#7fae8a'); sfx('heal'); }
     if (sk.fadeHeal) addFade(t0, -sk.fadeHeal);
     if (sk.cure) t0.fx = t0.fx.filter(f => f.k !== 'bleed');
     if (sk.buff) { t0.fx.push({ k: 'buff', ...sk.buff, t: sk.buff.t + 1 }); floater(t0, 'บัฟ', null, 's'); kick(t0.uid, 14, 'pec'); }
@@ -2599,18 +2752,23 @@ async function applySkill(u, sk, t0) {
   const t = u.side === 'e' && !sk.aoe ? guardRedirect(t0) : t0;
   if (t !== t0 && unitEl(t)) unitEl(t).classList.add('fo');
   const lm = lightMod(), heroAtk = u.side === 'h';
-  const acc = (sk.acc || 88) + u.acc + fxSum(u, 'acc') + (heroAtk ? -lm * 2 : lm * 2);
-  if (!chance(clamp(acc - t.dodge - fxSum(t, 'dodge'), 8, 97) / 100)) { floater(t, 'หลบ', '#8b857a'); sfx('miss'); return; }
+  const acc = (sk.acc || 88) + u.acc + fxSum(u, 'acc') + (heroAtk ? -lm * 2 + rel('acc') : lm * 2);
+  const rdg = t.side === 'h' ? rel('dodge') + (!t.cloth ? rel('bareDodge') : 0) : 0;
+  if (!chance(clamp(acc - t.dodge - fxSum(t, 'dodge') - rdg, 8, 97) / 100)) { floater(t, 'หลบ', '#8b857a'); sfx('miss'); return; }
   if (t.corpse && !sk.dmg) return;
-  const crit = sk.dmg > 0 && chance((u.crit + (sk.crit || 0) + (heroAtk ? 0 : lm * 2)) / 100);
+  const crit = sk.dmg > 0 && (chance((u.crit + (sk.crit || 0) + (heroAtk ? rel('crit') : lm * 2)) / 100) || (heroAtk && rel('critStun') && hasFx(t, 'stun')));
   let dmg = 0;
   if (sk.dmg > 0) {
     let mult = sk.dmg * (1 + fxSum(u, 'dmg') - (hasFx(u, 'weak') ? hasFx(u, 'weak').v : 0));
     if (heroAtk) { if (!u.cloth) mult += .25 + (trait(u.ref).show ? .1 : 0); mult += (trait(u.ref).dmg || 0) + bondAdj(u) * .05; }
     else { if (!u.cloth && u.warden) mult += .15; if (u.remember) mult -= .3; mult += lm * .06; }
     if (hasFx(t, 'mark')) mult += .35;
-    if (heroAtk) mult += Math.min(.3, (B.combo || 0) * .03);   // a chain of hits from our side hits harder
-    dmg = R(u.dmin, u.dmax) * mult; if (crit) dmg *= 1.5;
+    if (heroAtk) {
+      mult += Math.min(.3 + rel('comboCap'), (B.combo || 0) * (.03 + rel('combo')));   // a chain of hits from our side hits harder
+      if (!t.cloth) mult += rel('dmgBare'); if (hasFx(t, 'bleed')) mult += rel('dmgBleed'); if (hasFx(t, 'stun')) mult += rel('dmgStun');
+      if (!u.cloth) mult += rel('bareDmg'); if (RUN.light >= 60) mult += rel('dmgLight');
+    }
+    dmg = R(u.dmin, u.dmax) * mult; if (crit) dmg *= 1.5 + (heroAtk ? rel('critDmg') : 0);
     dmg = Math.max(1, Math.round(dmg * (1 - protOf(t))));
   }
   let parried = 0;
@@ -2640,9 +2798,13 @@ async function applySkill(u, sk, t0) {
   }
   if (t.corpse) { if (dmg) dealRaw(t, dmg); renderUnits(); return; }
   if (parried) { if (dmg) dealRaw(t, dmg); renderUnits(); return; }   // a parried blow does not reach the clothes
-  const tearP0 = crit ? 1 : sk.tear != null ? Math.max(sk.tear, .3) : (dmg ? Math.min(.6, .22 + dmg / t.hpMax * .9) : 0), tearP = t.side === 'h' ? tearP0 * .5 : tearP0, tough = t.side === "h" ? S.tailor * .12 : 0;
+  const tearP0 = crit ? 1 : sk.tear != null ? Math.max(sk.tear, .3) : (dmg ? Math.min(.6, .22 + dmg / t.hpMax * .9) : 0), tearP = t.side === 'h' ? tearP0 * .5 : tearP0 + (u.side === 'h' ? rel('tear') : 0), tough = t.side === "h" ? S.tailor * .12 : 0;
   if (t.cloth > 0 && chance(tearP - (sk.tear === 1 ? 0 : tough))) await tearCloth(t);
   if (t.dead) { renderUnits(); return; }
+  if (heroAtk && dmg && !t.corpse && t.hp > 0) {   // relic procs on our hits
+    if (rel('bleedP') && chance(rel('bleedP'))) { t.fx = t.fx.filter(f => f.k !== 'bleed'); t.fx.push({ k: 'bleed', v: 2, t: 3 }); floater(t, 'เลือดออก', '#ff3b3b', 's'); }
+    if (rel('stunP') && chance(rel('stunP') - (t.boss ? .1 : 0)) && !hasFx(t, 'stun')) { t.fx.push({ k: 'stun' }); floater(t, 'มึน', '#e8c27a', 's'); sfx('stun'); }
+  }
   if (sk.stun && chance(sk.stun - (t.boss ? .35 : 0))) { if (!hasFx(t, 'stun')) t.fx.push({ k: 'stun' }); floater(t, 'มึน', '#e8c27a', 's'); sfx('stun'); sfxSprite('weak2', t, { at: 'head', fitW: .55 }); }
   if (sk.bleed) { sfxSprite('bleed', t, { fitW: .45 }); t.fx = t.fx.filter(f => f.k !== 'bleed'); t.fx.push({ k: 'bleed', v: sk.bleed[0] + (u.side === 'e' ? Math.floor(AREAS.find(a => a.id === RUN.area).lv / 2) : 0), t: sk.bleed[1] }); floater(t, 'เลือดออก', '#ff3b3b', 's'); }
   if (sk.mark) { t.fx = t.fx.filter(f => f.k !== 'mark'); t.fx.push({ k: 'mark', t: sk.mark + 1 }); floater(t, 'ติดเป้า', '#ff7a5a', 's'); }
@@ -2735,16 +2897,18 @@ async function tearCloth(t) {
     if (t.side === 'h') { narr('bare'); if (!trait(t.ref).show) addFade(t, 8); }
     else if (t.thrall && t.story) { t.dead = true; RUN.joinTiger = true; floater(t, 'ได้สติ', '#a99bd8'); el.classList.add('dying'); setTimeout(() => el.classList.add('gone'), 700); }
     else if (t.thrall) { t.dead = true; RUN.freedHunks.push(t.id); narr('freed'); floater(t, 'ได้สติ', '#a99bd8'); el.classList.add('dying'); setTimeout(() => el.classList.add('gone'), 700); }
-    else if (t.warden) { t.remember = true; if (!t.boss) t.fx.push({ k: 'stun' }); floater(t, 'หน้ากากร้าว', '#a99bd8', 's'); }
+    else if (rel('bareStun') && !t.boss && !hasFx(t, 'stun') && !t.dead) { t.fx.push({ k: 'stun' }); floater(t, 'อายจนมึน', '#ff8fb8', 's'); }
+    if (t.warden && !t.dead) { t.remember = true; if (!t.boss && !hasFx(t, 'stun')) t.fx.push({ k: 'stun' }); floater(t, 'หน้ากากร้าว', '#a99bd8', 's'); }
   }
   renderUnits();
   // tease: one of ours just bared an enemy (always on the last layer, sometimes on the top) — tap the bared spot fast for bonus damage
   const atk = B.active;
   if (t.side === 'e' && !t.dead && atk && atk.side === 'h' && ateOn() && (!t.cloth || chance(.35))) {
     clearTimeout(B.zt); zoomTo(t, 1.3, part); tipLater('tease');
-    const taps = await ateZoom(t, part, 3000, `กดรัวๆ ที่${part === 'crotch' ? 'เป้า' : rg.pec || rg.belly ? 'อก' : rg.butt ? 'ก้น' : 'อก'}!`);
+    const taps = await ateZoom(t, part, 3000 + rel('mashT'), `กดรัวๆ ที่${part === 'crotch' ? 'เป้า' : rg.pec || rg.belly ? 'อก' : rg.butt ? 'ก้น' : 'อก'}!`);
     zoomTo(null);
-    if (taps) { const bonus = Math.min(14, taps); floater(t, `+${bonus} ยั่ว`, '#ff8fb8', 'big'); dealRaw(t, bonus); if (taps >= 10) addFade(atk, -6, true); }
+    if (taps) { const bonus = Math.min(14 + rel('teaseCap'), Math.round(taps * (1 + rel('tease')))); floater(t, `+${bonus} ยั่ว`, '#ff8fb8', 'big'); dealRaw(t, bonus); if (taps >= 10) addFade(atk, -6, true);
+      if (taps >= 10 && rel('teaseStun') && !t.dead && !hasFx(t, 'stun')) { t.fx.push({ k: 'stun' }); floater(t, 'เขินจนมึน', '#ff8fb8', 's'); } }
   }
   // struggle: an enemy just stripped one of ours bare — tap to fight it off and keep his head clear
   else if (t.side === 'h' && !t.cloth && atk && atk.side === 'e' && ateOn()) {
@@ -2777,7 +2941,9 @@ function dealRaw(t, dmg, bleedTick) {
       if (t.corpse || t.boss) { t.hp = 0; t.dead = true; el.classList.add(t.corpse ? 'dust' : 'dying'); setTimeout(() => el.classList.add('gone'), 700); if (t.corpse) floater(t, 'วิญญาณสลาย', '#dfe8f5', 's'); }
       else { // the body stays in the line and blocks the rank until it is smashed
         tipLater('corpse'); if (B.active && B.active.side === 'h') bark(B.active, 'kill'); t.corpse = true; t.hpMax = Math.max(4, Math.round(t.hpMax * .35)); t.hp = t.hpMax; t.fx = []; t.dodge = 0; t.prot = 0;
-        floater(t, 'ล้มลง', '#ff3b3b', 's'); const killer = B.active; if (killer && killer.side === 'h') { killer.ref.kills++; tally(killer.uid, 'kills'); }
+        floater(t, 'ล้มลง', '#ff3b3b', 's'); const killer = B.active; if (killer && killer.side === 'h') { killer.ref.kills++; tally(killer.uid, 'kills');
+          if (rel('killGold')) { RUN.gold += rel('killGold'); floater(killer, `+${rel('killGold')} ทอง`, '#f2d48a', 's'); }
+          const vp2 = rel('vamp') + (bleedTick ? rel('bleedVamp') : 0); if (vp2) { killer.hp = Math.min(killer.hpMax, killer.hp + vp2); floater(killer, '+' + vp2, '#7fae8a', 's'); } }
       }
     }
   }
@@ -2795,7 +2961,7 @@ function killHero(t) {
 function addFade(u, n, quiet) {
   if (u.side !== 'h' || u.dead) return;
   const h = u.ref, t = trait(h);
-  if (n > 0) { n = Math.round(n * (1 + (t.fadeIn || 0)) * (h.mood === 'vi' ? .5 : 1)); if (lightMod() >= 2 && !t.dark) n += 1; }
+  if (n > 0) { n = Math.round(n * (1 + (t.fadeIn || 0)) * (h.mood === 'vi' ? .5 : 1) * Math.max(.3, 1 - rel('calm'))); if (lightMod() >= 2 && !t.dark) n += 1; }
   const before = h.fade; h.fade = clamp(h.fade + n, 0, 200); if (n >= 5) tipLater('fade');
   if (n && (!quiet || Math.abs(n) >= 5)) floater(u, (n > 0 ? 'ลืม +' : 'ลืม ') + n, n > 0 ? '#a99bd8' : '#7fae8a', 's');
   if (n > 0) sfx('fade');
