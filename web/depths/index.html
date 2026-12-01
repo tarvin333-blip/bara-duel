@@ -1776,12 +1776,26 @@ async function doEvent(t, hall) {
   const ps = partyHeroes();
   if (t === 'empty' || t === 'entry') { renderExplore(hall ? undefined : 'ห้องว่าง... เงียบจนได้ยินเสียงหัวใจตัวเอง'); return true; }
   if (t === 'trap') {
-    if (chance(ps.some(h => h.tribe === 'otter') ? .6 : .3)) { renderExplore('เจอกับดัก แต่ทีมหลบทัน'); await sleep(600); return true; }
-    const h = pick(ps); h.hp = Math.max(0, h.hp - R(3, 6)); if (h.hp === 0) h.dd = true; addFadeQuiet(h, 10); sfx('hit');
-    await ask('กับดัก', `ใบมีดสนิมพุ่งออกจากผนัง ${h.name} โดนเข้าเต็มๆ`, [{ t: 'ไปต่อ' }]); renderExplore(); return true;
+    const r = await d20Check('กับดัก', 'แผ่นหินตรงหน้ายุบลงนิดหนึ่ง... มีเสียงกลไกดังคลิกในผนัง ใครจะนำทางผ่านไป?', 'spd', dcHere(10));
+    const h = r.h;
+    if (r.win) { if (r.big) { RUN.gold += 30; sfx('coin'); }
+      await ask('กับดัก', r.big ? `${h.name}พลิกตัวหลบใบมีดได้สวยงาม แล้วงัดกลไกออกมา ข้างในมีเหรียญทองติดอยู่ 30` : `${h.name}ก้าวข้ามแผ่นหินได้ทันเวลา ใบมีดสนิมฟันอากาศเปล่า`, [{ t: 'ไปต่อ' }]); renderExplore(); return true; }
+    const dmg = r.nat === 1 ? R(6, 9) : R(3, 6); h.hp = Math.max(0, h.hp - dmg); if (h.hp === 0) h.dd = true; addFadeQuiet(h, 10);
+    if (r.nat === 1 && h.cloth > 0) h.cloth--;
+    await ask('กับดัก', `ใบมีดสนิมพุ่งออกจากผนัง ${h.name} โดนเข้าเต็มๆ (HP −${dmg})${r.nat === 1 ? ' · ผ้าขาดไปหนึ่งชั้น' : ''}`, [{ t: 'ไปต่อ' }]); renderExplore(); return true;
   }
-  if (t === 'treasure') { const g = Math.round(R(60, 120) * (1 + lightMod() * .15)); RUN.gold += g; sfx('coin');
-    await ask('หีบสมบัติ', `ได้ทอง ${g}` + (chance(.35) ? (RUN.items.sew = (RUN.items.sew || 0) + 1, ' และชุดเย็บผ้า 1') : ''), [{ t: 'เก็บ' }]); renderExplore(); return true; }
+  if (t === 'treasure') {
+    const way = window.AUTOASK ? 1 : await askNow('หีบสมบัติ', 'หีบเหล็กใบหนาล็อกกุญแจอยู่ จะเปิดยังไง?', [{ t: 'แงะฝาด้วยแรง (พลัง)', cls: 'hi' }, { t: 'ค่อยๆ ไขกลอน (ความไว)', cls: 'hi' }, { t: 'ปล่อยไว้' }]);
+    if (way === 2) { renderExplore(); return true; }
+    const r = await d20Check('หีบสมบัติ', way ? 'ค่อยๆ ไขกลอนทีละเฟือง' : 'งัดฝาหีบด้วยแรงล้วนๆ', way ? 'spd' : 'str', dcHere(11));
+    let g = Math.round(R(60, 120) * (1 + lightMod() * .15)), txt;
+    if (r.win) { if (r.big) g = Math.round(g * 1.6); RUN.gold += g; sfx('coin');
+      const extra = r.big || chance(.35) ? (RUN.items.sew = (RUN.items.sew || 0) + 1, ' และชุดเย็บผ้า 1') : '';
+      txt = `${r.big ? 'เปิดได้หมดจด! ' : ''}${r.h.name}เปิดหีบได้ ได้ทอง ${g}${extra}`; }
+    else if (r.nat === 1) { const h = r.h; h.hp = Math.max(0, h.hp - 4); if (!h.hp) h.dd = true; g = Math.round(g * .3); RUN.gold += g; sfx('hit');
+      txt = `${way ? 'กลอนดีดกลับ มีเข็มพิษพุ่งใส่มือ' : 'ฝาหีบหนีบนิ้วเต็มแรง'} ${h.name} HP −4 · เก็บได้แค่ทอง ${g} ที่หล่นออกมา`; }
+    else { g = Math.round(g * .5); RUN.gold += g; sfx('coin'); txt = `เปิดได้ไม่สุด ล้วงทองออกมาได้แค่ ${g} ฝาก็ติดตายอีกรอบ`; }
+    await ask('หีบสมบัติ', txt, [{ t: 'ไปต่อ' }]); renderExplore(); return true; }
   if (t === 'curio') return curio();
   if (t === 'tale') return tale();
   if (t.startsWith('cast:')) return meetCast(t.slice(5));
@@ -1988,7 +2002,7 @@ function rollD20(label, mod, dc, adv = 0, why = '') {
       if (t < .45 && now - lastRattle > 120) { lastRattle = now; diceSnd('rattle'); }
       bounceAt.forEach((b, i) => { if (!lastB[i] && t >= b) { lastB[i] = 1; diceSnd(i ? 'settle' : 'clack'); } });
       draw(now, false);
-      if (t < 1 + (adv ? .1 : 0)) raf = requestAnimationFrame(frame); else land();
+      if ((now - t0) / T < 1 + (adv ? .1 : 0)) raf = requestAnimationFrame(frame); else land();
     };
     const land = () => {
       draw(0, true);
@@ -2004,6 +2018,17 @@ function rollD20(label, mod, dc, adv = 0, why = '') {
     diceSnd('rattle'); raf = requestAnimationFrame(frame);
   });
 }
+/* one d20 check with the usual advantage rules; returns { h, nat, win, big } */
+async function d20Check(title, what, stat, dc, pickWho = true) {
+  const ps = partyHeroes(), st = STAT[stat]; let h = pick(ps);
+  if (pickWho && !window.AUTOASK && ps.length > 1) { const who = await askNow(title, `${what}<br><span class="dim">ทอย d20 + ${st.n} · ต้องได้ ${dc} ขึ้นไป</span>`, ps.map(p => ({ t: `${p.name} (${st.n} ${st.m(p) >= 0 ? '+' : ''}${st.m(p)})` }))); h = ps[who] || h; }
+  const up = [], dn = []; if (RUN.light >= 75) up.push('แสงสว่าง'); if (h.fade < 30) up.push('ใจนิ่ง'); if (lightMod() >= 2) dn.push('มืด'); if (h.fade >= 100) dn.push('หลงลืม');
+  if (stat === 'spd' && h.tribe === 'otter') up.push('นักซุ่ม');
+  const adv = Math.sign(up.length - dn.length), mod = st.m(h);
+  const nat = await rollD20(`${h.name} · ${title} · ทอย d20 ${mod >= 0 ? '+' : '−'} ${Math.abs(mod)} (${st.n}) · ต้องได้ ${dc}`, mod, dc, adv, (adv > 0 ? up : dn).join(' · '));
+  return { h, nat, win: nat === 20 || (nat !== 1 && nat + mod >= dc), big: nat === 20 };
+}
+const dcHere = (base = 11) => base + Math.floor((AREAS.find(a => a.id === RUN.area).lv - 1) * 1.5);
 async function curio() {
   await tip('curio');
   const c = pick(CURIOS), it = RUN.items, ps = partyHeroes(), sh = SHOP.find(s => s.k === c.item);
@@ -4069,6 +4094,16 @@ async function cutIn(u, kind, label) {
 }
 /* the first rip, in two beats: the shirt strains while the player taps, then it gives and the torn painting snaps in.
    Ripping it before time runs out fires him up (+20% power for 2 turns). */
+const RIP_T = {
+  ben: ['เอ่อ... อย่ามองนานสิ', 'เสื้อตัวโปรดผมเลยนะ...', 'ไม่เป็นไร... ผมยังไหว', 'หน้าผมแดงเหรอ... ร้อนน่ะ'],
+  tiger: ['ชอบที่เห็นไหม ฮะ?', 'ดีเลย คล่องตัวขึ้นเยอะ', 'มองได้ แต่จับต้องจ่าย', 'มาอีกสิ ยังไม่หนำใจ'],
+  dave: ['ใจเย็นไอ้หนู ป๋ายังไม่แก่', 'เสื้อหาใหม่ได้ ใจป๋าหาไม่ได้นะ', 'มองนานคิดเงินนะเอ็ง', 'ร้อนดีว่ะ... ไปต่อ'],
+  jay: ['...อย่ามองสิ', 'ไม่ได้อายหรอก แค่... หนาว', 'ช่างมัน เล็งต่อได้', '...ขอบคุณที่ไม่หัวเราะ'],
+  ming: ['เปิดไพ่ใบแรกแล้ว เดิมพันต่อไหม', 'เฮียแพ้ แต่แพ้อย่างหล่อ', 'ดูฟรีครั้งเดียวนะ', 'ไพ่ใบต่อไปเอ็งต้องเปิดเอง'],
+  ek: ['ไม่เป็นไร! ใส่ชุดวอร์มสำรองไว้แล้ว', 'จดไว้ เกรดความโชว์ เต็มสิบ', 'อย่ามัวมอง วิ่งต่อ!', 'ครูเหงื่อออกนิดหน่อยเอง'],
+  boon: ['ร้อนกว่าหน้าเตาอีก ฮ่าๆ', 'ผ้ากันเปื้อนยังอยู่ ไม่เป็นไร', 'ชิมด้วยตาก่อนก็ได้นะ', 'พุงนี้เลี้ยงด้วยข้าวทุกจาน'],
+  _: ['...ชอบที่เห็นไหม', 'มองให้พอ แล้วไปสู้ต่อ', 'เย็นสบายดีแฮะ', 'อย่าจ้องนานสิ...', 'ทีนี้ถึงตาฉันบ้าง'],
+};
 async function tearRip(u, d, band, from, fl) {
   const b2 = ARTS[u.id].tear2, img = d.querySelector('.ci-img'), nm = d.querySelector('.ci-n'), NEED = 8, MS = 3200;
   d.style.pointerEvents = 'auto'; d.classList.add('rip');
@@ -4092,7 +4127,7 @@ async function tearRip(u, d, band, from, fl) {
   sfx('tear'); img.getAnimations().forEach(x => x.cancel()); img.style.backgroundImage = `url(${b2[0]})`; img.style.transform = `skewX(10deg)${fl2}`; seeCG(b2[0]);
   camPath(img, b2, [[0, 'chest', 3.4], [.22, 'chest', 3.1], [.48, 'hip', 3], [.8, 'all', 1.25], [1, 'all', 1.25]], 1900);
   nm.innerHTML = won ? 'แควก!<small>เดือดขึ้นมา · พลัง +20%</small>' : 'ขาด!';
-  setTimeout(() => { if (nm.isConnected) nm.innerHTML = `<span style="font-size:.6em">${pick(['...ชอบที่เห็นไหม', 'มองให้พอ แล้วไปสู้ต่อ', 'เย็นสบายดีแฮะ', 'อย่าจ้องนานสิ...', 'ทีนี้ถึงตาฉันบ้าง'])}</span>${won ? '<small>พลัง +20%</small>' : ''}`; }, 900);
+  setTimeout(() => { if (nm.isConnected) nm.innerHTML = `<span style="font-size:.6em">${pick(RIP_T[u.id] || RIP_T._)}</span>${won ? '<small>พลัง +20%</small>' : ''}`; }, 900);
   band.animate([{ transform: 'translateX(-14px) skewX(-10deg)' }, { transform: 'translateX(12px) skewX(-10deg)' }, { transform: 'translateX(0) skewX(-10deg)' }], { duration: 260 });
   img.animate([{ transform: `skewX(10deg)${fl2} scale(1.12)` }, { transform: `skewX(10deg)${fl2} scale(1)` }], { duration: 500, easing: 'ease-out' });
   if (won) { u.fx.push({ k: 'buff', dmg: .2, t: 3 }); renderUnits(); }
