@@ -840,6 +840,12 @@ const SIG_BARE = {
 };
 /* the painted cast each get a kit of their own, so two men of one class never play the same */
 const OWN_KIT = {
+  ben: [
+    { n: 'ผ่าฟืน', ic: 'axe', use: [1, 2], tgt: [1, 2], dmg: 1.05, acc: 86, stun: .3, fx: 'slash:heavy', d: 'จามขวานลงเต็มแรง มีโอกาสมึน' },
+    { n: 'กอดรัด', ic: 'grab', use: [1], tgt: [1], dmg: .7, acc: 90, tear: .7, stun: .6, d: 'วางขวาน รัดแน่นจนเสื้อปริ มึนสูง' },
+    { n: 'ปกป้อง', ic: 'shield', use: [1, 2, 3], tgt: 'ally', guard: 2, cd: 2, d: 'ยกด้ามขวานรับการโจมตีแทนเพื่อน 2 รอบ (+กันดาเมจ)' },
+    { n: 'จามผ่าแนว', ic: 'axe', use: [1, 2], tgt: [1, 2], aoe: true, dmg: .65, acc: 85, bleed: [2, 2], cd: 2, fx: 'slash:heavy', sig: true, d: 'เหวี่ยงขวานกวาดแถวหน้าสองตัว เลือดออก' },
+  ],
   dave: [
     { n: 'หกนัดในโม่', ic: 'gun', use: [1, 2, 3], tgt: [1, 2, 3], dmg: 1.0, acc: 82, crit: 8, fx: 'shot:bullet', d: 'ยิงถึงแถวไหนก็ได้ คริ +8%' },
     { n: 'ยิงกราด', ic: 'gun', use: [2, 3], tgt: [1, 2, 3], aoe: true, dmg: .4, acc: 80, cd: 2, fx: 'shot:bullet', sig: true, d: 'ยิงรัวใส่ศัตรูทุกตัว' },
