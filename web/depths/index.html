@@ -3199,7 +3199,7 @@ function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
 async function tearCloth(t) {
   if (t.side === 'h') tally(t.uid, 'torn');
   if (t.side === 'h' && t.cloth === t.clothMax) await cutIn(t, 'tear', 'เสื้อขาด!');
-  if (t.boss && BOSS_ART[t.id] && t.cloth === t.clothMax) await cutIn(t, 'tear', 'เกราะพิธีขาด!');
+  if (t.boss && BOSS_ART[t.id] && t.cloth === t.clothMax) await cutIn(t, 'tear', BOSS_ART[t.id].rip);
   const from = t.cloth; t.cloth--; sfx('tear');
   const el = unitEl(t), flip = el.querySelector('.flip');
   const parts = t.clothMax === 1 ? ['c1', 'c0'] : [from === 2 ? 'c1' : 'c0'];
@@ -3789,7 +3789,7 @@ function intro() {
 const BOSS_CG = { prison: 1, forge: 2, theatre: 4, casino: 7 };
 /* painted bosses: intro pose, the rip in battle, and the man under the mask once he falls */
 const BOSS_ART = {
-  wsumo: { intro: [1, 2], tear: 3,
+  wsumo: { intro: [1, 2], tear: 3, rip: 'เกราะพิธีขาด!', introT: ['ประตูเหล็กบานใหญ่ครางเปิด ผู้คุมซูโม่ยกขาขึ้นสูงแล้วกระทืบลงจนพื้นสั่น หน้ากากดำเรืองแสงเขียวจางๆ', 'ผู้คุมซูโม่ย่อตัวลงต่ำ ยื่นมือหนาทั้งสองมาข้างหน้า โซ่ครูดพื้นดังกึกก้อง'],
     // the special: strip him bare in the fight and win with nobody at death's door
     special: { flag: 'sumoNight', hint: 'ผู้คุมซูโม่มองคุณนานกว่าปกติ เหมือนอยากพูดอะไรสักอย่าง... แต่ชุดพิธีที่เหลือยังผูกมัดเขาไว้',
       need: '(ฉากพิเศษ: ถอดผู้คุมซูโม่จนหมดในการต่อสู้ และชนะโดยไม่มีใครปางตาย)', steps: [
@@ -3809,10 +3809,15 @@ const BOSS_ART = {
     [8, 'แล้วร่างยักษ์ก็เอนหลังลงกับพื้นหิน หัวเราะเสียงดังจนเพดานสะเทือน เป็นอิสระแล้ว'],
   ] },
 };
+BOSS_ART.wgorilla = { intro: [1, 2], tear: 3, rip: 'สายรัดเกราะขาด!', introT: ['ไฟในเตาหลอมลุกพรึ่บ ผู้คุมกอริลลายืนกอดอกขวางทาง ถุงมือเหล็กหนามแหลมกระทบกันดังเคร้ง', 'เขาก้าวเข้ามาหนึ่งก้าว ยื่นกำปั้นเหล็กมาข้างหน้า ราวกับท้าให้คุณเข้ามาลองดู'], fall: [
+  [4, 'ผู้คุมกอริลลากระชากหมวกเหล็กบุบๆ ออกจากหัว ใบหน้าที่ซ่อนอยู่มีรอยแผลกับตาช้ำ... แล้วเขาก็หัวเราะลั่น'],
+  [5, 'ถุงมือเหล็กหล่นกระแทกพื้น กางเกงขาดรุ่งริ่งรูดลง เขายื่นมือเปล่ามาหาคุณ "มือนี้... ไม่ต้องต่อยใครอีกแล้วใช่ไหม"'],
+  [6, 'ร่างยักษ์คุกเข่าลงกลางโรงหลอม ยกแขนประสานหลังศีรษะ ยิ้มกว้างทั้งที่เหงื่อยังหยด "ข้าแพ้... และข้าไม่เคยดีใจที่แพ้ขนาดนี้มาก่อน"'],
+] };
 const bossArt = (id, n) => `../art/paint/${id}_${n}.webp`;
 function bossIntro() {
   const a = AREAS.find(x => x.id === RUN.area), BA = BOSS_ART[a.bossId];
-  if (BA) return scene(BA.intro.map((n, i) => ({ img: bossArt(a.bossId, n), art: true, port: true, t: i ? `${a.bossN}ย่อตัวลงต่ำ ยื่นมือหนาทั้งสองมาข้างหน้า โซ่ครูดพื้นดังกึกก้อง` : `ประตูเหล็กบานใหญ่ครางเปิด ${a.bossN}ยกขาขึ้นสูงแล้วกระทืบลงจนพื้นสั่น หน้ากากดำเรืองแสงเขียวจางๆ` })));
+  if (BA) return scene(BA.intro.map((n, i) => ({ img: bossArt(a.bossId, n), art: true, port: true, t: BA.introT[i] })));
   return scene([{ img: `../art/cg/st_boss${BOSS_CG[a.id]}.png`, t: `ประตูเหล็กบานใหญ่ครางเปิด ${a.bossN} ยืนรออยู่ในความมืด เหมือนรอมาเป็นพันปี` }, { who: 'วาเอล', t: pick(NARR.boss) }]);
 }
 async function victoryScene() {
@@ -4043,6 +4048,7 @@ const ARTS = {
       ['เอนบนเตียงในป้อมยาม หมวกยังอยู่บนหัว เสื้อเปิดอ้า ยิ้มเจ้าเล่ห์', 'ประตูล็อกแล้ว... ไม่มีใครมาหรอก']],
     nightT: 'นอนเอนบนเตียงสนาม เหลือแค่กางเกงในลายพราง ยกแขนหนุนหัว หลับตายิ้ม ไฟฉายส่องขึ้นจากพื้น' },
   wsumo: { tear: ['../art/paint/wsumo_3.webp', 2, 38] },
+  wgorilla: { tear: ['../art/paint/wgorilla_3.webp', 0, 50] },
   dave: { crit: ['../art/paint/dave_crit.webp', 5, 45, 1], tear: ['../art/paint/dave_tear.webp', 5, 50], tear2: ['../art/paint/dave_s4.webp', 4, 50], night: '../art/paint/dave_night.webp',
     camp: [1, 2, 3].map(n => `../art/paint/dave_camp${n}.webp`), show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/dave_s${n}.webp`),
     campT: [['นั่งเอนพิงอานม้าข้างกองไฟ แตะปีกหมวกทัก แล้วยิ้มกว้างเห็นฟัน', 'นั่งตรงนี้สิไอ้หนู... ป๋าเล่าเรื่องหกนัดให้ฟัง'],
