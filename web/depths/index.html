@@ -475,6 +475,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .d20-n{position:absolute;bottom:3%;font-size:11px;color:var(--mute);opacity:0;transition:opacity .3s .4s}.d20-n.on{opacity:1}
 .d20.flash{animation:d20f .6s ease-out}@keyframes d20f{0%{background-color:#fff8}100%{background-color:transparent}}
 .d20.shake{animation:d20s .4s}@keyframes d20s{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.dprac{position:absolute;inset:0;z-index:58;background:radial-gradient(#1a0c08,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
+.dprac .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
 .ci-img{position:absolute;left:12%;width:46%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
@@ -1407,7 +1409,8 @@ const ARMORY = () => [
 async function openShop(back) {
   await npcMeet('supply');
   S.items = S.items || {};
-  const draw = () => modal(`<div class="shop-h"><h3>${I('pouch')} ร้านเสบียง</h3><span class="chip">${gold(S.gold)}</span></div>${npcHead('supply')}
+  const bp = ['crit', 'camp1', 's2'][S.week % 3]; seeCG(`../art/paint/boon_${bp}.webp`);
+  const draw = () => modal(`<div class="shop-h"><h3>${I('pouch')} ร้านเสบียง</h3><span class="chip">${gold(S.gold)}</span></div><div class="tl-wrap" style="flex:none"><div class="tl-art" style="flex:0 0 14%;min-height:90px;background-image:url(../art/paint/boon_${bp}.webp)"></div><div class="tl-r">${npcHead('supply')}</div></div>
     <div class="shop-g">${SHOP.map(it => `<div class="scard">
       <div class="sc-t">${it.n}</div><div class="sc-i">${I(it.ic)}</div><div class="sc-d">${it.d}</div>
       <div class="sc-o" title="ในค่าย">มี <b>${S.items[it.k] || 0}</b></div>
@@ -1616,14 +1619,15 @@ function renderExplore(msg) {
   $('#xLightI').innerHTML = I('torch'); $('#xLight').style.width = RUN.light + '%'; $('#xLightN').textContent = RUN.light;
   $('#xDark').style.background = `radial-gradient(ellipse 60% 80% at 22% 70%,transparent ${45 - lightMod() * 9}%,#000 ${95 - lightMod() * 8}%)`;
   const cs = 50, pad = 26, Wpx = cs * 3 + pad * 2, P = r => [pad + r.x * cs, pad + r.y * cs];
-  let s = `<svg viewBox="0 0 ${Wpx} ${Wpx}">`;
+  let s = `<svg viewBox="0 0 ${Wpx} ${Wpx}"><image href="../art/map/parchment.webp" x="-8" y="-8" width="${Wpx + 16}" height="${Wpx + 16}" preserveAspectRatio="none"/>`;
   Object.entries(M.halls).forEach(([e, h]) => { const [a, b] = e.split('|').map(k => M.rooms[k]), [x1, y1] = P(a), [x2, y2] = P(b);
-    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${h.done ? '#8b857a' : '#3a3733'}" stroke-width="4" stroke-dasharray="${h.done ? '0' : '4 4'}"/>`; });
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${h.done ? '#3a1e10' : '#5a3a22'}" stroke-width="${h.done ? 5 : 3}" stroke-linecap="round" stroke-dasharray="${h.done ? '0' : '3 5'}" opacity=".85"/>`; });
   Object.values(M.rooms).forEach(r => {
     const adjNow = M.adj[M.cur].includes(r.k), isCur = r.k === M.cur, [x, y] = P(r);
     const k = r.done ? (r.t === 'entry' ? 'door' : r.t === 'boss' ? 'skull' : 'dot') : r.t === 'boss' ? (RUN.goal === 'explore' ? 'lock' : 'skull') : r.seen ? ({ battle: 'swords', curio: 'ask', tale: 'ask', treasure: 'chest', empty: 'dot' }[r.t] || 'ask') : 'ask';
-    s += `<g class="rm${adjNow && !RUN.busy ? ' go' : ''}" data-k="${r.k}" opacity="${!r.seen && !adjNow && r.t !== 'boss' ? .4 : 1}"><rect x="${x - 17}" y="${y - 17}" width="34" height="34" fill="${isCur ? '#2a2016' : '#0c0b0a'}" stroke="${isCur ? '#f2d48a' : adjNow ? '#c9a05a' : '#3a3733'}" stroke-width="${isCur ? 2.5 : adjNow ? 1.5 : 1}" ${adjNow ? 'stroke-dasharray="5 3"' : ''}/>
-      ${isCur && !M.walk ? '' : GI[k] ? `<svg x="${x - 11}" y="${y - 11}" width="22" height="22" viewBox="0 0 512 512" style="color:${r.t === 'boss' && !r.done ? '#d42a2a' : '#d9d3c5'}">${GI[k]}</svg>` : `<circle cx="${x}" cy="${y}" r="2" fill="#8b857a"/>`}</g>`;
+    const tile = r.t === 'entry' ? 'entry' : r.t === 'boss' ? 'boss' : !r.seen ? 'fog' : r.done ? 'empty' : ({ battle: 'battle', treasure: 'treasure', curio: 'curio', tale: 'curio', camp: 'camp' }[r.t] || 'empty');
+    s += `<g class="rm${adjNow && !RUN.busy ? ' go' : ''}" data-k="${r.k}" opacity="${!r.seen && !adjNow && r.t !== 'boss' ? .55 : 1}"><image href="../art/map/room_${tile}.webp" x="${x - 19}" y="${y - 19}" width="38" height="38"/><rect x="${x - 19}" y="${y - 19}" width="38" height="38" fill="none" stroke="${isCur ? '#f2d48a' : adjNow ? '#c9a05a' : 'none'}" stroke-width="${isCur ? 2.5 : 1.5}" ${adjNow ? 'stroke-dasharray="5 3"' : ''}/>
+      ${k === 'lock' && GI.lock ? `<svg x="${x + 6}" y="${y + 4}" width="14" height="14" viewBox="0 0 512 512" style="color:#ff5a4a">${GI.lock}</svg>` : ''}</g>`;
   });
   // you are here: the leader's little figure in a gold ring, on the room or walking along the hall
   { const lead = partyHeroes()[0]; let px, py;
@@ -3836,6 +3840,11 @@ const ARTS = {
     campT: [['นั่งบนม้านั่งยกน้ำหนัก ผ้าขนหนูพาดคอ จดอะไรบางอย่างลงคลิปบอร์ด แล้วหัวเราะเสียงดัง', 'วันนี้ทุกคนเกรดสี่! ...รวมทั้งเอ็งด้วย มานั่งนี่'],
       ['หันหลังยืดเส้นอยู่ข้างกองไฟ กางเกงวอร์มขาสั้นรัดสะโพก เหลียวมามองข้ามไหล่', 'ครูก็ต้องคูลดาวน์เหมือนกันนะ... ช่วยกดหลังให้ทีสิ']],
     nightT: 'นอนแผ่บนเบาะยิม ยกแขนหนุนหัว นกหวีดวางพักบนอก หลับตายิ้มอย่างหมดแรง' },
+  boon: { crit: ['../art/paint/boon_crit.webp', 5, 50], tear: ['../art/paint/boon_s2.webp', 6, 50], tear2: ['../art/paint/boon_s4.webp', 6, 45], night: '../art/paint/boon_s7.webp',
+    camp: ['../art/paint/boon_camp1.webp', '../art/paint/boon_camp2.webp'], show: ['s1', 's2', 's3', 's4', 's5', 's6'].map(n => `../art/paint/boon_${n}.webp`),
+    campT: [['นั่งบนลังไม้ วางมีดพาดเข่า เท้าคางมองกองไฟแล้วยิ้มกว้างใต้เครา', 'หิวรึยัง... เชฟเก็บส่วนพิเศษไว้ให้เอ็งคนเดียว'],
+      ['คุกเข่าข้างหม้อซุป ผ้ากันเปื้อนผูกเอว ตักซุปขึ้นชิมแล้วหัวเราะลั่น', 'อร่อยเกินไปหน่อยแฮะ... มาชิมให้หน่อยสิ']],
+    nightT: 'เอนหลังพิงกระสอบข้าวสาร เหลือแค่ผ้ากันเปื้อน ยกแขนหนุนหัว หม้อซุปส่งไอร้อนอยู่ข้างตัว' },
   dave: { crit: ['../art/paint/dave_crit.webp', 5, 45, 1], tear: ['../art/paint/dave_tear.webp', 5, 50], tear2: ['../art/paint/dave_s4.webp', 4, 50], night: '../art/paint/dave_night.webp',
     camp: [1, 2, 3].map(n => `../art/paint/dave_camp${n}.webp`), show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/dave_s${n}.webp`),
     campT: [['นั่งเอนพิงอานม้าข้างกองไฟ แตะปีกหมวกทัก แล้วยิ้มกว้างเห็นฟัน', 'นั่งตรงนี้สิไอ้หนู... ป๋าเล่าเรื่องหกนัดให้ฟัง'],
@@ -3888,6 +3897,14 @@ const SHOW_T = {
     ['นั่งแบะขาบนม้านั่ง เหลือแค่กางเกงในกับถุงเท้า คลิปบอร์ดในมือ หัวเราะลั่น', 'นี่คือบทเรียนเรื่องความมั่นใจ... จดไว้!'],
     ['หันหลังให้ บีบสะโพกตัวเองเบาๆ เหลียวมายิ้มกว้างใต้หนวด', 'กล้ามตรงนี้ต้องฝึกทุกวัน... อยากลองจับดูไหม'],
     ['เขาเอนลงนอนบนเบาะ ยกแขนหนุนหัว ยื่นมืออีกข้างมาหา', 'มา... บทเรียนสุดท้ายของคืนนี้ ไม่มีสอบ'],
+  ],
+  boon: [
+    ['เชฟบุญนั่งบนลังไม้หลังครัว เสื้อเชฟปลดกระดุมครึ่งหนึ่ง เท้าคางยิ้มให้', 'ครัวปิดแล้ว... แต่สำหรับเอ็งเชฟเปิดให้เสมอ'],
+    ['เขาคนหม้อซุปที่ประคองไว้กับพุง เสื้อกล้ามตึงรัด ไอร้อนลอยขึ้นมาแตะเครา', 'สูตรลับของเชฟอยู่ที่... ใจ ฮ่าๆ'],
+    ['หันหลังให้ เสื้อเชฟถอดแล้ว เหลือเสื้อกล้ามขาวรัดแผ่นหลังกว้าง เหลียวมายิ้ม', 'ช่วยนวดไหล่หน่อย... ยกหม้อมาทั้งวัน'],
+    ['ถอดเสื้อหมด เบ่งกล้ามแขนขนดกโชว์ ทัพพียังอยู่ในมืออีกข้าง', 'แขนแบบนี้นวดแป้งมาสามสิบปีนะ... จับดูได้'],
+    ['คุกเข่าลง เหลือแค่ผ้ากันเปื้อนผืนเดียว ยื่นช้อนซุปมาจ่อปาก', 'อ้าม... ไม่ต้องอาย เชฟป้อนเอง'],
+    ['หันหลังให้ ผ้ากันเปื้อนผูกโบว์ไว้ที่เอว ไม่มีอะไรปิดด้านหลังอีกแล้ว', 'อาหารจานหลักมาแล้ว... ฮ่าๆๆ'],
   ],
   dave: [
     ['ป๋าเดฟยืนกางขาอยู่หน้าคอกม้าร้างหลังค่าย ชี้นิ้วมาที่คุณเหมือนกำลังเล็งปืน', 'เอ็งน่ะ... ใช่ เอ็งนั่นแหละ มานี่'],
@@ -4074,6 +4091,18 @@ $('#bNew').onclick = async () => {
   if (S && !await ask('เริ่มใหม่?', 'เซฟเดิมจะถูกลบ', [{ t: 'ไม่' }, { t: 'เริ่มใหม่', cls: 'red' }])) return;
   goFull(); newGame(); sfx('ui'); await intro(); await wakeUp(); renderTown();
 };
+
+/* dice practice: open the game with ?dice to roll the d20 without playing */
+if (/[?&]dice\b/.test(location.search)) setTimeout(() => {
+  const app = $('#app'), box = document.createElement('div'); box.className = 'dprac';
+  box.innerHTML = `<h3>ฝึกทอยเต๋า d20</h3><div class="row">${['พลัง +2 · ต้องได้ 12', 'ความไว +4 · ต้องได้ 15', 'ใจ −1 · ต้องได้ 10', 'ไม่มีโบนัส · ต้องได้ 11'].map((t, i) => `<button class="btn ${i ? '' : 'hi'}" data-i="${i}">${t}</button>`).join('')}</div>
+    <div class="dim" id="dpLog">กดปุ่มเพื่อทอย</div><a class="btn" href="./">เข้าเกม</a>`;
+  app.appendChild(box);
+  const C = [[2, 12, 'พลัง'], [4, 15, 'ความไว'], [-1, 10, 'ใจ'], [0, 11, '']], log = [];
+  box.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => { const [m, dc, n] = C[+b.dataset.i];
+    const nat = await rollD20(`ทอย d20 ${m ? (m > 0 ? '+ ' : '− ') + Math.abs(m) + ` (${n})` : ''} · ต้องได้ ${dc}`, m, dc);
+    log.unshift(`${nat}${m ? (m > 0 ? '+' : '') + m : ''} → ${nat === 20 || (nat !== 1 && nat + m >= dc) ? 'ผ่าน' : 'ไม่ผ่าน'}`); $('#dpLog').textContent = log.slice(0, 8).join(' · '); });
+}, 300);
 </script>
 </body>
 </html>
