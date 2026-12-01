@@ -418,6 +418,17 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes impdk{0%{opacity:0}12%,55%{opacity:1}100%{opacity:0}}
 .imp-ghost{position:absolute!important;inset:0;pointer-events:none;opacity:.5;filter:brightness(2.2) saturate(0) drop-shadow(0 0 4px #fff);animation:impg .5s ease-out forwards}
 @keyframes impg{from{transform:translateX(var(--gx));opacity:.55}to{transform:translateX(calc(var(--gx) * 2.2));opacity:0}}
+.imp-dark.chg{animation:impchg 1.5s ease-out forwards}
+@keyframes impchg{0%{opacity:0}20%,75%{opacity:1}100%{opacity:0}}
+.chg-plate{position:absolute;z-index:40;left:50%;top:12%;transform:translateX(-50%);text-align:center;pointer-events:none;animation:chgp 1.5s ease-out forwards}
+.chg-plate i{display:block;font-style:normal;font-size:13px;color:#ece6d6;text-shadow:0 2px 0 #000;margin-bottom:4px}
+.chg-plate b{display:inline-block;font:400 clamp(18px,3.4vw,26px)/1 var(--hd,serif);color:#fff3df;padding:7px 34px;background:linear-gradient(#2a1608,#120a04);border:1px solid #e8c27a;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);box-shadow:inset 0 0 12px #e8c27a55;text-shadow:0 0 10px #ffb347}
+.chg-plate.en b{background:linear-gradient(#2a0808,#120404);border-color:#ff5a4a;text-shadow:0 0 10px #ff3b3b}
+@keyframes chgp{0%{opacity:0;transform:translateX(-50%) scale(1.5)}10%{opacity:1;transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+#comboN{position:absolute;z-index:39;left:14px;top:24%;pointer-events:none;opacity:0;transition:opacity .4s;font-family:var(--hd,serif);color:#fff3df;text-shadow:0 3px 0 #000,0 0 10px #e8c27a88}
+#comboN.on{opacity:1}#comboN b{font-size:34px}#comboN span{font-size:16px;margin-left:4px;color:#e8c27a;letter-spacing:.1em}
+#comboN i{display:block;font-style:normal;font-size:11px;color:#ffd88a}
+#comboN.pop b{display:inline-block;animation:cpop .25s ease-out}@keyframes cpop{from{transform:scale(1.6)}to{transform:scale(1)}}
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
 .ci-img{position:absolute;left:12%;width:46%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
@@ -2179,6 +2190,7 @@ function battle(boss) {
     const units = RUN.foes || enemyGroup(area, boss);
     B = { units: [...partyHeroes().map(mkHU), ...units], round: 0, resolve, boss, over: false, focusH: null, logs: [] };
     partyHeroes().forEach(h => preArt(h, ['crit', 'tear']));
+    const oc = $('#comboN'); if (oc) oc.remove();
     show('battle'); buildBattleDOM(); if (boss && !RUN.spar) narr('boss'); if (RUN.spar) log(`<span class="o">ประลองกับ ${units[0].name} · ไม่มีใครตาย</span>`);
     const f = S.flags || {};
     (async () => {
@@ -2340,6 +2352,43 @@ function impactBurst(u, t, kind) {
   // pale afterimages trailing the striker
   const el = unitEl(u), im = el.querySelector('.flip') || el;
   for (let i = 1; i <= 3; i++) { const g = im.cloneNode(true); g.classList.add('imp-ghost'); g.style.setProperty('--gx', (-dir * i * 14) + 'px'); g.style.animationDelay = (i * 40) + 'ms'; el.appendChild(g); setTimeout(() => g.remove(), 600); }
+}
+/* ---- charge-up before a signature move, a cooldown move or a boss blow: the stage dims, a pixel rune circle opens on the floor,
+   light converges on the man, four-point stars flare off him, then the move's name plate drops in with his shout ---- */
+const SHOUT = { h: ['ไม่หนีแล้ว!', 'รับไปซะ!', 'ถึงตาผมแล้ว!', 'ดูให้ดีล่ะ!', 'จบตรงนี้!'], e: ['คุกเข่าซะ...', 'ลืมให้หมด...', 'หอต้องการเจ้า...'] };
+async function chargeUp(u, sk) {
+  if (window.SPEED === 0 || window.AUTO || !VF.cx || !unitEl(u)) return;
+  const A = vp(u), F = anchorOf(u, 'feet'), fx = F.x / PX, fy = F.y / PX, en = u.side === 'e';
+  const cols = en ? BURST_COL.enemy : BURST_COL[(B.kind = fxKind(sk).split(':')[0])] || BURST_COL.thrust;
+  const dk = document.createElement('div'); dk.className = 'imp-dark chg'; $('#bStage').appendChild(dk); setTimeout(() => dk.remove(), 1500);
+  sfx('buff'); glow(u, cols[2], 1300);
+  // rune circle on the floor: two flattened rings turning opposite ways, tick marks between
+  add({ life: 1.35, draw(p, k) { const o = .85 * Math.min(1, k * 5) * (k > .85 ? (1 - k) / .15 : 1), R = A.w * .7 * Math.min(1, k * 4), ry = .28;
+    if (o <= 0) return; VF.cx.globalAlpha = o;
+    for (const [r, sp, c] of [[R, 1, cols[1]], [R * .78, -1.6, cols[2]]]) { const n = Math.round(r * 5);
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + p.age * sp; if (r === R && i % 9 < 2) continue; dot(fx + Math.cos(a) * r, fy + Math.sin(a) * r * ry, 1, c); } }
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 - p.age * .8; dot(fx + Math.cos(a) * R * .89, fy + Math.sin(a) * R * .89 * ry, 1, cols[0]); }
+    VF.cx.globalAlpha = 1; } });
+  // light converging on him
+  for (let i = 0; i < 46; i++) { const a = Math.random() * Math.PI * 2, r = 26 + Math.random() * 40;
+    add({ a, r, life: .55 + Math.random() * .3, delay: Math.random() * .6, draw(p, k) { const d = p.r * (1 - k * k), x = A.x + Math.cos(p.a) * d, y = A.y + Math.sin(p.a) * d * .8;
+      dot(x, y, k > .7 ? 2 : 1, pal([cols[3], cols[2], cols[1], '#ffffff'], k)); dot(x + Math.cos(p.a) * 2, y + Math.sin(p.a) * 1.6, 1, cols[2]); } }); }
+  // four-point stars flaring off him
+  for (let i = 0; i < 9; i++) add({ x: A.x + (Math.random() - .5) * A.w * .9, y: A.y + (Math.random() - .7) * A.w * 1.3, life: .45, delay: .35 + Math.random() * .7,
+    draw(p, k) { const r = Math.round(Math.sin(k * Math.PI) * 5); for (let j = -r; j <= r; j++) { const c = Math.abs(j) < 2 ? '#ffffff' : cols[1]; dot(p.x + j, p.y, 1, c); dot(p.x, p.y + j, 1, c); } dot(p.x - 1, p.y - 1, 3, '#ffffff'); } });
+  await sleep(650);
+  const pl = document.createElement('div'); pl.className = 'chg-plate' + (en ? ' en' : '');
+  pl.innerHTML = `<i>${pick(SHOUT[en ? 'e' : 'h'])}</i><b>${sk.n}</b>`; $('#bStage').parentElement.appendChild(pl); setTimeout(() => pl.remove(), 1500);
+  sfx('crit'); add({ life: .3, draw(p, k) { const r = 3 + k * 14; circlePx(A.x, A.y, r, pal(['#ffffff', cols[1], cols[2]], k), 2); } });
+  await sleep(650);
+}
+/* the hit counter: our hits chain until an enemy lands one on us */
+function combo(heroAtk) {
+  if (!B) return; if (!heroAtk) { B.combo = 0; const c = $('#comboN'); if (c) c.classList.remove('on'); return; }
+  B.combo = (B.combo || 0) + 1; if (B.combo < 2 || window.SPEED === 0) return;
+  let c = $('#comboN'); if (!c) { c = document.createElement('div'); c.id = 'comboN'; $('#battle').appendChild(c); }
+  c.innerHTML = `<b>${B.combo}</b><span>HIT</span>${B.combo >= 3 ? `<i>แรง +${Math.min(30, B.combo * 3)}%</i>` : ''}`;
+  c.classList.remove('on', 'pop'); void c.offsetWidth; c.classList.add('on', 'pop');
 }
 function redFlash() { const f = $('#rflash'); f.style.opacity = 1; setTimeout(() => f.style.opacity = 0, 160); }
 function zoomTo(u, k = 1.12, part) {
@@ -2516,6 +2565,7 @@ async function useSkill(u, sk, t) {
   [u, ...targets].forEach(x => unitEl(x) && unitEl(x).classList.add('fo')); st.classList.add('focus');
   unitEl(u).classList.add('lunge');
   log(`<span class="w">${u.name}</span> — <b>${sk.n}</b>`);
+  if (sk.sig || sk.cd || (u.boss && sk.dmg > 0)) await chargeUp(u, sk);
   await sleep(320);
   if (sk.move > 0) { moveUnit(u, sk.move); renderUnits(); }
   await playFx(u, sk, targets);
@@ -2557,6 +2607,7 @@ async function applySkill(u, sk, t0) {
     if (heroAtk) { if (!u.cloth) mult += .25 + (trait(u.ref).show ? .1 : 0); mult += (trait(u.ref).dmg || 0) + bondAdj(u) * .05; }
     else { if (!u.cloth && u.warden) mult += .15; if (u.remember) mult -= .3; mult += lm * .06; }
     if (hasFx(t, 'mark')) mult += .35;
+    if (heroAtk) mult += Math.min(.3, (B.combo || 0) * .03);   // a chain of hits from our side hits harder
     dmg = R(u.dmin, u.dmax) * mult; if (crit) dmg *= 1.5;
     dmg = Math.max(1, Math.round(dmg * (1 - protOf(t))));
   }
@@ -2581,7 +2632,7 @@ async function applySkill(u, sk, t0) {
     sfx(crit ? 'crit' : B.kind === 'slash' ? 'slash' : 'hit');
     if (crit) { impactBurst(u, t, B.kind || fxKind(sk)); B.crit = true; if (heroAtk) bark(u, 'crit'); else bark(t, 'hurt', true); zoomTo(t); shake(); redFlash(); slam('คริติคอล'); sfxSprite('crit', t, { fitW: 1.2 }); if (heroAtk) narr('crit'); }
     else if (dmg >= t.hpMax * .3) { shake(); bark(t, 'hurt'); }
-    floater(t, String(dmg), crit ? '#ff3b3b' : '#ece6d6', crit ? 'big' : '');
+    floater(t, String(dmg), crit ? '#ff3b3b' : '#ece6d6', crit ? 'big' : ''); combo(heroAtk);
     if (crit && t.side === 'h') addFade(t, 10);
     if (crit && heroAtk) alive('h').forEach(a => addFade(a, -3, true));
   }
