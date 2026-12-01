@@ -841,10 +841,10 @@ const SIG_BARE = {
 /* the painted cast each get a kit of their own, so two men of one class never play the same */
 const OWN_KIT = {
   ben: [
-    { n: 'ผ่าฟืน', ic: 'axe', use: [1, 2], tgt: [1, 2], dmg: 1.05, acc: 86, stun: .3, fx: 'slash:heavy', d: 'จามขวานลงเต็มแรง มีโอกาสมึน' },
+    { n: 'ผ่าฟืน', ic: 'axe', use: [1, 2], tgt: [1, 2], dmg: 1.05, acc: 86, stun: .3, fx: 'slash:chop', d: 'จามขวานลงเต็มแรง มีโอกาสมึน' },
     { n: 'กอดรัด', ic: 'grab', use: [1], tgt: [1], dmg: .7, acc: 90, tear: .7, stun: .6, d: 'วางขวาน รัดแน่นจนเสื้อปริ มึนสูง' },
     { n: 'ปกป้อง', ic: 'shield', use: [1, 2, 3], tgt: 'ally', guard: 2, cd: 2, d: 'ยกด้ามขวานรับการโจมตีแทนเพื่อน 2 รอบ (+กันดาเมจ)' },
-    { n: 'จามผ่าแนว', ic: 'axe', use: [1, 2], tgt: [1, 2], aoe: true, dmg: .65, acc: 85, bleed: [2, 2], cd: 2, fx: 'slash:heavy', sig: true, d: 'เหวี่ยงขวานกวาดแถวหน้าสองตัว เลือดออก' },
+    { n: 'จามผ่าแนว', ic: 'axe', use: [1, 2], tgt: [1, 2], aoe: true, dmg: .65, acc: 85, bleed: [2, 2], cd: 2, fx: 'slash:sweep', sig: true, d: 'เหวี่ยงขวานกวาดแถวหน้าสองตัว เลือดออก' },
   ],
   dave: [
     { n: 'หกนัดในโม่', ic: 'gun', use: [1, 2, 3], tgt: [1, 2, 3], dmg: 1.0, acc: 82, crit: 8, fx: 'shot:bullet', d: 'ยิงถึงแถวไหนก็ได้ คริ +8%' },
@@ -2672,6 +2672,23 @@ function hitSpark(t, cols = ['#ffffff', '#dff0ff', '#8fc4ff', '#3a6fd0']) {
   for (let i = 0; i < 8; i++) { const a = Math.random() * Math.PI * 2, sp = 50 + Math.random() * 60;
     add({ x: T.x, y: T.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: .3, draw(p, k, dt) { p.x += p.vx * dt; p.y += p.vy * dt; dot(p.x, p.y, 1, pal([cols[0], cols[1], cols[2], cols[3]], k)); } }); }
 }
+/* overhead axe chop: a heavy blade streak falling from above-behind to below-front, then a split flash and chips flying */
+function chopArc(t, dir) {
+  if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
+  const T = vp(t), H = anchorOf(t, 'head'), x0 = T.x - dir * 34, y0 = H.y / PX - 22, x1 = T.x + dir * 18, y1 = T.y + 20;
+  const cols = ['#ffffff', '#fff3a0', '#ffb347', '#c0501a'];
+  add({ life: .36, draw(p, k) {
+    const sw = Math.min(1, k / .35), fade = k < .35 ? 1 : 1 - (k - .35) / .65;
+    const n = 40, ex = x0 + (x1 - x0) * sw, ey = y0 + (y1 - y0) * sw;
+    for (let i = 0; i <= n * sw; i++) { const f = i / n, cx = x0 + (x1 - x0) * f + Math.sin(f * Math.PI) * dir * 10, cy = y0 + (y1 - y0) * f;
+      const w = (2 + 9 * Math.sin(Math.PI * f)) * fade; for (let o = -w; o <= w; o++) { const e = Math.abs(o) / (w || 1); dot(cx + o * .8, cy - o * .3 * dir, 1, e < .35 ? cols[0] : e < .65 ? cols[1] : e < .9 ? cols[2] : cols[3]); } }
+    if (sw >= 1 && k < .6) { const r = 3 + (k - .35) * 40; for (let a = 0; a < Math.PI * 2; a += .25) dot(ex + Math.cos(a) * r, ey + Math.sin(a) * r * .5, 1, cols[1]); }
+  } });
+  setTimeout(() => { if (!unitEl(t)) return; sfx('hit'); shake();
+    for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2; add({ x: x1, y: y1, vx: Math.cos(a) * (40 + Math.random() * 50), vy: Math.sin(a) * (40 + Math.random() * 50), life: .5,
+      draw(p, k, dt) { p.vy += 120 * dt; p.x += p.vx * dt; p.y += p.vy * dt; dot(p.x, p.y, 2, pal(['#ffffff', '#ffd84a', '#c0501a', '#57534c'], k)); } }); }
+  }, 120);
+}
 function slashArc(t, dir, cols = ['#ffffff', '#f2f6ff', '#8fc4ff', '#4a7ad8']) {
   if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
   const T = vp(t), R = 20, ry = .55, tilt = -.35;
@@ -2716,7 +2733,8 @@ async function playFx(u, sk, targets) {
   if (k === 'quake') { const y = floorY(); add({ life: .6, draw(p, kk) { for (let x = 0; x < VF.w; x += 2) if (Math.random() < .5 - kk * .4) dot(x, y - R(0, 3), 1, pal(COL.dust, kk)); } }); burst(A.x, y, 30, { dir: -Math.PI / 2, spread: 2.4, speed: 60, g: 160, life: .6, col: COL.dust }); shake(); await sleep(260); return; }
   for (const t of targets) {
     const T = vp(t);
-    if (k === 'slash') { slashArc(t, dir, sub === 'heavy' ? ['#ffffff', '#fff3a0', '#ffb347', '#c0501a'] : undefined); setTimeout(() => hitSpark(t), 90); }
+    if (k === 'slash' && sub === 'chop') chopArc(t, dir);
+    else if (k === 'slash') { slashArc(t, dir, sub === 'heavy' || sub === 'sweep' ? ['#ffffff', '#fff3a0', '#ffb347', '#c0501a'] : undefined); setTimeout(() => hitSpark(t), 90); }
     if (k === 'pierce') { sfxSprite('fx_thrust', t, { fitW: .85, flip: dir < 0, speed: 1.1 }); hitSpark(t, ['#ffffff', '#f2e6ff', '#c09aff', '#6a3ad0']); }
     if (k === 'charge') bluntHit(t, true);
     if (k === 'blunt') bluntHit(t, sub === 'heavy');
@@ -2918,9 +2936,12 @@ function lancePx(x0, y0, x1, y1, w, cols, k) {        // tapered diamond from (x
 }
 function impactBurst(u, t, kind) {
   if (window.SPEED === 0 || !VF.cx || !unitEl(t) || !unitEl(u)) return;
-  const base = (kind || '').split(':')[0], cols = u.side === 'e' ? BURST_COL.enemy : BURST_COL[base] || BURST_COL.thrust;
+  let base = (kind || '').split(':')[0], cols = u.side === 'e' ? BURST_COL.enemy : BURST_COL[base] || BURST_COL.thrust;
   const T = vp(t), U = vp(u), dir = Math.sign(T.x - U.x) || 1;
-  const ang = Math.atan2(-.42, dir), ca = Math.cos(ang), sa = Math.sin(ang);     // the blow travels on a rising diagonal toward the target
+  // the blow's line follows the weapon: an overhead chop comes down steep, a club comes down a little, shots and thrusts fly level, cuts rise
+  const sub = (kind || '').split(':')[1]; if (u.side === 'h' && (sub === 'chop' || sub === 'heavy' || sub === 'sweep')) cols = BURST_COL.blunt;
+  const sl = sub === 'chop' ? .9 : base === 'blunt' || base === 'grab' ? .35 : base === 'charge' ? .15 : base === 'shot' || base === 'pierce' ? 0 : -.42;
+  const ang = Math.atan2(sl, dir), ca = Math.cos(ang), sa = Math.sin(ang);
   // dim the stage
   const dk = document.createElement('div'); dk.className = 'imp-dark'; $('#bStage').appendChild(dk); setTimeout(() => dk.remove(), 900);
   // light rays fanning out from the impact
@@ -3245,7 +3266,7 @@ async function applySkill(u, sk, t0) {
     kick(t.uid, crit ? 34 : 20);
     blood(t, crit ? 16 : 7, crit);
     sfx(crit ? 'crit' : B.kind === 'slash' ? 'slash' : 'hit');
-    if (crit) { impactBurst(u, t, B.kind || fxKind(sk)); B.crit = true; if (heroAtk) bark(u, 'crit'); else bark(t, 'hurt', true); zoomTo(t); shake(); redFlash(); slam('คริติคอล'); sfxSprite('crit', t, { fitW: 1.2 }); if (heroAtk) narr('crit'); }
+    if (crit) { impactBurst(u, t, fxKind(sk)); B.crit = true; if (heroAtk) bark(u, 'crit'); else bark(t, 'hurt', true); zoomTo(t); shake(); redFlash(); slam('คริติคอล'); sfxSprite('crit', t, { fitW: 1.2 }); if (heroAtk) narr('crit'); }
     else if (dmg >= t.hpMax * .3) { shake(); bark(t, 'hurt'); }
     floater(t, String(dmg), crit ? '#ff3b3b' : '#ece6d6', crit ? 'big' : ''); combo(heroAtk);
     if (crit && t.side === 'h') addFade(t, 10);
