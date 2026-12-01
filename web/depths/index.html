@@ -1230,7 +1230,8 @@ async function npcEvent(key) {
   if (e.k === 'talk') { await vn(A.talk()); A.give(); st.stage = 1; save(); await ask(n.nm, `ได้รับ: ${A.gift}`, [{ t: 'ขอบคุณ' }]); }
   if (e.k === 'spar') {
     await vn(A.spar());
-    const party = await pickHeroes(Math.min(RANKS, S.roster.length), `ประลองกับ${n.nm} · เลือกทีม`); if (!party) return renderTown();
+    const pool = S.roster.filter(h => h.busy !== S.week); if (!pool.length) { await ask(n.nm, 'ทุกคนพักอยู่ สัปดาห์หน้าค่อยมาใหม่', [{ t: 'ต่อ' }]); return renderTown(); }
+    const party = await pickHeroes(Math.min(RANKS, pool.length), `ประลองกับ${n.nm} · เลือกทีม`, pool); if (!party) return renderTown();
     party.forEach(h => { h.hp = hStats(h).hpMax; h.dd = false; });
     RUN = { area: 'prison', len: 'short', party: party.map(h => h.uid), items: {}, light: 100, gold: 0, steps: 0, lost: [], battles: 0, safe: true, spar: true, foes: [sparFoe(key)], freedHunks: [], xp: 0 };
     $('#bBg').style.backgroundImage = `url(../art/bg/${key === 'onsen' ? 'onsen' : 'camp'}.png)`;
@@ -3520,9 +3521,9 @@ const CAMP = [
   { k: 'night', n: 'ค่ำคืนกับคุณ', ic: 'moon', c: 3, pick: 1, d: 'ความหลงลืม −25 · ความสนิทกับคุณ +2' },
   { k: 'watch', n: 'เฝ้ายาม', ic: 'eye', c: 1, pick: 1, d: 'ลดโอกาสโดนลอบโจมตีตอนกลางคืน' },
 ];
-function pickHeroes(n, title) {
+function pickHeroes(n, title, pool) {
   return new Promise(res => {
-    const ps = partyHeroes(), got = [];
+    const ps = pool || partyHeroes(), got = [];
     const draw = () => modal(`<h3>${title}</h3><div class="dim">เลือก ${n} คน (${got.length}/${n})</div><div class="body"><div class="rgrid">${ps.map(h => heroCard(h, got.includes(h) ? `<span class="badge">${got.indexOf(h) + 1}</span>` : '')).join('')}</div></div>
       <div class="row"><button class="btn" id="pkX">ยกเลิก</button></div>`, b => {
       b.querySelector('#pkX').onclick = () => { closeModal(); res(null); };
