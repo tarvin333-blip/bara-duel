@@ -800,7 +800,7 @@ const SK = {
 /* Each hunk's signature moves are named after what he actually carries in his sprite (same mechanics as his class). */
 const WEAPON = {
   axe: ['axel', 'ursa', 'ash', 'taurus', 'blaze'], hammerw: ['brannok', 'dorin', 'bork', 'ulf', 'magnus', 'gunnar', 'hercules'],
-  sword: ['tiger', 'kenji', 'lancelot', 'arthur', 'fah', 'zahir', 'leo', 'barbo', 'takeshi', 'hiro', 'gilga'],
+  sword: ['kenji', 'lancelot', 'arthur', 'fah', 'zahir', 'leo', 'barbo', 'takeshi', 'hiro', 'gilga'],
   cleaver: ['boon', 'buck', 'marco', 'bruin', 'bao'], gun: ['dave', 'keng', 'krit', 'hawk', 'wade', 'dan', 'aldric'],
   bow: ['jay', 'robin'], whip: ['tex', 'clint', 'duke', 'chueak'], staff: ['sahir', 'q', 'wanorn', 'ivan', 'cliff'], ball: ['kong', 'rhys'],
   bell: ['non', 'brick', 'bruto'], wrench: ['oat', 'grizz', 'bud'], board: ['kai', 'nalu', 'tane', 'brody'], cue: ['ace'], lance: ['damar'],
@@ -842,6 +842,12 @@ const SIG_BARE = {
 };
 /* the painted cast each get a kit of their own, so two men of one class never play the same */
 const OWN_KIT = {
+  tiger: [
+    { n: 'ฮุกขวา', ic: 'fist', use: [1, 2], tgt: [1, 2], dmg: 1.15, acc: 86, crit: 6, fx: 'blunt:hook', d: 'หมัดฮุกหนัก คริติคอลสูง' },
+    { n: 'ฉีกเสื้อ', ic: 'rip', use: [1, 2, 3], tgt: [1, 2, 3], dmg: .6, acc: 90, tear: 1, fx: 'slash:claw', d: 'กระชากเสื้อผ้าเป้าหมาย 1 ชั้นแน่นอน' },
+    { n: 'อัปเปอร์คัต', ic: 'fist', use: [1, 2], tgt: [1, 2], dmg: 1.0, acc: 88, crit: 18, stun: .3, fx: 'blunt:upper', sig: true, d: 'หมัดเสยคาง คริ +18% มีโอกาสมึน' },
+    { n: 'เบ่งกล้าม', ic: 'flex', use: [1, 2, 3], tgt: 'self', buff: { dmg: .3, t: 3 }, fadeAll: -5, cd: 2, fx: 'buff:fury', d: 'ใช้กับตัวเอง: พลังโจมตี +30% นาน 3 รอบ · ทีมใจฮึกเหิม ลืม −5' },
+  ],
   ben: [
     { n: 'ผ่าฟืน', ic: 'axe', use: [1, 2], tgt: [1, 2], dmg: 1.05, acc: 86, stun: .3, fx: 'slash:chop', d: 'จามขวานลงเต็มแรง มีโอกาสมึน' },
     { n: 'กอดรัด', ic: 'grab', use: [1], tgt: [1], dmg: .7, acc: 90, tear: .7, stun: .6, d: 'วางขวาน รัดแน่นจนเสื้อปริ มึนสูง' },
@@ -2667,6 +2673,29 @@ function bluntHit(t, big) {
   for (let i = 0; i < 14; i++) add({ x: fx + (Math.random() - .5) * 12, y: fy - Math.random() * 3, vx: (Math.random() - .5) * 40, vy: -8 - Math.random() * 14, s: 2 + (Math.random() < .4 ? 1 : 0), life: .55, delay: .05,
     draw(p, k, dt) { p.vx *= .92; p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= .9; const s = Math.max(1, Math.round(p.s * (1 + k))); dot(p.x - s / 2, p.y - s / 2, s, pal(['#e8dcc0', '#c8b898', '#8b7d68', '#57534c'], k)); } });
 }
+/* boxer punches: a short fist-path streak lands first, then the blunt starburst
+   hook  = a flat curve swinging in from the side at head height
+   upper = a steep streak rising from below into the chin, sparks flung upward */
+function punchFx(t, dir, kind) {
+  if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
+  const T = vp(t), up = kind === 'upper', hx = T.x - dir * 3, hy = T.y - (up ? 10 : 4);
+  // the fist's path, sampled 0 (wind-up) → 1 (contact)
+  const path = s => up ? [hx - dir * 14 * (1 - s) * (1 - s), hy + 42 * (1 - s)]
+    : [hx - dir * 40 * Math.cos(s * Math.PI / 2), T.y + 8 * (1 - s) * (1 - s) - 3 * Math.sin(s * Math.PI)];
+  add({ life: .3, draw(p, k) {
+    const head = Math.min(1, k / .45), tail = Math.max(0, k < .45 ? head - .6 : (k - .45) / .55);
+    for (let s = tail; s <= head; s += .012) {
+      const [x, y] = path(s), f = (s - tail) / Math.max(.01, head - tail), w = Math.round(f * 3.2);
+      for (let o = -w; o <= w; o++) { const c = Math.abs(o) <= w * .35 && f > .5 ? '#ffffff' : f > .55 ? '#ffe7a8' : f > .25 ? '#ffb347' : '#c0501a';
+        if (up) dot(x + o, y, 1, c); else dot(x, y + o, 1, c); }
+    }
+    if (head < 1) for (let q = 1; q <= 3; q++) { const [x, y] = path(Math.max(0, head - q * .12)); dot(x + (up ? q * 3 * dir : 0), y + (up ? 0 : q * 3), 1, '#ffe7a8'); }
+  } });
+  setTimeout(() => {
+    bluntHit(t, true);
+    if (up) sparkSpray(hx, hy, 18, -Math.PI / 2, 1.0); else sparkSpray(hx, hy, 14, dir > 0 ? -.15 : Math.PI + .15, 1.1);
+  }, 135);
+}
 function hitSpark(t, cols = ['#ffffff', '#dff0ff', '#8fc4ff', '#3a6fd0']) {
   if (window.SPEED === 0 || !VF.cx || !unitEl(t)) return;
   const T = vp(t), rot = Math.random() * .6 - .3;
@@ -2872,7 +2901,8 @@ async function playFx(u, sk, targets) {
     else if (k === 'slash') { slashArc(t, dir, sub === 'heavy' ? ['#ffffff', '#fff3a0', '#ffb347', '#c0501a'] : undefined); setTimeout(() => { const T2 = vp(t); sparkSpray(T2.x, T2.y, 12, dir > 0 ? .3 : Math.PI - .3, 1.8, sub === 'heavy' ? undefined : ['#ffffff', '#e8f6ff', '#8fc4ff', '#3a5fb0']); }, 110); }
     if (k === 'pierce') thrustFx(t, dir);
     if (k === 'charge') bluntHit(t, true);
-    if (k === 'blunt') bluntHit(t, sub === 'heavy');
+    if (k === 'blunt' && (sub === 'hook' || sub === 'upper')) punchFx(t, dir, sub);
+    else if (k === 'blunt') bluntHit(t, sub === 'heavy');
     if (k === 'grab') fxCrush(t, dir);
     if (k === 'heal') { healFx(t, sub === 'comfort'); glow(t, sub === 'comfort' ? '#ff8fb8' : '#7fd68e', 900); }
     if (k === 'buff') { const col = (AURA[sub] || AURA.fury)[1]; glow(t, col, 1100); buffFx(t, sub); }
@@ -3071,7 +3101,7 @@ function impactBurst(u, t, kind) {
   const T = vp(t), U = vp(u), dir = Math.sign(T.x - U.x) || 1;
   // the blow's line follows the weapon: an overhead chop comes down steep, a club comes down a little, shots and thrusts fly level, cuts rise
   const sub = (kind || '').split(':')[1]; if (u.side === 'h' && (sub === 'chop' || sub === 'heavy' || sub === 'sweep')) cols = BURST_COL.blunt;
-  const sl = sub === 'chop' ? .9 : base === 'blunt' || base === 'grab' ? .35 : base === 'charge' ? .15 : base === 'shot' || base === 'pierce' ? 0 : -.42;
+  const sl = sub === 'upper' ? -1.2 : sub === 'chop' ? .9 : base === 'blunt' || base === 'grab' ? .35 : base === 'charge' ? .15 : base === 'shot' || base === 'pierce' ? 0 : -.42;
   const ang = Math.atan2(sl, dir), ca = Math.cos(ang), sa = Math.sin(ang);
   // dim the stage
   const dk = document.createElement('div'); dk.className = 'imp-dark'; $('#bStage').appendChild(dk); setTimeout(() => dk.remove(), 900);
@@ -3850,6 +3880,11 @@ const STORY_TIGER_FREED = () => [
   { ch: { id: 'tiger', k: 'B', pos: 'c', nm: 'ไทเกอร์' }, who: 'ไทเกอร์', t: 'ไทเกอร์... ผมชื่อไทเกอร์ ผมยังไม่ได้ขึ้นชกนัดชิงเลยด้วยซ้ำนะเว้ย' },
   { t: 'เขาก้มมองตัวเอง แล้วรีบเอามือปิด' },
   { who: 'ไทเกอร์', t: 'เดี๋ยว... เสื้อผ้าผมหายไปไหนวะ' },
+  { t: 'เขาก้มลงมองมีดสองเล่มที่ยังกำแน่นอยู่ในมือ แล้วโยนมันทิ้งลงพื้นหินเสียงดังเคร้ง' },
+  { who: 'ไทเกอร์', t: 'ของพวกมัน ไม่ใช่ของผม' },
+  { need: 'ben', t: 'เบนล้วงกระเป๋าเสื้อ หยิบผ้าพันมือสีส้มม้วนเดิมออกมา ยื่นให้โดยไม่พูดอะไร' },
+  { t: 'ไทเกอร์พันผ้ารอบกำปั้นทีละรอบ ช้าๆ แน่นๆ แบบคนที่ทำมาเป็นพันครั้ง แล้วกำหมัดดูทีละข้าง' },
+  { who: 'ไทเกอร์', t: 'นักมวยไม่ต้องใช้มีด... สองข้างนี้ก็พอแล้ว' },
   { need: 'ben', ch: BEN('r'), ch2: { id: 'tiger', k: 'B', pos: 'l', nm: 'ไทเกอร์' }, who: 'เบน', t: 'ลุงต้นเย็บได้' },
   { who: 'ไทเกอร์', t: '...แล้วไอ้นี่ใคร' },
   { need: 'ben', who: 'เบน', t: 'คนที่ทำให้ตะแกรงเปิด' },
@@ -3982,12 +4017,12 @@ const FS_CHAINS = () => [
   { ch: null, t: 'เสียงโซ่เงียบลง ทิ้งไว้แค่ความเงียบที่หนักกว่าเดิม' },
 ];
 const FS_SHEATH = () => [
-  { bg: AREA_BG(), dim: .4, blur: 0, eyes: 'open', mood: 'dark', ch: null, t: 'ตรงมุมห้องมีเศษผ้าสีดำกองอยู่ เปื้อนเลือดแห้งจนแข็ง ข้างๆ กันมีซองมีดหนังขาดๆ อยู่อันหนึ่ง' },
-  { need: 'ben', ch: BEN('c'), t: 'เบนหยิบซองมีดขึ้นมาพลิกดู แล้วหยุดนิ่ง' },
+  { bg: AREA_BG(), dim: .4, blur: 0, eyes: 'open', mood: 'dark', ch: null, t: 'ตรงมุมห้องมีเศษผ้าสีดำกองอยู่ เปื้อนเลือดแห้งจนแข็ง ข้างๆ กันมีผ้าพันมือสีส้มม้วนหนึ่ง ขาดลุ่ยแต่ยังม้วนเก็บไว้อย่างดี' },
+  { need: 'ben', ch: BEN('c'), t: 'เบนหยิบผ้าพันมือขึ้นมาคลี่ดู แล้วหยุดนิ่ง' },
   { need: 'ben', who: 'เบน', t: '...มีชื่อ' },
-  { t: 'บนหนังมีตัวอักษรขีดด้วยปลายมีดหยาบๆ อ่านได้ว่า "ไทเกอร์"' },
-  { who: 'คุณ', t: '(ชื่อสุดท้ายในเสื้อลุงต้น)' },
-  { need: 'ben', t: 'เบนเก็บซองมีดใส่กระเป๋าเสื้อ ช้าๆ เหมือนกลัวมันจะแตก' },
+  { t: 'ตรงปลายผ้ามีชื่อปักด้วยด้ายสีดำ ฝีเข็มถี่ยิบ อ่านได้ว่า "ไทเกอร์"' },
+  { who: 'คุณ', t: '(ฝีเข็มแบบเดียวกับเสื้อลุงต้น... ชื่อสุดท้ายในเสื้อตัวนั้น)' },
+  { need: 'ben', t: 'เบนม้วนผ้าเก็บใส่กระเป๋าเสื้อ ช้าๆ เหมือนกลัวมันจะขาด' },
   { need: 'ben', who: 'เบน', t: '...ถ้ายังไม่เจอตัว อย่าเพิ่งบอกลุง' },
 ];
 const FS_FEATHER = () => [
@@ -4010,7 +4045,7 @@ const FS_STEPS = () => [
 const INTERLUDES = [
   { id: 'sheath', req: ['ben'], when: f => f.fs2 && !f.tiger, steps: () => [
     { bg: CAMP_BG, dim: .4, blur: 0, eyes: 'open', mood: 'dark', ch: null, t: 'ดึกแล้ว แต่คุณนอนไม่หลับ พอลุกขึ้นมานั่งข้างกองไฟ ก็เห็นว่าเบนนั่งอยู่ก่อนแล้ว' },
-    { need: 'ben', ch: BEN('c'), t: 'ซองมีดหนังอันนั้นอยู่ในมือเขา นิ้วโป้งลูบไปตามตัวอักษรที่ขีดไว้ ซ้ำไปซ้ำมา' },
+    { need: 'ben', ch: BEN('c'), t: 'ผ้าพันมือม้วนนั้นอยู่ในมือเขา นิ้วโป้งลูบไปตามชื่อที่ปักไว้ ซ้ำไปซ้ำมา' },
     { need: 'ben', who: 'เบน', t: 'ลุงปักชื่อไปแล้ว' },
     { need: 'ben', who: 'เบน', t: '...ถ้าต้องเลาะออก แล้วปักกลับเข้าไปใหม่อีกรอบ' },
     { need: 'ben', who: 'เบน', t: 'ลุงไม่ไหว' },
@@ -4309,8 +4344,8 @@ const ARTS = {
     show: [1, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/ben_s${n}.webp`), strip: true,
     campT: ['ปลดกระดุมเสื้อทีละเม็ด ลูบเคราช้าๆ แล้วยิ้มมุมปาก เหมือนรู้ว่าคุณมองอยู่ตั้งแต่แรก', '...มองนานแบบนี้ ผมเขินนะ'],
     nightT: 'นั่งพิงโซฟาหนังเก่าในมุมมืดของค่าย เสื้อพาดไหล่ไว้ข้างเดียว มือหนาวางนิ่งบนหัวเข็มขัด' },
-  tiger: { crit: ['../art/paint/tiger_art2.webp', 24, 22, 1, [.5, .53]], tear: ['../art/paint/tiger_art4.webp', 6, 52], tear2: ['../art/paint/tiger_art8.webp', 7, 55, 1], camp: ['../art/paint/tiger_art7.webp', '../art/paint/tiger_art4.webp', '../art/paint/tiger_art5.webp'], night: '../art/paint/tiger_art6.webp',
-    show: [1, 2, 3, 4, 5, 6, 7, 8].map(n => `../art/paint/tiger_s${n}.webp`),
+  tiger: { crit: ['../art/paint/tiger_art5.webp', 4, 50, 1, [.5, .5]], tear: ['../art/paint/tiger_art4.webp', 6, 52], tear2: ['../art/paint/tiger_s5.webp', 10, 50], camp: ['../art/paint/tiger_art7.webp', '../art/paint/tiger_art4.webp', '../art/paint/tiger_s2.webp'], night: '../art/paint/tiger_art6.webp',
+    show: [2, 4, 5, 8].map(n => `../art/paint/tiger_s${n}.webp`),
     campT: [['นั่งพันผ้าที่ข้อมือใหม่ทีละรอบอย่างตั้งใจ แล้วเงยหน้าขึ้นมาสบตาคุณ', 'มาช่วยผูกปมให้หน่อยสิ... มือเดียวมันผูกไม่ถนัด'],
       ['หันหลังให้ข้างกองไฟ เกี่ยวนิ้วดึงฮู้ดขึ้นพ้นไหล่ แล้วเหลียวมามองข้ามไหล่ช้าๆ', 'จ้องแผ่นหลังผมอยู่ใช่ไหม... รู้นะ'],
       ['พิงเสาไม้ เสื้อฮู้ดพาดบ่า เงยหน้ามองเพดาน ขาข้างหนึ่งงอยันเสาไว้', 'ไฟอุ่นดีนะคืนนี้... มายืนใกล้ๆ กันก็ได้']],
@@ -4363,13 +4398,9 @@ const SHOW_T = {
     ['เขานั่งลงบนลังไม้ ขวานคู่ใจปักอยู่บนตอไม้ข้างตัว แสงตะเกียงไล้ไปทั่วร่างที่ชื้นเหงื่อ', 'มานี่สิ... ไม่ต้องรีบ คืนยังอีกยาว'],
   ],
   tiger: [
-    ['ไทเกอร์ยืนกางขาอยู่กลางลานซ้อมหลังค่าย มีดสองเล่มห้อยอยู่ในมือ สายตาคมจ้องมาเหมือนกำลังประเมินคู่ต่อสู้', 'จะมาดูผมซ้อม... หรือจะมาซ้อมด้วยกันล่ะ'],
     ['เขาหันหลังให้ เกี่ยวนิ้วดึงฮู้ดขึ้นพ้นไหล่ กางเกงขาสั้นรัดสะโพกแน่น แล้วเหลียวมามองข้ามไหล่', 'ร้อนเกินจะใส่ไอ้นี่แล้ว... อย่ามองตรงนั้นสิ'],
-    ['ไทเกอร์ย่อตัวลงต่ำ มีดจ่อพื้น ขากางเกงขาดเป็นริ้วจากการซ้อมเมื่อกี้ เหงื่อไหลเป็นทางลงตามแผงอก', 'เข้ามาสิ... ผมไม่กัดหรอก ถ้านายไม่ขอ'],
     ['เขานั่งลงกับพื้น แกะผ้าพันมือออกทีละรอบ ขาที่กางเกงขาดแบะออกตามสบายโดยไม่สนว่าใครเห็น', 'ช่วยแกะอีกข้างให้หน่อย... มือผมสั่นนิดนึง ไม่รู้ทำไม'],
     ['เสื้อฮู้ดถูกถอดพาดบ่า เหลือแต่กางเกงที่ขาดจนแทบไม่เหลือชิ้นดี เขาเชิดหน้ามองมาอย่างท้าทาย', 'ทีนี้เห็นชัดหรือยัง... ชอบอะไรตรงไหนบ้าง'],
-    ['เขาหันหลังให้อีกครั้ง ผ้าขาดวิ่นเหลือรั้งสะโพกไว้แค่เส้นเดียว รอยแผลเป็นพาดยาวกลางหลัง', 'แผลนี่ได้มาตอนปกป้องคนอื่น... คืนนี้ขอเป็นคนถูกปกป้องบ้างได้ไหม'],
-    ['ไทเกอร์ย่อตัวลงตรงหน้าคุณ ยิ้มกว้างเห็นเขี้ยว มีดสองเล่มยังกำแน่นแต่ปลายชี้ลงพื้น', 'จับได้แล้ว... คราวนี้นายหนีไม่พ้นหรอก'],
     ['เขาเอนลงนอน ยกแขนขึ้นเหนือศีรษะ หลับตาลงช้าๆ มือหนาวางทับผ้าชิ้นสุดท้ายไว้อย่างหวงๆ', 'มานี่... ผมไม่อยากเป็นนักสู้แล้วคืนนี้'],
   ],
   jay: [
