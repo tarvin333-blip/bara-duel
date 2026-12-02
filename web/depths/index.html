@@ -2972,7 +2972,7 @@ function renderUnits() {
     const al = line(side);
     B.units.filter(u => u.side === side).forEach(u => {
       const el = unitEl(u); if (!el) return;
-      if (!u.dead) { el.style.order = al.indexOf(u); el.style.zIndex = 10 - al.indexOf(u); }
+      if (!u.dead) { el.style.order = al.indexOf(u); el.style.zIndex = 10 + al.indexOf(u); }   // back ranks drawn over: their guns, bows and axes point forward across the man in front
       el.classList.toggle('corpse', !!u.corpse); if (u.corpse && !el.querySelector('.grave')) el.querySelector('.body').insertAdjacentHTML('beforebegin', '<div class="grave"></div>'); el.classList.toggle('big', sizeOf(u) > 1);
       el.classList.toggle('dd', !!u.dd);
       el.classList.toggle('act', B.active === u);
