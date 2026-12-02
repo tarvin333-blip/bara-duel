@@ -856,7 +856,7 @@ const OWN_KIT = {
   ],
   dave: [
     { n: 'หกนัดในโม่', ic: 'gun', use: [1, 2, 3], tgt: [1, 2, 3], dmg: 1.0, acc: 82, crit: 8, fx: 'shot:bullet', d: 'ยิงถึงแถวไหนก็ได้ คริ +8%' },
-    { n: 'ยิงกราด', ic: 'gun', use: [2, 3], tgt: [1, 2, 3], aoe: true, dmg: .4, acc: 80, cd: 2, fx: 'shot:bullet', sig: true, d: 'ยิงรัวใส่ศัตรูทุกตัว' },
+    { n: 'ยิงกราด', ic: 'gun', use: [2, 3], tgt: [1, 2, 3], aoe: true, dmg: .4, acc: 80, cd: 2, fx: 'shot:spray', sig: true, d: 'ยิงรัวใส่ศัตรูทุกตัว' },
     { n: 'ปลอบใจแบบป๋า', ic: 'heart', use: [1, 2, 3], tgt: 'ally', fadeHeal: 16, heal: [2, 4], d: 'เพื่อน 1 คน: ความหลงลืม −16 HP +2-4' },
     { n: 'เล็งจุดตาย', ic: 'eye', use: [1, 2, 3], tgt: [1, 2, 3], dmg: .3, acc: 95, mark: 3, fx: 'mark', d: 'ทำเครื่องหมาย เป้าหมายโดนแรงขึ้น 35%' },
   ],
@@ -2875,6 +2875,24 @@ async function playFx(u, sk, targets) {
     add({ life: .35, draw(p, k) { const x = A.x + dir * A.w * .3 + dir * k * 20, y = A.y - k * 60; for (let j = 0; j < 8; j++) dot(x - dir * j * .3, y + j, 1, j < 2 ? '#ffffff' : '#b88a5a'); } });
     await sleep(320); targets.forEach(t => arrowRain(t, dir)); await sleep(360); return;
   }
+  if (k === 'shot' && sub === 'spray') {   // a volley: the muzzle keeps flashing, casings fly, tracers rake the line
+    const from = { x: A.x + dir * A.w * .3, y: A.y };
+    const shots = Math.max(5, targets.length * 2);
+    for (let i = 0; i < shots; i++) {
+      const t = targets[i % targets.length], T2 = vp(t);
+      flashDot(from.x + dir * 2, from.y, 4, .07, COL.spark);
+      burst(from.x, from.y, 4, { dir: dir > 0 ? 0 : Math.PI, spread: .7, speed: 70, life: .16, col: COL.spark });
+      add({ x: from.x, y: from.y - 1, vx: -dir * 26 - dir * Math.random() * 14, vy: -46 - Math.random() * 20, life: .5,   // the spent casing
+        draw(p, kk, dt) { p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; dot(p.x, p.y, 1, pal(['#ffe9a0', '#e0b964', '#9c7c3a'], kk)); } });
+      const a0 = Math.atan2(T2.y - from.y, T2.x - from.x), L = Math.hypot(T2.x - from.x, T2.y - from.y);
+      add({ life: .14, draw(p, kk) { const h = kk * L, tail = Math.max(0, h - 16);    // a thin tracer streak
+        for (let d = tail; d < h; d += 1) dot(from.x + Math.cos(a0) * d, from.y + Math.sin(a0) * d, 1, d > h - 5 ? '#ffffff' : d > h - 11 ? '#ffe7a8' : '#c0781a'); } });
+      sfx('gun'); if (!i) shake();
+      setTimeout(() => { hitSpark(t, ['#ffffff', '#fff3a0', '#ffb347', '#a8501a']); kick(t.uid, 16, 'belly'); }, 90);
+      await sleep(85);
+    }
+    await sleep(120); targets.forEach(t => bluntHit(t, false)); return;
+  }
   if (k === 'shot' || k === 'magic') {
     const from = { x: A.x + dir * A.w * .3, y: A.y };
     if (k === 'magic') { glow(u, '#a98bff', 700); burst(from.x, from.y, 14, { speed: 30, life: .4, col: COL.magic }); sfx('magic'); await sleep(200); }
@@ -4646,7 +4664,7 @@ if (/[?&]fx\b/.test(location.search)) setTimeout(() => {
   setTimeout(() => { window.AUTOASK = null; B.over = true;
     const L = [
       ['ทุบ', 'blunt', 'ben'], ['ฟันดาบ', 'slash:blade', 'tiger'], ['ฟันขวานจากบน', 'slash:chop', 'ben'], ['ฟันกวาด', 'slash:sweep', 'ben'],
-      ['แทง', 'pierce', 'tiger'], ['ยิงปืน', 'shot:bullet', 'dave'], ['ยิงธนู', 'shot:arrow', 'jay'], ['ฝนลูกศร', 'shot:rain', 'jay'], ['ปามีด', 'shot:knife', 'dave'],
+      ['แทง', 'pierce', 'tiger'], ['หมัดฮุก', 'blunt:hook', 'tiger'], ['อัปเปอร์คัต', 'blunt:upper', 'tiger'], ['ยิงปืน', 'shot:bullet', 'dave'], ['ยิงกราด', 'shot:spray', 'dave'], ['ยิงธนู', 'shot:arrow', 'jay'], ['ฝนลูกศร', 'shot:rain', 'jay'], ['ปามีด', 'shot:knife', 'dave'],
       ['เวท', 'magic', 'dave'], ['เงามืด', 'dark', 'dave'], ['ฮีล', 'heal:aid', 'dave'], ['ปลอบใจ', 'heal:comfort', 'dave'], ['บัฟพลัง', 'buff:fury', 'tiger'], ['บัฟหลบ', 'buff:evade', 'tiger'], ['ปกป้อง', 'guard', 'tiger'],
       ['กอดรัด', 'grab', 'ben'], ['มึน', '#stun', 'ben'], ['ชาร์จ (กายภาพ)', '#chg', 'ben'], ['ชาร์จ (เวท)', '#chgm', 'dave'],
     ];
