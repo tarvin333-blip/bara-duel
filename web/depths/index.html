@@ -517,9 +517,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .ci-flash{position:absolute;inset:0;z-index:3;background:#fff;pointer-events:none;animation:ateflash .45s ease-out forwards}
 .cutin .az-h{z-index:4}
 .arc{display:flex;gap:9px;align-items:center;padding:7px 9px;border:1px solid #ffffff22;border-radius:8px;background:#ffffff0a;cursor:pointer;margin:4px 0}
-.arc.on{border-color:#e8c27a;background:#e8c27a1a}.arc.r2{border-left:3px solid #9fd6ff}.arc.r3{border-left:3px solid #ffd88a;background:linear-gradient(90deg,#ffd88a18,transparent)}
-.arc-i{flex:0 0 38px;height:38px;display:flex;align-items:center;justify-content:center}.arc-i svg{width:30px;height:30px}.arc-i img{width:38px;height:38px;object-fit:contain}
-.arc-t{font-size:13px;line-height:1.35}.arc-s{color:#ffd88a;font-size:11px}.arc-l{color:#9fe0a8;font-size:11px}
+.arc{border-left:3px solid rgb(var(--ac,170,200,220));background:linear-gradient(90deg,rgba(var(--ac,170,200,220),.13),transparent 60%)}
+.arc.on{border-color:#e8c27a;border-left-color:rgb(var(--ac,170,200,220));background:linear-gradient(90deg,rgba(var(--ac,170,200,220),.22),#e8c27a14)}
+.arc-i{flex:0 0 52px;height:52px;display:flex;align-items:center;justify-content:center}.arc-i img{width:52px;height:52px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 6px rgba(var(--ac,170,200,220),.5))}
+.arc-t{font-size:13px;line-height:1.35}.arc-s{color:rgb(var(--ac,170,200,220));font-size:11px;font-weight:700;letter-spacing:.05em}.arc-l{color:#9fe0a8;font-size:11px}.arc-set{font-size:10.5px;margin-left:2px}
 .arc.empty{cursor:default;opacity:.5;justify-content:center}
 .ci-n{position:absolute;right:10%;top:50%;transform:translateY(-50%) skewX(10deg);font:900 clamp(22px,4vw,40px)/1 var(--hd,serif);color:#fff3df;text-shadow:0 3px 0 #000,0 0 18px #ff5a1a88;letter-spacing:.04em}
 #grade{position:absolute;inset:0;z-index:30;pointer-events:none}
@@ -1001,7 +1002,7 @@ function mkHero(d) {
 const trait = h => TRAITS.find(t => t.n === h.trait) || {};
 function hStats(h) {
   const c = CLS[h.tribe], t = trait(h);
-  return { hpMax: c.hp + h.grit * 2 + h.lvl * 3 + (t.hp || 0), spd: c.spd + Math.floor(h.lvl / 2) + (t.spd || 0),
+  return { hpMax: Math.round((c.hp + h.grit * 2 + h.lvl * 3 + (t.hp || 0)) * (1 + rel('hp'))), spd: c.spd + Math.floor(h.lvl / 2) + (t.spd || 0) + rel('spd'),
     dmin: c.dmg[0] + Math.floor(h.pow / 2) + h.lvl + h.gear, dmax: c.dmg[1] + h.pow + h.lvl + h.gear * 2,
     crit: c.crit + h.lvl * 2 + (t.crit || 0), dodge: c.dodge + h.lvl * 3, acc: h.lvl * 3 + (t.acc || 0), prot: c.prot + (t.prot || 0) };
 }
@@ -1447,9 +1448,9 @@ $('#bGate').onclick = async () => {
   const gp = [1, 2, 3][S.week % 3]; seeCG(`../art/paint/singh_${gp}.webp`);
   const owned = ARTIFACTS.filter(a => artLv(a.id)).sort((a, b) => b.r - a.r), eq = S.artEq.map(id => ABY[id]).filter(Boolean);
   modal(`<h3>ประตูมิติ</h3><div class="tl-wrap" style="flex:none"><div class="tl-art" style="flex:0 0 14%;min-height:90px;background-image:url(../art/paint/singh_${gp}.webp)"></div><div class="tl-r">${npcHead('gate', 0)}</div></div>
-    <div class="dim">วาเอลดึงของจากหลายยุคมาที่หอ · สุ่มได้ของถาวร ซ้ำแล้วเลเวลอัป · ติดตัวไปทุกรันได้ ${ART_SLOTS} ชิ้น · รับประกัน ★★★ ในอีก ${ART_PITY - (S.pity || 0)} ครั้ง</div>
+    <div class="dim">วาเอลดึงของจากหลายยุคมาที่หอ · สุ่มได้ของถาวร ซ้ำแล้วเลเวลอัป · ติดตัวไปทุกรันได้ ${ART_SLOTS} ชิ้น · รับประกัน UR ในอีก ${ART_PITY - (S.pity || 0)} ครั้ง</div>
     <div class="row"><button class="btn red" id="aP1" ${S.gold < ART_COST ? 'disabled' : ''}>สุ่ม 1 ครั้ง · ${ART_COST} ทอง</button><button class="btn red" id="aP10" ${S.gold < ART_COST10 ? 'disabled' : ''}>สุ่ม 10 ครั้ง · ${ART_COST10} ทอง</button><span class="chip">${gold(S.gold)}</span></div>
-    <div class="body"><b class="bone">ที่ติดตัว (${eq.length}/${ART_SLOTS})</b>${eq.map(a => artCard(a, artLv(a.id), 'on')).join('') || '<div class="arc empty">ยังไม่ได้เลือก · แตะของด้านล่างเพื่อใส่</div>'}
+    <div class="body"><b class="bone">ที่ติดตัว (${eq.length}/${ART_SLOTS})</b>${artSetOn(S.artEq).map(k => `<div class="dim" style="color:rgb(${ASETS[k].c})">✦ ${ASETS[k].n} ครบ: ${ASETS[k].d}</div>`).join('')}${eq.map(a => artCard(a, artLv(a.id), 'on')).join('') || '<div class="arc empty">ยังไม่ได้เลือก · แตะของด้านล่างเพื่อใส่</div>'}
       <b class="bone">คลัง (${owned.length}/${ARTIFACTS.length})</b>${owned.map(a => artCard(a, artLv(a.id), S.artEq.includes(a.id) ? 'on' : '')).join('') || '<div class="arc empty">ยังไม่มีของ · ลองสุ่มดู</div>'}</div>
     <div class="row"><button class="btn red" data-close>ปิด</button></div>`,
   b => {
@@ -1460,8 +1461,7 @@ $('#bGate').onclick = async () => {
     });
     const pull = n => async () => {
       const cost = n === 10 ? ART_COST10 : ART_COST; if (S.gold < cost) return;
-      S.gold -= cost; const got = []; for (let i = 0; i < n; i++) got.push(artPull());
-      if (n === 10 && !got.some(g => g.r >= 2)) { const g = got[9], a = pick(ARTIFACTS.filter(x => x.r === 2)), had = artLv(a.id); S.arts[a.id] = Math.min(ART_LVMAX, had + 1); got[9] = { a, r: 2, isNew: !had, lv: S.arts[a.id], maxed: had >= ART_LVMAX }; }   // ten pulls always hold a 2-star
+      S.gold -= cost; const got = []; for (let i = 0; i < n; i++) got.push(artPull(n === 10 && i === 9 && !got.some(g => g.r >= 2) ? 2 : 0));   // ten pulls always hold an SR or better
       save(); sfx('heart'); renderTown();
       await ask('ประตูเปิดแล้ว', got.sort((x, y) => y.r - x.r).map(g => artCard(g.a, g.lv).replace('class="arc', `class="arc${g.isNew ? ' on' : ''}`).replace('</b>', `</b>${g.isNew ? ' <span class="red-t">NEW</span>' : g.maxed ? ' <span class="dim">เต็ม</span>' : ' <span class="arc-l">เลเวลอัป</span>'}`)).join(''), [{ t: 'ต่อ' }]);
       $('#bGate').onclick();
@@ -1619,8 +1619,9 @@ function bossOpen(areaId) { const f = S.flags || {}; return areaId === 'prison' 
 const runDone = () => RUN.bossDown || (RUN.goal === 'explore' && roomsDone() >= 3);
 function startRun(areaId, len, party, items) {
   const area = AREAS.find(a => a.id === areaId);
-  party.forEach(h => { h.hp = hStats(h).hpMax; h.dd = false; h.runs++; preArt(h, ['crit', 'tear']); });
+  party.forEach(h => { h.dd = false; h.runs++; preArt(h, ['crit', 'tear']); });
   RUN = { area: areaId, len, afx: artFxTable(), party: party.map(h => h.uid), items, light: 100, gold: 0, steps: 0, map: placeCast(genMap(len === 'med' ? 9 : 6), areaId), bossDown: false, freedHunks: [], xp: 0, lost: [], battles: 0, safe: (S.prog || 0) < 2, goal: bossOpen(areaId) ? 'boss' : 'explore' };
+  party.forEach(h => { h.hp = hStats(h).hpMax; });   // after RUN exists, so max-HP artifacts count
   $('#xBg').style.backgroundImage = `url(../art/bg/${area.bg}.png)`; $('#bBg').style.backgroundImage = `url(../art/bg/battle_${area.id}.webp)`; $('#bBg').classList.add('paint');
   $('#xParty').dataset.sig = '';
   show('explore'); narr('enter'); renderExplore(); tip('explore');
@@ -1690,44 +1691,59 @@ function rel(k) {
 }
 /* ======================== ARTIFACTS (permanent) ========================
    Pulled at the gate with gold, kept for good. A duplicate raises the level (max 5, +20% of its effect per level).
-   Up to 3 are equipped for every run and add to rel() like a relic would. Rarity 1-3.
-   PLACEHOLDER POOL: names and effects stand in until the painted artifact set is dropped in; give an entry an `img`
-   (../art/arts/<id>.webp) and the card shows it instead of the icon. */
-const ART_COST = 400, ART_COST10 = 3600, ART_PITY = 30, ART_SLOTS = 3, ART_LVMAX = 5;
+   Up to 3 are equipped for every run and add to rel() like a relic would; both pieces of a set wake the set bonus.
+   The sixteen pieces, their names, rarities and four sets come from the Loy Krathong game's relic gacha (art: ../art/arts/).
+   Rarity 1 R · 2 SR · 3 SSR · 4 UR. Effects are translated to this game's keys; hp/dmg/spd are the three new ones. */
+const ART_COST = 400, ART_COST10 = 3600, ART_PITY = 40, ART_SLOTS = 3, ART_LVMAX = 5;
+const AIMG = id => `../art/arts/${id}.png`;
 const ARTIFACTS = [
-  { id: 'a_coin',  r: 1, ic: 'coin',   n: 'เหรียญทองเก่า',      d: 'ทองจากการต่อสู้ +10%',                fx: { gold: .10 } },
-  { id: 'a_hide',  r: 1, ic: 'shield', n: 'ผ้ายันต์คุ้มกาย',    d: 'เกราะ +3%',                           fx: { prot: .03 } },
-  { id: 'a_plume', r: 1, ic: 'swirl',  n: 'ขนนกเบา',            d: 'หลบ +3',                              fx: { dodge: 3 } },
-  { id: 'a_flint', r: 1, ic: 'dagger', n: 'เศษหินคม',           d: 'คริ +3%',                             fx: { crit: 3 } },
-  { id: 'a_lamp',  r: 1, ic: 'torch',  n: 'ตะเกียงจิ๋ว',        d: 'แสงลดช้าลง 15%',                      fx: { lightSave: .15 } },
-  { id: 'a_bead',  r: 1, ic: 'moon',   n: 'ลูกปัดสงบ',          d: 'ความหลงลืมขึ้นช้าลง 12%',             fx: { calm: .12 } },
-  { id: 'a_pin',   r: 2, ic: 'drop',   n: 'เข็มสนิมเงิน',       d: 'ตีโดน 15% ทำเลือดออก',                fx: { bleedP: .15 } },
-  { id: 'a_bell',  r: 2, ic: 'stun',   n: 'ระฆังลูกเล็ก',       d: 'ตีโดน 8% ทำมึน',                      fx: { stunP: .08 } },
-  { id: 'a_book',  r: 2, ic: 'book',   n: 'สมุดหนังเก่า',       d: 'XP จบรัน +1',                         fx: { xp: 1 } },
-  { id: 'a_herb',  r: 2, ic: 'cross',  n: 'ผ้าพันแผลมนต์',      d: 'จบการต่อสู้ ทุกคนฟื้น HP 2',          fx: { postHeal: 2 } },
-  { id: 'a_drum',  r: 3, ic: 'swirl',  n: 'กลองศึกทองคำ',       d: 'เริ่มสู้ด้วยคอมโบ 2 · คอมโบแรงขึ้น',  fx: { comboStart: 2, combo: .01 } },
-  { id: 'a_flame', r: 3, ic: 'flex',   n: 'เปลวไฟนิรันดร์',     d: 'คริ +4% · คริแรงขึ้น +30%',           fx: { crit: 4, critDmg: .3 } },
-  { id: 'a_loin',  r: 3, ic: 'heart',  n: 'ผ้าเตี่ยวทองคำ',     d: 'ทีมเราที่เปลือยพลัง +20%',            fx: { bareDmg: .20 } },
+  { id: 'scale',         r: 1, n: 'เกล็ดปลาเงิน',       d: 'HP สูงสุด +8%',                          fx: { hp: .08 } },
+  { id: 'feather',       r: 1, n: 'ขนกาเงา',            d: 'ความไว +1 · หลบ +2',                     fx: { spd: 1, dodge: 2 } },
+  { id: 'fang',          r: 2, n: 'เขี้ยวอสรพิษ',       d: 'พลังโจมตี +8%',                          fx: { dmg: .08 } },
+  { id: 'shell',         r: 2, n: 'กะลาหินดำ',          d: 'เกราะ +8%',                              fx: { prot: .08 } },
+  { id: 'moonpin',       r: 2, n: 'ปิ่นจันทรา',         d: 'HP สูงสุด +10%',                         fx: { hp: .10 },                   set: 'moon' },
+  { id: 'asuraring',     r: 2, n: 'แหวนอสูร',           d: 'พลังโจมตี +6% · คริ +4%',                fx: { dmg: .06, crit: 4 },         set: 'asura' },
+  { id: 'eye',           r: 3, n: 'ตากะโหลกสาป',        d: 'คริ +8% · คริแรงขึ้น +35%',              fx: { crit: 8, critDmg: .35 } },
+  { id: 'drop',          r: 3, n: 'หยดน้ำบาดาล',        d: 'จบการต่อสู้ ทุกคนฟื้น HP 3 · ใจนิ่ง 12%', fx: { postHeal: 3, calm: .12 } },
+  { id: 'nagascale',     r: 3, n: 'เกล็ดพญานาค',        d: 'เกราะ +10% · HP สูงสุด +5%',             fx: { prot: .10, hp: .05 },        set: 'naga' },
+  { id: 'moonlantern',   r: 3, n: 'โคมกระต่ายจันทร์',   d: 'จบการต่อสู้ ทุกคนฟื้น HP 2 · แสงลดช้าลง 20%', fx: { postHeal: 2, lightSave: .2 }, set: 'moon' },
+  { id: 'asurablade',    r: 3, n: 'ดาบเพลิงอสูร',       d: 'พลังโจมตี +12% · ตีโดน 10% ทำเลือดออก',  fx: { dmg: .12, bleedP: .10 },     set: 'asura' },
+  { id: 'garudafeather', r: 3, n: 'ขนครุฑ',             d: 'ความไว +2 · หลบ +4',                     fx: { spd: 2, dodge: 4 },          set: 'garuda' },
+  { id: 'crown',         r: 4, n: 'มงกุฎราชาปีศาจ',     d: 'พลังโจมตี +12% · คริแรงขึ้น +25%',       fx: { dmg: .12, critDmg: .25 } },
+  { id: 'lotus',         r: 4, n: 'ดวงใจบัวทอง',        d: 'HP +6% · พลังโจมตี +6% · ใจนิ่ง 15%',    fx: { hp: .06, dmg: .06, calm: .15 } },
+  { id: 'nagaorb',       r: 4, n: 'แก้วมณีนาคา',        d: 'ฮีลแรงขึ้น +25% · เริ่มสู้ด้วยคอมโบ 1 · คอมโบแรงขึ้น', fx: { heal: .25, comboStart: 1, combo: .01 }, set: 'naga' },
+  { id: 'garudawheel',   r: 4, n: 'กงจักรวายุ',         d: 'พลังโจมตี +10% · ความไว +1 · คอมโบสูงสุด +10%', fx: { dmg: .10, spd: 1, comboCap: .1 }, set: 'garuda' },
 ];
+ARTIFACTS.forEach(a => a.img = AIMG(a.id));
+const ASETS = {
+  naga:   { n: 'เซ็ตพญานาค',    c: '80,230,210',  d: 'เกราะ +6% · จบการต่อสู้ ทุกคนฟื้น HP 2',      fx: { prot: .06, postHeal: 2 } },
+  moon:   { n: 'เซ็ตจันทรา',     c: '220,230,255', d: 'แสงลดช้าลง 25% · ใจนิ่ง 15%',                 fx: { lightSave: .25, calm: .15 } },
+  asura:  { n: 'เซ็ตอสูรเพลิง',  c: '255,90,60',   d: 'พลังโจมตี +10% · ตีโดน 15% ทำเลือดออก',       fx: { dmg: .10, bleedP: .15 } },
+  garuda: { n: 'เซ็ตครุฑวายุ',   c: '255,210,90',  d: 'ความไว +2 · เริ่มสู้ด้วยคอมโบ 2',             fx: { spd: 2, comboStart: 2 } },
+};
 const ABY = Object.fromEntries(ARTIFACTS.map(a => [a.id, a]));
-const ART_ODDS = { 1: .70, 2: .25, 3: .05 };
-const ART_INT = new Set(['xp', 'postHeal', 'comboStart', 'dodge', 'crit', 'acc', 'killGold', 'postFade']);
+const ARAR = { 1: { t: 'R', c: '170,200,220' }, 2: { t: 'SR', c: '110,180,255' }, 3: { t: 'SSR', c: '200,130,255' }, 4: { t: 'UR', c: '255,190,80' } };
+const ART_ODDS = { 4: .05, 3: .17, 2: .33, 1: .45 };
+const ART_INT = new Set(['xp', 'postHeal', 'comboStart', 'dodge', 'crit', 'acc', 'killGold', 'postFade', 'spd']);
 const artLv = id => (S.arts || {})[id] || 0;
-function artFxTable() {     // what the equipped artifacts add, by key, scaled by level
-  const t = {};
-  ((S && S.artEq) || []).forEach(id => { const a = ABY[id], lv = artLv(id); if (!a || !lv) return;
-    Object.entries(a.fx).forEach(([k, v]) => { const x = v * (1 + .2 * (lv - 1)); t[k] = (t[k] || 0) + (ART_INT.has(k) ? Math.round(x) : x); }); });
+const artSetOn = eq => Object.keys(ASETS).filter(k => ARTIFACTS.filter(a => a.set === k).every(a => eq.includes(a.id)));
+function artFxTable() {     // what the equipped artifacts add, by key: scaled by level, plus any complete set
+  const t = {}, eq = ((S && S.artEq) || []).filter(id => ABY[id] && artLv(id));
+  const add = (k, x) => { t[k] = (t[k] || 0) + x; };
+  eq.forEach(id => { const lv = artLv(id); Object.entries(ABY[id].fx).forEach(([k, v]) => { const x = v * (1 + .2 * (lv - 1)); add(k, ART_INT.has(k) ? Math.round(x) : x); }); });
+  artSetOn(eq).forEach(k => Object.entries(ASETS[k].fx).forEach(([key, v]) => add(key, v)));
   return t;
 }
-function artPull() {        // one pull: rarity by odds, 3-star guaranteed when the pity counter runs out
-  S.pity = (S.pity || 0) + 1;
-  let r = S.pity >= ART_PITY ? 3 : (x => x < ART_ODDS[3] ? 3 : x < ART_ODDS[3] + ART_ODDS[2] ? 2 : 1)(Math.random());
-  if (r === 3) S.pity = 0;
-  const a = pick(ARTIFACTS.filter(x => x.r === r)), had = artLv(a.id);
+function artRoll(minR) {    // one draw: rarity by odds (the pity counter forces a UR), then a piece of that rarity
+  const x = Math.random(); let r = x < ART_ODDS[4] ? 4 : x < ART_ODDS[4] + ART_ODDS[3] ? 3 : x < ART_ODDS[4] + ART_ODDS[3] + ART_ODDS[2] ? 2 : 1;
+  if ((S.pity || 0) >= ART_PITY) r = 4;
+  r = Math.max(r, minR || 1); if (r === 4) S.pity = 0;
+  const a = pick(ARTIFACTS.filter(q => q.r === r)), had = artLv(a.id);
   S.arts[a.id] = Math.min(ART_LVMAX, had + 1);
   return { a, r, isNew: !had, lv: S.arts[a.id], maxed: had >= ART_LVMAX };
 }
-const artCard = (a, lv, cls = '') => `<div class="arc r${a.r} ${cls}" data-a="${a.id}"><div class="arc-i">${a.img ? `<img src="${a.img}" alt="">` : I(a.ic)}</div><div class="arc-t"><b>${a.n}</b> <span class="arc-s">${'★'.repeat(a.r)}</span>${lv ? ` <span class="arc-l">Lv${lv}</span>` : ''}<div class="dim">${a.d}</div></div></div>`;
+function artPull(minR) { S.pity = (S.pity || 0) + 1; return artRoll(minR); }
+const artCard = (a, lv, cls = '') => `<div class="arc ${cls}" data-a="${a.id}" style="--ac:${ARAR[a.r].c}"><div class="arc-i"><img src="${a.img}" alt=""></div><div class="arc-t"><b>${a.n}</b> <span class="arc-s">${ARAR[a.r].t}</span>${lv ? ` <span class="arc-l">Lv${lv}</span>` : ''}${a.set ? ` <span class="arc-set" style="color:rgb(${ASETS[a.set].c})">${ASETS[a.set].n}</span>` : ''}<div class="dim">${a.d}</div></div></div>`;
 const relIcon = (r, cls = '') => `<span class="rl ${cls}" style="--rc:${RSET[r.set].c}">${I(RSET[r.set].ic)}</span>`;
 async function relicPick(boss) {
   if (!RUN || RUN.spar) return;
@@ -3483,7 +3499,7 @@ async function applySkill(u, sk, t0) {
   let dmg = 0;
   if (sk.dmg > 0) {
     let mult = sk.dmg * (1 + fxSum(u, 'dmg') - (hasFx(u, 'weak') ? hasFx(u, 'weak').v : 0));
-    if (heroAtk) { if (!u.cloth) mult += .25 + (trait(u.ref).show ? .1 : 0); mult += (trait(u.ref).dmg || 0) + bondAdj(u) * .05; }
+    if (heroAtk) { if (!u.cloth) mult += .25 + (trait(u.ref).show ? .1 : 0); mult += (trait(u.ref).dmg || 0) + bondAdj(u) * .05 + rel('dmg'); }
     else { if (!u.cloth && u.warden) mult += .15; if (u.remember) mult -= .3; mult += lm * .06; }
     if (hasFx(t, 'mark')) mult += .35;
     if (heroAtk) {
