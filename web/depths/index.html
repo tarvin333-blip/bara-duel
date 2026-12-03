@@ -1005,9 +1005,15 @@ function newGame() {
     tailor: 0, unlocked: 1, beaten: [], dead: [], freed: 0, seenHelp: false, seen: { spr: {}, cg: [] }, prog: 0, tips: {}, flags: {} };
   rollRecruits(); save();
 }
+/* The game is built around six heroes. Everyone else in the files is an enemy, a shopkeeper or a face for another game:
+   nobody is recruited at the gate, freed from a cell or met in a zone any more (the code stays; set CORE_ONLY=false to bring it back). */
+const CORE = ['ben', 'tiger', 'jay', 'dave', 'ming', 'singh'], CORE_ONLY = true;
+/* sprites posed sitting, kneeling, leaning on set pieces or holding a prop with both hands: fine as art, wrong for an enemy that has to lunge */
+const BAD_POSE = new Set('boon ek ellis kan kong phupha sak vito abe lancelot phum oat bud talay gunnar brody ace clint dutch keng max plerng reed tex magnus bao boris basil bruin cade cosmo gus hiro kenta leon lucien lupo morse nalu marin ton taro tor'.split(' '));
 const STORY_IDS = ['tiger', 'dave', 'jay', 'non'];
 const storyLocked = id => STORY_IDS.includes(id) && !(S.flags || {})[id === 'non' ? 'jay' : id];
 function rollRecruits() {
+  if (CORE_ONLY) { S.recruits = []; return; }
   const have = new Set(S.roster.map(h => h.id).concat(S.dead.map(d => d.id), STORY_IDS.filter(storyLocked), Object.keys(CAST), NPC_IDS));
   S.recruits = shuffle(ROSTER.filter(r => r.tribe !== 'warden' && !have.has(r.id))).slice(0, 3 + ((S.npc || {}).gate && S.npc.gate.won ? 1 : 0)).map(r => r.id);
 }
@@ -1070,7 +1076,7 @@ const TIPS = {
   confirm: ['ท่าที่ไม่ต้องเลือกเป้า', 'ท่านี้มีผลกับตัวเอง ทั้งทีม หรือศัตรูทุกตัวพร้อมกัน อ่านคำอธิบายด้านล่างก่อน แล้ว <b class="bone">แตะท่าเดิมซ้ำ</b> (หรือแตะตัวละครที่ถูกไฮไลต์) เพื่อใช้'],
   fade: ['ความหลงลืม', 'แถบม่วงคือ <b class="fade-t">ความหลงลืม</b> เพิ่มเมื่อโดนท่าพลังมืด โดนคริ หรืออยู่ในที่มืด<br>ถึง 100 จะ <b>หลงทาง</b> (บางเทิร์นทำตามใจ) หรือถ้าโชคดีจะ <b>ใจแกร่ง</b> · ลดได้ด้วยท่าปลอบใจ สาเกอุ่น แคมป์ และออนเซ็น'],
   tear: ['เสื้อขาด', '<b class="bone">มีเสื้อผ้า</b>: แต่ละชั้นกันดาเมจ +7% (ร้านลุงต้นเสริมความเหนียวได้)<br><b class="bone">เสื้อขาด</b>: เสียการป้องกันชั้นนั้น · กลับค่ายแล้วซ่อมที่ร้านลุงต้น<br><b class="bone">ไม่เหลือผ้า (BARE)</b>: พลังโจมตี +25% แต่ความหลงลืมเพิ่มทันทีและเพิ่มทุกเทิร์น (ยกเว้นนิสัย "ชอบโชว์")<br>ถอดชุด <b>ผู้คุม</b> หมดหน้ากากจะร้าวและอ่อนแรงลง'],
-  dd: ['ปางตาย', 'HP หมดแล้วยังไม่ตาย แต่ทุกครั้งที่โดนตีซ้ำมีโอกาส <span class="red-t">ตายถาวร</span><br>รีบใช้ <b class="bone">ปฐมพยาบาล</b> หรือผ้าพันแผลให้ HP กลับมา'],
+  dd: ['ปางตาย', 'HP หมดแล้วยังไม่ตาย แต่ทุกครั้งที่โดนตีซ้ำมีโอกาส <span class="red-t">ล้มลง</span> ต้องพักหนึ่งสัปดาห์<br>รีบใช้ <b class="bone">ปฐมพยาบาล</b> หรือผ้าพันแผลให้ HP กลับมา'],
   corpse: ['ศพขวางแถว', 'ศัตรูที่ตายจะนอนเป็นศพอยู่ที่เดิม ศัตรูแถวหลังจึงยังอยู่หลัง ต้อง <b class="bone">ตีศพให้แหลก</b> ก่อนถึงจะขยับเข้ามา'],
   thrall: ['หนุ่มถูกสะกด', 'ศัตรูที่มีหน้ากากม่วงคือหนุ่มที่ถูกสะกด ถ้า <b class="bone">ถอดชุดเขาจนหมด</b> (ใช้ท่าฉีกเสื้อ) เขาจะได้สติ และอาจขอเข้าทีม'],
   curio: ['ของแปลกในดันเจี้ยน', 'ตรวจดูอาจได้ของดีหรือโดนผลร้าย ถ้ามีไอเทมที่ "เข้ากัน" ให้ใช้แทน จะได้ผลดีแน่นอน'],
@@ -1080,7 +1086,7 @@ const TIPS = {
   unlockTailor: ['วิธีใช้: ร้านตัดเสื้อ', '• <b class="bone">ร้านตัดเสื้อ</b> ซ่อมชุดที่ขาด เสื้อขาดจะติดตัวข้ามภารกิจจนกว่าจะซ่อม<br>• HP ฟื้นเต็มเองเมื่อกลับค่าย แต่ความหลงลืมไม่หาย'],
   unlockOnsen: ['วิธีใช้: ออนเซ็น', '• <b class="bone">ออนเซ็น</b> ลดความหลงลืม 60 แต่คนที่แช่ต้องพัก 1 รอบ<br>• ตั้งแคมป์ระหว่างสำรวจได้แล้ว (หลังผ่าน 3 ห้อง)'],
   unlock1: ['วิธีใช้: ร้านตัดเสื้อ · ออนเซ็น', '• <b class="bone">ร้านตัดเสื้อ</b> ซ่อมชุดที่ขาด (เสื้อขาดติดตัวข้ามภารกิจ)<br>• <b class="bone">ออนเซ็น</b> ลดความหลงลืม 60 แต่คนที่แช่ต้องพัก 1 รอบ<br>HP ฟื้นเต็มเองเมื่อกลับค่าย'],
-  unlock2: ['วิธีใช้: ยิม · ประตูมิติ', '• <b class="bone">ยิม</b> เพิ่มพลังโจมตีถาวร 3 ขั้นต่อคน<br>• <b class="bone">ประตูมิติ</b> มีคนใหม่ 3 คนทุกสัปดาห์ รับฟรี (ค่ายจุ 9 คน)<br>หมุนเวียนทีมให้คนที่เหนื่อยได้พัก'],
+  unlock2: ['วิธีใช้: ยิม · ประตูมิติ', '• <b class="bone">ยิม</b> เพิ่มพลังโจมตีถาวร 3 ขั้นต่อคน<br>• <b class="bone">ประตูมิติ</b> ยามสิงห์เฝ้าอยู่ คุยกับเขาบ่อยๆ<br>หมุนเวียนทีมให้คนที่เหนื่อยได้พัก'],
   unlock3: ['วิธีใช้: ความสัมพันธ์ · ห้องภาพ', '• คนที่ออกสำรวจด้วยกันบ่อยจะเป็น <b class="bone">คู่หู</b> ยืนติดกันแรงขึ้น<br>• สนิทกับคุณครบ ♥♥♥ ปลดล็อก <b class="bone">ค่ำคืนพิเศษ</b> ในหน้าข้อมูลตัวละคร<br>• <b class="bone">ห้องภาพ</b> เก็บทุกภาพและฉากที่เคยเห็น'],
 };
 const TIPQ = [];
@@ -1129,7 +1135,7 @@ async function townStory() {
     [() => f.tiger && !f.tigerHome, async () => { f.tigerHome = 1; await vn(STORY_TIGER_HOME()); tipLater('unlockOnsen'); }],
     [() => f.tigerHome && S.beaten.includes('prison') && !f.dave, async () => { f.dave = 1; join('dave'); await vn(STORY_DAVE()); }],
     [() => f.jayArrow && !f.jay, async () => { f.jay = 1; f.jayProg = p; join('jay'); await vn(STORY_JAY()); }],
-    [() => f.jay && !f.gate && p >= (f.jayProg || 0) + 2, async () => { f.gate = 1; await vn(STORY_GATE()); S.recruits = ['non', ...S.recruits.filter(x => x !== 'non')].slice(0, 3); tipLater('unlock2'); }],
+    [() => f.jay && !f.gate && p >= (f.jayProg || 0) + 2, async () => { f.gate = 1; await vn(STORY_GATE()); if (!CORE_ONLY) S.recruits = ['non', ...S.recruits.filter(x => x !== 'non')].slice(0, 3); tipLater('unlock2'); }],
     [() => f.gate && S.beaten.includes('forge') && !f.bonds, async () => { f.bonds = 1; await scene(storyBeat(3)); tipLater('unlock3'); }],
   ];
   let played = false;
@@ -1170,7 +1176,7 @@ function heroCard(h, extra = '') {
   const busy = h.busy === S.week; seeSpr(h.id, sprKey(h.cloth, h.clothMax));
   return `<div class="hcard ${busy ? 'off' : ''}" data-u="${h.uid}">${extra}<span class="lv">Lv${h.lvl}</span>
     <img class="px" src="${art(h.id, sprKey(h.cloth, h.clothMax))}" alt="">
-    <div class="nm">${h.name}</div><div class="cl">${CLS[h.tribe].n}${busy ? ' · พัก' : ''}</div>
+    <div class="nm">${h.name}</div><div class="cl">${CLS[h.tribe].n}${busy ? (h.down === S.week ? ' · บาดเจ็บ' : ' · พัก') : ''}</div>
     ${RUN && RUN.party.includes(h.uid) ? (st => `<div class="hc-hp"><div class="bar2"><i style="width:${Math.round(h.hp / st.hpMax * 100)}%;background:${h.dd ? '#7a1010' : '#c0392b'}"></i></div><span>${h.dd ? 'ปางตาย' : `HP ${h.hp}/${st.hpMax}`} · ผ้า ${'▮'.repeat(h.cloth)}${'▯'.repeat(h.clothMax - h.cloth)}</span></div>`)(hStats(h)) : ''}
     <div class="bar2"><i style="width:${h.fade / 2}%;background:var(--fade)"></i></div>${fadeTag(h)}</div>`;
 }
@@ -1450,7 +1456,7 @@ function help() {
     <div><b class="bone">แถว</b> ทีมยืนเรียงแถว 1-3 (แถว 1 ใกล้ศัตรูที่สุด) ท่าแต่ละท่าใช้ได้เฉพาะบางแถว และตีได้เฉพาะบางแถว ดูช่องขาว/แดงใต้ชื่อท่า</div>
     <div><b class="fade-t">ความหลงลืม</b> เพิ่มเมื่อเจอเรื่องโหด ถึง 100 จะ <b>หลงทาง</b> หรือบางทีก็ <b>ใจแกร่ง</b> ถ้าถึง 200 หัวใจจะทรุด</div>
     <div><b class="bone">เสื้อผ้า = เกราะ</b> แต่ละชั้นช่วยกันดาเมจ ถูกถอดหมดจะแรงขึ้น 25% แต่ความหลงลืมเพิ่มทุกเทิร์น</div>
-    <div><b class="red-t">ปางตาย</b> HP หมดยังไม่ตาย แต่ถ้าโดนซ้ำอาจถูกหอกลืนไปตลอดกาล</div>
+    <div><b class="red-t">ปางตาย</b> HP หมดยังไม่ตาย แต่ถ้าโดนซ้ำจะล้มลง ต้องพักหนึ่งสัปดาห์</div>
     <div><b class="bone">แสงตะเกียง</b> ลดลงทุกก้าว ยิ่งมืด ศัตรูยิ่งโหด แต่ทองก็มากขึ้น</div>
     <div><b class="bone">แคมป์</b> ผ่าน 3 ห้องแล้วตั้งแคมป์ได้ 1 ครั้ง นวด แช่น้ำ นอนกอด หรือใช้ค่ำคืนกับคุณ</div>
     <div><b class="hearts">ความสนิท</b> ครบ ♥♥♥ ปลดล็อกค่ำคืนพิเศษ · คนที่ไปด้วยกันบ่อยเป็นคู่หู ยืนติดกันแรงขึ้น</div>
@@ -1460,7 +1466,7 @@ function help() {
 }
 $('#bHelp').onclick = help;
 $('#bMenu').onclick = async () => {
-  const i = await ask('เมนู', `ชั้นที่ปลดปล่อยแล้ว ${S.beaten.length}/4 · ปลดปล่อยหนุ่มแล้ว ${S.freed} คน · สุสาน ${S.dead.length} ชื่อ${S.dead.length ? '<br><span class="dim">' + S.dead.map(d => d.name).join(', ') + '</span>' : ''}`,
+  const i = await ask('เมนู', `ชั้นที่ปลดปล่อยแล้ว ${S.beaten.length}/4 · ปลดปล่อยหนุ่มแล้ว ${S.freed} คน · ล้มในศึก ${S.dead.length} ครั้ง`,
     [{ t: 'ปิด' }, { t: 'เต็มจอ' }, { t: `เพลง: ${audioOn('music') ? 'เปิด' : 'ปิด'}` }, { t: `เสียงประกอบ: ${audioOn('sfx') ? 'เปิด' : 'ปิด'}` }, { t: 'ลบเซฟ เริ่มใหม่', cls: 'red' }]);
   if (i === 1) goFull();
   if (i === 2) { AUD.music = !audioOn('music'); audioSave(); MUS.cur = null; musicForScreen(); return $('#bMenu').onclick(); }
@@ -2247,11 +2253,15 @@ async function afterBattle(boss) {
   }
   if (boss) await victoryScene();
   for (const id of RUN.freedHunks.splice(0)) {
+    if (!CORE_ONLY) {
     if (MEET[id] && !S.roster.some(h => h.id === id) && S.roster.length < ROSTER_MAX) { S.freed++; await meetPainted(id); continue; }
     const d = BYID[id]; S.freed++;
     const full = S.roster.length >= ROSTER_MAX || S.roster.some(h => h.id === id);
     if (await ask('ได้สติแล้ว', `<img class="px" src="${art(id, 'B')}" style="width:80px;float:left;margin-right:10px">${d.name} หลุดจากมนต์สะกด "ขอบใจ... ขอไปกับพวกนายได้ไหม?"<br><span class="dim">${CLS[d.tribe].n}${full ? ' · ค่ายเต็มหรือมีคนนี้แล้ว' : ''}</span>`,
       [{ t: 'ให้เขากลับบ้าน' }, { t: 'รับเข้าค่าย', cls: 'red', dis: full }])) { const h = mkHero(d); h.cloth = 0; S.roster.push(h); }
+    continue; }
+    const d = BYID[id], lv = Math.max(1, AREAS.findIndex(a => a.id === RUN.area) + 1), gift = 40 * lv + R(0, 30); S.freed++; S.gold += gift;
+    await ask('ได้สติแล้ว', `<img class="px" src="${art(id, 'B')}" style="width:80px;float:left;margin-right:10px">${d.name} หลุดจากมนต์สะกด ลุกขึ้นยืนเซๆ "ขอบใจนะ... ฉันต้องกลับไปแล้ว แต่รับนี่ไว้ก่อน"<br><b class="bone">+${gift} ทอง</b>`, [{ t: 'ขอบใจ' }]);
   }
 }
 /* ---- meeting a painted man: the purple drains out, and he is not grateful yet ---- */
@@ -2270,7 +2280,7 @@ const MEET = {
 const castFree = id => !S.roster.some(h => h.id === id) && !S.dead.some(d => d.id === id);
 function placeCast(map, areaId) {
   // from the second descent on, a painted man waits in his zone; turning him away only delays him by a few descents
-  if ((S.prog || 0) < 1) return map;
+  if ((S.prog || 0) < 1 || CORE_ONLY) return map;
   const who = Object.keys(CAST).filter(id => CAST[id].zone === areaId && castFree(id) && (S.week || 0) >= ((S.castSkip || {})[id] || 0));
   if (!who.length || !chance(.85)) return map;
   const rs = Object.values(map.rooms).filter(r => !['entry', 'boss'].includes(r.t) && !r.done);
@@ -2324,7 +2334,7 @@ function runSummary(R) {
       <div class="body">
         <div class="sm-gold"><b>${gold(R.total)}</b> <span class="dim">เก็บได้ ${R.gold}${R.bonus ? ` · โบนัส ${R.bonus}` : ''}${R.mult > 1 ? ` · ระยะกลาง ×${R.mult}` : ''} · XP +${R.xp} ทุกคน</span></div>
         <div class="sm-grid">${R.ps.map(card).join('')}</div>
-        ${R.lost.length ? `<div class="sm-lost">${R.lost.map(n => `✝ ${n} <span class="dim">ไม่ได้กลับขึ้นมา</span>`).join('<br>')}</div>` : ''}
+        ${R.lost.length ? `<div class="sm-lost">${R.lost.map(n => `✝ ${n} <span class="dim">ล้มลง · พักหนึ่งสัปดาห์</span>`).join('<br>')}</div>` : ''}
       </div><div class="row"><button class="btn hi" id="smOk">กลับค่าย</button></div>`,
       b => b.querySelector('#smOk').onclick = () => { closeModal(); res(); });
     sfx(R.wipe ? 'dread' : 'coin');
@@ -2352,7 +2362,9 @@ function endRun(success, wipe) {
   const lost = RUN.lost.map(n => `<span class="red-t">✝ ${n}</span>`).join('<br>');
   const sum = { title: wipe ? 'ทีมถูกหอกลืนทั้งหมด' : success ? 'ภารกิจสำเร็จ' : 'ถอยกลับค่าย', area: area.n, gold: RUN.gold, bonus, mult: success ? mult : 1, total,
     xp: RUN.xp + (success ? 2 : 0), st: RUN.st || {}, ps: ps.map(h => ({ h, up: ups.includes(h) })), lost: RUN.lost.slice(), wipe, success };
-  S.week++; S.prog = (S.prog || 0) + 1; S.pendingStory = true; rollRecruits(); RUN = null; save();
+  S.week++; S.prog = (S.prog || 0) + 1; S.pendingStory = true; rollRecruits(); RUN = null;
+  if (!S.roster.some(h => h.busy !== S.week)) S.roster.forEach(h => { if (h.busy === S.week) { h.busy = 0; h.down = 0; } });   // never leave the camp with no one fit to go
+  save();
   const ending = success && area.id === 'casino' && S.beaten.length === AREAS.length;
   runSummary(sum).then(() => {
     renderTown();
@@ -2957,7 +2969,7 @@ function enemyGroup(area, boss) {
   const n = Math.min(ps, lv >= 2 ? R(2, 3) : chance(.5) ? 2 : 3), out = [];
   for (let i = 0; i < n; i++) out.push(mkEnemy(pick(area.pool), lv, false));
   if ((S.flags || {}).jay && chance(.45)) {        // random enthralled men only after the gate has been explained
-    const have = new Set(S.roster.map(h => h.id).concat(STORY_IDS, Object.keys(CAST), NPC_IDS)), cand = ROSTER.filter(r => r.tribe !== 'warden' && !have.has(r.id));
+    const have = new Set(S.roster.map(h => h.id).concat(STORY_IDS, Object.keys(CAST), NPC_IDS)), cand = ROSTER.filter(r => r.tribe !== 'warden' && !have.has(r.id) && !BAD_POSE.has(r.id));
     const own = cand.find(r => PAINT[r.id] && PAINT[r.id].area === area.id);
     out.splice(R(0, out.length), out.length >= Math.min(RANKS, ps) ? 1 : 0, mkThrall((own && chance(.6) ? own : pick(cand)).id, lv));
   }
@@ -3607,8 +3619,9 @@ function dealRaw(t, dmg, bleedTick) {
 function killHero(t) {
   t.dead = true; t.hp = 0; narr('death'); sfx('death'); sfx('heart'); blood(t, 24, true); shake();
   const el = unitEl(t); el.classList.add('dying'); setTimeout(() => el.classList.add('gone'), 700);
-  const h = t.ref; S.dead.push({ id: h.id, name: h.name, week: S.week });
-  S.roster = S.roster.filter(x => x !== h); RUN.party = RUN.party.filter(u => u !== h.uid); RUN.lost.push(h.name);
+  const h = t.ref; S.dead.push({ id: h.id, name: h.name, week: S.week });   // S.dead is now just the log of falls
+  h.busy = S.week + 1; h.down = S.week + 1; delete h.hp; delete h.dd;       // he sits out exactly the next expedition, then he is back
+  RUN.party = RUN.party.filter(u => u !== h.uid); RUN.lost.push(h.name);
   if (B.focusH === t) B.focusH = alive('h')[0];
   alive('h').forEach(a => addFade(a, 15, true));
   save(); renderUnits();
