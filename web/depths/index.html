@@ -516,6 +516,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .ci-bar{bottom:24%;z-index:2}.ci-bar i{background:#ffd88a}
 .ci-flash{position:absolute;inset:0;z-index:3;background:#fff;pointer-events:none;animation:ateflash .45s ease-out forwards}
 .cutin .az-h{z-index:4}
+.arc{display:flex;gap:9px;align-items:center;padding:7px 9px;border:1px solid #ffffff22;border-radius:8px;background:#ffffff0a;cursor:pointer;margin:4px 0}
+.arc.on{border-color:#e8c27a;background:#e8c27a1a}.arc.r2{border-left:3px solid #9fd6ff}.arc.r3{border-left:3px solid #ffd88a;background:linear-gradient(90deg,#ffd88a18,transparent)}
+.arc-i{flex:0 0 38px;height:38px;display:flex;align-items:center;justify-content:center}.arc-i svg{width:30px;height:30px}.arc-i img{width:38px;height:38px;object-fit:contain}
+.arc-t{font-size:13px;line-height:1.35}.arc-s{color:#ffd88a;font-size:11px}.arc-l{color:#9fe0a8;font-size:11px}
+.arc.empty{cursor:default;opacity:.5;justify-content:center}
 .ci-n{position:absolute;right:10%;top:50%;transform:translateY(-50%) skewX(10deg);font:900 clamp(22px,4vw,40px)/1 var(--hd,serif);color:#fff3df;text-shadow:0 3px 0 #000,0 0 18px #ff5a1a88;letter-spacing:.04em}
 #grade{position:absolute;inset:0;z-index:30;pointer-events:none}
 #grade::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0e1a66,transparent 38%,transparent 66%,#1a050566);mix-blend-mode:multiply;transition:opacity 1s}
@@ -986,7 +991,7 @@ const ROSTER_MAX = 9;
 /* ---------------- save state ---------------- */
 let S = null;
 function save() { try { localStorage.setItem('baraDepths1', JSON.stringify(S)); } catch (e) {} }
-function norm(s) { s.seen = s.seen || { spr: {}, cg: [] }; if (!s.flags) s.flags = { tiger: 1, tigerHome: 1, dave: 1, jayArrow: 1, jay: 1, tailor: 1, gate: 1, bonds: 1, fs1: 1, fs2: 1, jayStage: 3 }; s.seenI = s.seenI || []; if (s.prog == null) { s.prog = 3; s.tips = { town0: 1, embark: 1, explore: 1, battle: 1, skill: 1, unlock1: 1, unlock2: 1, unlock3: 1, story1: 1, story2: 1, story3: 1 }; } s.roster = s.roster.filter(h => BYID[h.id]); if (!s.roster.length) s.roster = [mkHero(BYID.ben)]; s.roster.forEach(h => { h.love = h.love || 0; h.bond = h.bond || {}; }); return s; }
+function norm(s) { s.seen = s.seen || { spr: {}, cg: [] }; if (!s.flags) s.flags = { tiger: 1, tigerHome: 1, dave: 1, jayArrow: 1, jay: 1, tailor: 1, gate: 1, bonds: 1, fs1: 1, fs2: 1, jayStage: 3 }; s.seenI = s.seenI || []; s.arts = s.arts || {}; s.artEq = (s.artEq || []).filter(id => s.arts[id]); s.pity = s.pity || 0; if (s.prog == null) { s.prog = 3; s.tips = { town0: 1, embark: 1, explore: 1, battle: 1, skill: 1, unlock1: 1, unlock2: 1, unlock3: 1, story1: 1, story2: 1, story3: 1 }; } s.roster = s.roster.filter(h => BYID[h.id]); if (!s.roster.length) s.roster = [mkHero(BYID.ben)]; s.roster.forEach(h => { h.love = h.love || 0; h.bond = h.bond || {}; }); return s; }
 function load() { try { const s = JSON.parse(localStorage.getItem('baraDepths1')); return s && s.v === 1 ? norm(s) : null; } catch (e) { return null; } }
 function mkHero(d) {
   const max = CAST[d.id] ? 3 : clamp(d.outfit, 1, 2);
@@ -1002,7 +1007,7 @@ function hStats(h) {
 }
 function newGame() {
   S = { v: 1, gold: 500, week: 1, roster: [mkHero(BYID.ben)], recruits: [], items: {},
-    tailor: 0, unlocked: 1, beaten: [], dead: [], freed: 0, seenHelp: false, seen: { spr: {}, cg: [] }, prog: 0, tips: {}, flags: {} };
+    tailor: 0, unlocked: 1, beaten: [], dead: [], arts: {}, artEq: [], pity: 0, freed: 0, seenHelp: false, seen: { spr: {}, cg: [] }, prog: 0, tips: {}, flags: {} };
   rollRecruits(); save();
 }
 /* The game is built around six heroes. Everyone else in the files is an enemy, a shopkeeper or a face for another game:
@@ -1151,7 +1156,7 @@ const BLD = [
   { id: 'bOnsen', hint: 'มีไอน้ำลอยมาจากหลังค่าย...', ic: 'steam', n: 'ออนเซ็น', d: 'คลายความหลงลืม · พัก 1 รอบ', req: 1 },
   { id: 'bTailor', hint: 'ห้องของลุงต้นยังลงกลอนอยู่', ic: 'needle', n: 'ร้านตัดเสื้อ', d: 'ซ่อมเสื้อผ้า · ผ้าเหนียว', req: 1 },
   { id: 'bGym', hint: 'ลานหลังค่ายรกร้าง ไม่มีใครใช้', ic: 'gym', n: 'ยิม', d: 'อัปเกรดพลังโจมตี', req: 2 },
-  { id: 'bGate', hint: 'ประตูหินเงียบสนิท ยังไม่ตื่น', ic: 'door', n: 'ประตูมิติ', d: 'รับหนุ่มใหม่เข้าค่าย', req: 2 },
+  { id: 'bGate', hint: 'ประตูหินเงียบสนิท ยังไม่ตื่น', ic: 'door', n: 'ประตูมิติ', d: 'สุ่มของถาวร ติดตัวทุกรัน', req: 2 },
   { id: 'bBonds', hint: 'ยังไม่มีใครเปิดใจ...', ic: 'heart', n: 'ความสัมพันธ์', d: 'ความสนิท · คู่หู', req: 3 },
   { id: 'bGallery', hint: 'ห้องเก็บของปิดตาย', ic: 'frame', n: 'ห้องภาพ', d: 'ภาพและฉากที่ปลดล็อก', req: 3 },
   { id: 'bHelp', ic: 'book', n: 'วิธีเล่น', d: 'กฎของหอ' },
@@ -1439,16 +1444,30 @@ async function trainSkills(h) {
 }
 $('#bGate').onclick = async () => {
   await npcMeet('gate');
-  const full = S.roster.length >= ROSTER_MAX;
   const gp = [1, 2, 3][S.week % 3]; seeCG(`../art/paint/singh_${gp}.webp`);
-  modal(`<h3>ประตูมิติ</h3><div class="tl-wrap" style="flex:none"><div class="tl-art" style="flex:0 0 14%;min-height:90px;background-image:url(../art/paint/singh_${gp}.webp)"></div><div class="tl-r">${npcHead('gate', S.recruits.length)}</div></div><div class="dim">วาเอลดึงชายจากหลายยุคมาที่หอทุกสัปดาห์ · รับเข้าค่ายฟรี ${full ? '<span class="red-t">(ค่ายเต็ม)</span>' : ''}</div>
-    <div class="body"><div class="rgrid">${S.recruits.map(id => { const h = mkHero(BYID[id]); h.uid = id; return heroCard(h); }).join('') || '<p class="dim">สัปดาห์นี้ไม่มีใครมาแล้ว</p>'}</div></div>
+  const owned = ARTIFACTS.filter(a => artLv(a.id)).sort((a, b) => b.r - a.r), eq = S.artEq.map(id => ABY[id]).filter(Boolean);
+  modal(`<h3>ประตูมิติ</h3><div class="tl-wrap" style="flex:none"><div class="tl-art" style="flex:0 0 14%;min-height:90px;background-image:url(../art/paint/singh_${gp}.webp)"></div><div class="tl-r">${npcHead('gate', 0)}</div></div>
+    <div class="dim">วาเอลดึงของจากหลายยุคมาที่หอ · สุ่มได้ของถาวร ซ้ำแล้วเลเวลอัป · ติดตัวไปทุกรันได้ ${ART_SLOTS} ชิ้น · รับประกัน ★★★ ในอีก ${ART_PITY - (S.pity || 0)} ครั้ง</div>
+    <div class="row"><button class="btn red" id="aP1" ${S.gold < ART_COST ? 'disabled' : ''}>สุ่ม 1 ครั้ง · ${ART_COST} ทอง</button><button class="btn red" id="aP10" ${S.gold < ART_COST10 ? 'disabled' : ''}>สุ่ม 10 ครั้ง · ${ART_COST10} ทอง</button><span class="chip">${gold(S.gold)}</span></div>
+    <div class="body"><b class="bone">ที่ติดตัว (${eq.length}/${ART_SLOTS})</b>${eq.map(a => artCard(a, artLv(a.id), 'on')).join('') || '<div class="arc empty">ยังไม่ได้เลือก · แตะของด้านล่างเพื่อใส่</div>'}
+      <b class="bone">คลัง (${owned.length}/${ARTIFACTS.length})</b>${owned.map(a => artCard(a, artLv(a.id), S.artEq.includes(a.id) ? 'on' : '')).join('') || '<div class="arc empty">ยังไม่มีของ · ลองสุ่มดู</div>'}</div>
     <div class="row"><button class="btn red" data-close>ปิด</button></div>`,
-  b => b.querySelectorAll('.hcard').forEach(el => el.onclick = async () => {
-    const d = BYID[el.dataset.u];
-    if (!await ask(d.name, `${CLS[d.tribe].n} · พลัง ${d.pow} · อึด ${d.grit}<br><span class="dim">${kit(d).map(s => s.n).join(' · ')}</span>`, [{ t: 'ไม่ล่ะ' }, { t: 'รับเข้าค่าย', cls: 'red', dis: full }])) return;
-    S.roster.push(mkHero(d)); npcAff('gate'); S.recruits = S.recruits.filter(x => x !== d.id); sfx('coin'); save(); renderTown(); $('#bGate').onclick();
-  }));
+  b => {
+    b.querySelectorAll('.body .arc[data-a]').forEach(el => el.onclick = () => {
+      const id = el.dataset.a, i = S.artEq.indexOf(id);
+      if (i >= 0) S.artEq.splice(i, 1); else if (S.artEq.length < ART_SLOTS) S.artEq.push(id); else { sfx('hit'); return; }
+      sfx('coin'); save(); $('#bGate').onclick();
+    });
+    const pull = n => async () => {
+      const cost = n === 10 ? ART_COST10 : ART_COST; if (S.gold < cost) return;
+      S.gold -= cost; const got = []; for (let i = 0; i < n; i++) got.push(artPull());
+      if (n === 10 && !got.some(g => g.r >= 2)) { const g = got[9], a = pick(ARTIFACTS.filter(x => x.r === 2)), had = artLv(a.id); S.arts[a.id] = Math.min(ART_LVMAX, had + 1); got[9] = { a, r: 2, isNew: !had, lv: S.arts[a.id], maxed: had >= ART_LVMAX }; }   // ten pulls always hold a 2-star
+      save(); sfx('heart'); renderTown();
+      await ask('ประตูเปิดแล้ว', got.sort((x, y) => y.r - x.r).map(g => artCard(g.a, g.lv).replace('class="arc', `class="arc${g.isNew ? ' on' : ''}`).replace('</b>', `</b>${g.isNew ? ' <span class="red-t">NEW</span>' : g.maxed ? ' <span class="dim">เต็ม</span>' : ' <span class="arc-l">เลเวลอัป</span>'}`)).join(''), [{ t: 'ต่อ' }]);
+      $('#bGate').onclick();
+    };
+    const p1 = $('#aP1'), p10 = $('#aP10'); if (p1) p1.onclick = pull(1); if (p10) p10.onclick = pull(10);
+  });
 };
 function help() {
   modal(`<h3>กฎของหอ</h3><div class="body" style="line-height:1.55">
@@ -1601,7 +1620,7 @@ const runDone = () => RUN.bossDown || (RUN.goal === 'explore' && roomsDone() >= 
 function startRun(areaId, len, party, items) {
   const area = AREAS.find(a => a.id === areaId);
   party.forEach(h => { h.hp = hStats(h).hpMax; h.dd = false; h.runs++; preArt(h, ['crit', 'tear']); });
-  RUN = { area: areaId, len, party: party.map(h => h.uid), items, light: 100, gold: 0, steps: 0, map: placeCast(genMap(len === 'med' ? 9 : 6), areaId), bossDown: false, freedHunks: [], xp: 0, lost: [], battles: 0, safe: (S.prog || 0) < 2, goal: bossOpen(areaId) ? 'boss' : 'explore' };
+  RUN = { area: areaId, len, afx: artFxTable(), party: party.map(h => h.uid), items, light: 100, gold: 0, steps: 0, map: placeCast(genMap(len === 'med' ? 9 : 6), areaId), bossDown: false, freedHunks: [], xp: 0, lost: [], battles: 0, safe: (S.prog || 0) < 2, goal: bossOpen(areaId) ? 'boss' : 'explore' };
   $('#xBg').style.backgroundImage = `url(../art/bg/${area.bg}.png)`; $('#bBg').style.backgroundImage = `url(../art/bg/battle_${area.id}.webp)`; $('#bBg').classList.add('paint');
   $('#xParty').dataset.sig = '';
   show('explore'); narr('enter'); renderExplore(); tip('explore');
@@ -1662,11 +1681,53 @@ const RELICS = [
 const RBY = Object.fromEntries(RELICS.map(r => [r.id, r]));
 const relSets = () => { const c = {}; ((RUN && RUN.relics) || []).forEach(id => { const r = RBY[id]; if (r) c[r.set] = (c[r.set] || 0) + 1; }); return c; };
 function rel(k) {
-  if (!RUN || !RUN.relics || !RUN.relics.length) return 0;
-  let v = 0; RUN.relics.forEach(id => { const r = RBY[id]; if (r && r.fx[k]) v += r.fx[k]; });
+  if (!RUN) return 0;
+  const av = (RUN.afx && RUN.afx[k]) || 0;
+  if (!RUN.relics || !RUN.relics.length) return av;
+  let v = av; RUN.relics.forEach(id => { const r = RBY[id]; if (r && r.fx[k]) v += r.fx[k]; });
   Object.entries(relSets()).forEach(([st, n]) => [2, 3].forEach(t => { if (n >= t) { const f = RSET[st].b[t][0]; if (f[k]) v += f[k]; } }));
   return v;
 }
+/* ======================== ARTIFACTS (permanent) ========================
+   Pulled at the gate with gold, kept for good. A duplicate raises the level (max 5, +20% of its effect per level).
+   Up to 3 are equipped for every run and add to rel() like a relic would. Rarity 1-3.
+   PLACEHOLDER POOL: names and effects stand in until the painted artifact set is dropped in; give an entry an `img`
+   (../art/arts/<id>.webp) and the card shows it instead of the icon. */
+const ART_COST = 400, ART_COST10 = 3600, ART_PITY = 30, ART_SLOTS = 3, ART_LVMAX = 5;
+const ARTIFACTS = [
+  { id: 'a_coin',  r: 1, ic: 'coin',   n: 'เหรียญทองเก่า',      d: 'ทองจากการต่อสู้ +10%',                fx: { gold: .10 } },
+  { id: 'a_hide',  r: 1, ic: 'shield', n: 'ผ้ายันต์คุ้มกาย',    d: 'เกราะ +3%',                           fx: { prot: .03 } },
+  { id: 'a_plume', r: 1, ic: 'swirl',  n: 'ขนนกเบา',            d: 'หลบ +3',                              fx: { dodge: 3 } },
+  { id: 'a_flint', r: 1, ic: 'dagger', n: 'เศษหินคม',           d: 'คริ +3%',                             fx: { crit: 3 } },
+  { id: 'a_lamp',  r: 1, ic: 'torch',  n: 'ตะเกียงจิ๋ว',        d: 'แสงลดช้าลง 15%',                      fx: { lightSave: .15 } },
+  { id: 'a_bead',  r: 1, ic: 'moon',   n: 'ลูกปัดสงบ',          d: 'ความหลงลืมขึ้นช้าลง 12%',             fx: { calm: .12 } },
+  { id: 'a_pin',   r: 2, ic: 'drop',   n: 'เข็มสนิมเงิน',       d: 'ตีโดน 15% ทำเลือดออก',                fx: { bleedP: .15 } },
+  { id: 'a_bell',  r: 2, ic: 'stun',   n: 'ระฆังลูกเล็ก',       d: 'ตีโดน 8% ทำมึน',                      fx: { stunP: .08 } },
+  { id: 'a_book',  r: 2, ic: 'book',   n: 'สมุดหนังเก่า',       d: 'XP จบรัน +1',                         fx: { xp: 1 } },
+  { id: 'a_herb',  r: 2, ic: 'cross',  n: 'ผ้าพันแผลมนต์',      d: 'จบการต่อสู้ ทุกคนฟื้น HP 2',          fx: { postHeal: 2 } },
+  { id: 'a_drum',  r: 3, ic: 'swirl',  n: 'กลองศึกทองคำ',       d: 'เริ่มสู้ด้วยคอมโบ 2 · คอมโบแรงขึ้น',  fx: { comboStart: 2, combo: .01 } },
+  { id: 'a_flame', r: 3, ic: 'flex',   n: 'เปลวไฟนิรันดร์',     d: 'คริ +4% · คริแรงขึ้น +30%',           fx: { crit: 4, critDmg: .3 } },
+  { id: 'a_loin',  r: 3, ic: 'heart',  n: 'ผ้าเตี่ยวทองคำ',     d: 'ทีมเราที่เปลือยพลัง +20%',            fx: { bareDmg: .20 } },
+];
+const ABY = Object.fromEntries(ARTIFACTS.map(a => [a.id, a]));
+const ART_ODDS = { 1: .70, 2: .25, 3: .05 };
+const ART_INT = new Set(['xp', 'postHeal', 'comboStart', 'dodge', 'crit', 'acc', 'killGold', 'postFade']);
+const artLv = id => (S.arts || {})[id] || 0;
+function artFxTable() {     // what the equipped artifacts add, by key, scaled by level
+  const t = {};
+  ((S && S.artEq) || []).forEach(id => { const a = ABY[id], lv = artLv(id); if (!a || !lv) return;
+    Object.entries(a.fx).forEach(([k, v]) => { const x = v * (1 + .2 * (lv - 1)); t[k] = (t[k] || 0) + (ART_INT.has(k) ? Math.round(x) : x); }); });
+  return t;
+}
+function artPull() {        // one pull: rarity by odds, 3-star guaranteed when the pity counter runs out
+  S.pity = (S.pity || 0) + 1;
+  let r = S.pity >= ART_PITY ? 3 : (x => x < ART_ODDS[3] ? 3 : x < ART_ODDS[3] + ART_ODDS[2] ? 2 : 1)(Math.random());
+  if (r === 3) S.pity = 0;
+  const a = pick(ARTIFACTS.filter(x => x.r === r)), had = artLv(a.id);
+  S.arts[a.id] = Math.min(ART_LVMAX, had + 1);
+  return { a, r, isNew: !had, lv: S.arts[a.id], maxed: had >= ART_LVMAX };
+}
+const artCard = (a, lv, cls = '') => `<div class="arc r${a.r} ${cls}" data-a="${a.id}"><div class="arc-i">${a.img ? `<img src="${a.img}" alt="">` : I(a.ic)}</div><div class="arc-t"><b>${a.n}</b> <span class="arc-s">${'★'.repeat(a.r)}</span>${lv ? ` <span class="arc-l">Lv${lv}</span>` : ''}<div class="dim">${a.d}</div></div></div>`;
 const relIcon = (r, cls = '') => `<span class="rl ${cls}" style="--rc:${RSET[r.set].c}">${I(RSET[r.set].ic)}</span>`;
 async function relicPick(boss) {
   if (!RUN || RUN.spar) return;
