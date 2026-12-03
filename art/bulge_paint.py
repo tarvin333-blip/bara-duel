@@ -8,8 +8,12 @@ paint keeps its own colour, fabric grain and line work -- nothing is painted
 on top. The ellipse is kept clear of waistbands and seams so they stay
 straight; the only hand-tuned numbers are in SPEC below.
 
-    python3 bulge_paint.py            # preview strengths, writes nothing
-    python3 bulge_paint.py --write    # apply to web/art/paint/
+    python3 bulge_paint.py                      # list what is recorded, writes nothing
+    python3 bulge_paint.py --write ben_art1 ... # apply to the named files
+
+The warp is NOT idempotent: running it twice over the same file bulges it
+twice. That is why --write takes explicit names and never does the whole
+table -- SPEC is the record of what each file was given, not a to-do list.
 """
 import sys, os
 import numpy as np
@@ -26,6 +30,11 @@ SPEC = {
     'tiger_g4': (.408, .692, .056, .050, .26, .17, .11),   # lying on the bed
     'tiger_g5': (.278, .682, .052, .055, .28, .18, .12),   # lying, three-quarter
     'tiger_n1': (.510, .600, .042, .052, .28, .16, .11),   # the hand wrap hanging over him
+    # Ben lives in stiff denim, so his swell is softer than cloth that clings
+    'ben_art1':  (.470, .496, .050, .044, .23, .16, .11),  # standing, hand in pocket
+    'ben_art2':  (.500, .496, .050, .044, .23, .16, .11),  # standing, arms crossed
+    'ben_art3':  (.468, .586, .050, .044, .23, .16, .11),  # perched on the stool
+    'ben_art4':  (.546, .546, .054, .046, .23, .16, .11),  # sunk in the armchair
 }
 
 def bulge(im, cx, cy, rx, ry, amt=.26, shade=.17, lift=.11):
@@ -51,11 +60,16 @@ def bulge(im, cx, cy, rx, ry, amt=.26, shade=.17, lift=.11):
     return Image.fromarray(out.astype(np.uint8), im.mode)
 
 if __name__ == '__main__':
-    write = '--write' in sys.argv
-    for name, p in SPEC.items():
+    args = [a for a in sys.argv[1:] if not a.startswith('-')]
+    if '--write' not in sys.argv:
+        for name, p in SPEC.items():
+            print('%-12s cx=%.3f cy=%.3f rx=%.3f ry=%.3f amt=%.2f' % ((name,) + p[:5]))
+        print('\nnothing written; pass --write and the names to apply')
+        sys.exit()
+    if not args:
+        sys.exit('--write needs file names: the warp is not idempotent')
+    for name in args:
         f = os.path.join(ART, name + '.webp')
         im = Image.open(f).convert('RGB')
-        b = bulge(im, *p)
-        if write:
-            b.save(f, 'WEBP', quality=90, method=6)
-        print(('wrote ' if write else 'ok    ') + name, im.size)
+        bulge(im, *SPEC[name]).save(f, 'WEBP', quality=90, method=6)
+        print('wrote', name, im.size)
