@@ -992,7 +992,7 @@ const ROSTER_MAX = 9;
 /* ---------------- save state ---------------- */
 let S = null;
 function save() { try { localStorage.setItem('baraDepths1', JSON.stringify(S)); } catch (e) {} }
-function norm(s) { s.seen = s.seen || { spr: {}, cg: [] }; if (!s.flags) s.flags = { tiger: 1, tigerHome: 1, dave: 1, jayArrow: 1, jay: 1, tailor: 1, gate: 1, bonds: 1, fs1: 1, fs2: 1, jayStage: 3 }; s.seenI = s.seenI || []; s.arts = s.arts || {}; s.artEq = (s.artEq || []).filter(id => s.arts[id]); s.pity = s.pity || 0; if (s.prog == null) { s.prog = 3; s.tips = { town0: 1, embark: 1, explore: 1, battle: 1, skill: 1, unlock1: 1, unlock2: 1, unlock3: 1, story1: 1, story2: 1, story3: 1 }; } s.roster = s.roster.filter(h => BYID[h.id]); if (!s.roster.length) s.roster = [mkHero(BYID.ben)]; s.roster.forEach(h => { h.love = h.love || 0; h.bond = h.bond || {}; }); return s; }
+function norm(s) { if (s.roster) { const keep = ['ben', 'tiger', 'jay', 'dave', 'ming', 'singh']; const out = s.roster.filter(h => !keep.includes(h.id)); if (out.length) { s.bench = (s.bench || []).concat(out); s.roster = s.roster.filter(h => keep.includes(h.id)); } }   /* six-hero game: other recruits are shelved in s.bench, not deleted */ s.seen = s.seen || { spr: {}, cg: [] }; if (!s.flags) s.flags = { tiger: 1, tigerHome: 1, dave: 1, jayArrow: 1, jay: 1, tailor: 1, gate: 1, bonds: 1, fs1: 1, fs2: 1, jayStage: 3 }; s.seenI = s.seenI || []; s.arts = s.arts || {}; s.artEq = (s.artEq || []).filter(id => s.arts[id]); s.pity = s.pity || 0; if (s.prog == null) { s.prog = 3; s.tips = { town0: 1, embark: 1, explore: 1, battle: 1, skill: 1, unlock1: 1, unlock2: 1, unlock3: 1, story1: 1, story2: 1, story3: 1 }; } s.roster = s.roster.filter(h => BYID[h.id]); if (!s.roster.length) s.roster = [mkHero(BYID.ben)]; s.roster.forEach(h => { h.love = h.love || 0; h.bond = h.bond || {}; }); return s; }
 function load() { try { const s = JSON.parse(localStorage.getItem('baraDepths1')); return s && s.v === 1 ? norm(s) : null; } catch (e) { return null; } }
 function mkHero(d) {
   const max = CAST[d.id] ? 3 : clamp(d.outfit, 1, 2);
@@ -1318,7 +1318,7 @@ function npcNext(key) {
   const n = NPC[key], st = npcSt(key), A = ARC[key]; if (!A) return null;
   if (st.stage === 0 && st.aff >= 2) return { k: 'talk', t: `${n.nm}มีเรื่องอยากคุย` };
   if (st.stage === 1 && st.aff >= 4 && (S.prog || 0) >= 2) return { k: 'spar', t: `${n.nm}ท้าประลอง` };
-  if (st.stage === 2 && !S.roster.some(h => h.id === n.id)) return { k: 'join', t: `${n.nm}อยากลงไปด้วย` };
+  if (st.stage === 2 && (!CORE_ONLY || CORE.includes(n.id)) && !S.roster.some(h => h.id === n.id)) return { k: 'join', t: `${n.nm}อยากลงไปด้วย` };
   return null;
 }
 function npcEvBtn(key) { const e = npcNext(key); return e ? `<button class="btn hi npc-ev" data-k="${key}">${I('ask')} ${e.t}</button>` : ''; }
