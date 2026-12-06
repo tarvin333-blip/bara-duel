@@ -1302,7 +1302,7 @@ function heroSheet(h) {
         <div class="hs-xp"><div class="bar2"><i style="width:${xpPct}%;background:var(--bone)"></i></div><span class="dim">${nextXp ? `XP ${h.xp}/${nextXp}` : 'XP สูงสุด'}</span></div>
         <div class="hs-m"><span class="fade-t">หลงลืม ${h.fade}/200</span><span>สนิทกับคุณ <span class="hearts">${heartStr(hearts(h))}</span></span><span>นิสัย <b class="bone">${t.n}</b> <span class="dim">${t.d}</span></span></div>
         <div class="hs-sk">${kit(h).map(s => `<div class="hs-c${s.sig ? ' sig' : ''}">${I(s.ic)}<div><div class="hs-cn"><b>${s.n}</b>${s.tier ? ` <span class="tier">${'◆'.repeat(s.tier)}</span>` : ''}</div>${pips(s.use, s.tgt)}<div class="hs-cd">${s.d}</div></div></div>`).join('')}</div>
-        ${bonds.length ? `<div class="hs-b"><b class="bone">คู่หู</b> ${bonds.map(o => `${o.name} <span class="hearts">${heartStr(bondLv(h, o))}</span>`).join(' · ')} <span class="dim">· ยืนติดกันแรงขึ้น</span></div>` : ''}
+        ${bonds.length ? `<div class="hs-b"><b class="bone">คู่หู</b> ${bonds.map(o => `${o.name} <span class="hearts">${heartStr(bondLv(h, o))}</span> ${duoDesc(h, o)}`).join('<br>')} <span class="dim">· ยืนติดกันแรงขึ้น</span></div>` : ''}
       </div></div>
     <div class="row hs-row"><button class="btn hs-dis" id="mDis">ไล่ออก</button><span class="dim hs-note">ออกสำรวจ ${h.runs} · ล้ม ${h.kills} · ช่องขาว = แถวที่ยืนใช้ได้ · แดง = แถวที่ตีได้</span>${hearts(h) >= 3 && LOVE[h.id] ? `<button class="btn hi" id="mLove" ${h.busy === S.week ? 'disabled' : ''}>${I('moon')} ค่ำคืนพิเศษ</button>` : ''}<button class="btn red hs-close" data-close>ปิด</button></div>`,
   b => {
@@ -3163,7 +3163,7 @@ function rankOf(u) { let r = 1; for (const x of line(u.side)) { if (x === u) ret
 const occ = u => { const r = rankOf(u); return Array.from({ length: sizeOf(u) }, (_, i) => r + i); };
 const hasFx = (u, k) => u.fx.find(f => f.k === k);
 const fxSum = (u, key) => u.fx.reduce((s, f) => s + (f[key] || 0), 0);
-function protOf(u) { return clamp(u.prot + u.cloth * (.07 + S.tailor * .05) + (hasFx(u, 'guarding') ? .2 : 0) + (u.side === 'h' ? rel('prot') : 0), 0, .75); }
+function protOf(u) { return clamp(u.prot + u.cloth * (.07 + S.tailor * .05) + (hasFx(u, 'guarding') ? .2 : 0) + (u.side === 'h' ? rel('prot') + duoV(u, 'lowProt', o => o.hp < o.hpMax * .5) + (hasFx(u, 'guarded') ? hasFx(u, 'guarded').gp || 0 : 0) : 0), 0, .75); }
 
 function battle(boss) {
   return new Promise(resolve => {
@@ -3379,9 +3379,9 @@ async function chargeUp(u, sk) {
   await sleep(650);
 }
 /* the hit counter: our hits chain until an enemy lands one on us */
-function combo(heroAtk) {
+function combo(heroAtk, u) {
   if (!B) return; if (!heroAtk) { if (rel('comboKeep') && !B.ckeep) { B.ckeep = 1; return; } B.combo = 0; const c = $('#comboN'); if (c) c.classList.remove('on'); return; }
-  B.combo = (B.combo || 0) + 1; if (B.combo < 2 || window.SPEED === 0) return;
+  B.combo = (B.combo || 0) + 1 + (u ? duoV(u, 'combo') : 0); if (B.combo < 2 || window.SPEED === 0) return;
   let c = $('#comboN'); if (!c) { c = document.createElement('div'); c.id = 'comboN'; $('#battle').appendChild(c); }
   c.innerHTML = `<b>${B.combo}</b><span>HIT</span>${B.combo >= 3 ? `<i>แรง +${Math.min(30, B.combo * 3)}%</i>` : ''}`;
   c.classList.remove('on', 'pop'); void c.offsetWidth; c.classList.add('on', 'pop');
@@ -3418,6 +3418,7 @@ async function finishBattle(res) {
   B.over = true; B.active = null; PI = null; drawSkills(); renderUnits();
   B.units.filter(u => u.side === 'h').forEach(u => { const h = u.ref; h.hp = Math.max(0, u.hp); h.dd = u.dd; h.cloth = u.cloth; delete h.blessed; });
   await sleep(500);
+  if (res === 'win') B.units.filter(u => u.side === 'h' && !u.dead).forEach(u => { const v = duoV(u, 'post'); if (v) addFadeQuiet(u.ref, -v); });
   if (res === 'win') { narr('win'); await banner('ชนะ'); }
   if (res === 'wipe') await banner('พ่ายแพ้', true);
   if (res === 'flee') await banner('หนีสำเร็จ');
@@ -3580,32 +3581,34 @@ async function useSkill(u, sk, t) {
 }
 function guardRedirect(t) { const g = hasFx(t, 'guarded'); if (!g) return t; return B.units.find(x => x.uid === g.by && !x.dead) || t; }
 async function applySkill(u, sk, t0) {
-  if (sk.guard) { u.fx.push({ k: 'guarding', t: sk.guard + 1 }); if (t0 !== u) t0.fx.push({ k: 'guarded', by: u.uid, t: sk.guard + 1 }); floater(t0, 'ปกป้อง', null, 's'); return; }
+  if (sk.guard) { const gt = sk.guard + (u.side === 'h' ? duoV(u, 'guardT') : 0), gp = u.side === 'h' ? duoV(u, 'guardedProt') : 0; u.fx.push({ k: 'guarding', t: gt + 1 }); if (t0 !== u) t0.fx.push({ k: 'guarded', by: u.uid, t: gt + 1, gp }); floater(t0, 'ปกป้อง', null, 's'); return; }
   if (sk.heal || sk.fadeHeal || sk.cure || sk.buff || sk.buffE) {
-    if (sk.heal) { if (t0 !== u) bark(t0, 'healed'); const v = Math.round(R(...sk.heal) * (1 + (u.side === 'h' ? rel('heal') : 0))); t0.hp = Math.min(t0.hpMax, t0.hp + v); if (t0.dd && t0.hp > 0) t0.dd = false; floater(t0, '+' + v, '#7fae8a'); sfx('heal'); }
-    if (sk.fadeHeal) addFade(t0, -sk.fadeHeal);
+    if (sk.heal) { if (t0 !== u) bark(t0, 'healed'); const hi = u.side === 'h' ? duoV(t0, 'healIn', o => o === u) : 0, hp2 = u.side === 'h' ? duoV(t0, 'healPlus', o => o === u) : 0, v = Math.round(R(...sk.heal) * (1 + (u.side === 'h' ? rel('heal') : 0) + hi)) + hp2; if (u.side === 'h') duoEach(u, 'healShare', (o, n, e) => { if (o !== t0 && !o.dead) { o.hp = Math.min(o.hpMax, o.hp + n); floater(o, '+' + n, '#7fae8a', 's'); addFade(o, -4, true); duoPop(o, e); } }); t0.hp = Math.min(t0.hpMax, t0.hp + v); if (t0.dd && t0.hp > 0) t0.dd = false; floater(t0, '+' + v, '#7fae8a'); sfx('heal'); }
+    if (sk.fadeHeal) addFade(t0, -Math.round(sk.fadeHeal * (1 + (u.side === 'h' ? duoV(t0, 'healIn', o => o === u) : 0))));
     if (sk.cure) t0.fx = t0.fx.filter(f => f.k !== 'bleed');
     if (sk.buff) { t0.fx.push({ k: 'buff', ...sk.buff, t: sk.buff.t + 1 }); floater(t0, 'บัฟ', null, 's'); kick(t0.uid, 14, 'pec'); }
     if (sk.buffE) { t0.fx.push({ k: 'buff', dmg: sk.buffE, t: 3 }); floater(t0, 'บัฟ', null, 's'); }
     if (sk.dmg == null) { renderUnits(); return; }
   }
   if (sk.dmg == null) return;
-  const t = u.side === 'e' && !sk.aoe ? guardRedirect(t0) : t0;
+  let t = u.side === 'e' && !sk.aoe ? guardRedirect(t0) : t0;
+  if (t !== t0 && t.side === 'h') alive('h').forEach(a => { if (a !== t) duoEach(a, 'guardBuff', (o, v, e) => { if (o === t) { a.fx.push({ k: 'buff', dmg: v, t: 3 }); duoPop(a, e); } }); });
+  if (t === t0 && u.side === 'e' && !sk.aoe && t.side === 'h') { const ip = duoPartners(t).filter(p => (p.e.fx[t.id] || {}).icept && chance(p.e.fx[t.id].icept[p.lv - 1]))[0]; if (ip) { t = ip.o; floater(t, 'รับแทน', '#ff9ec4', 's'); duoPop(t, ip.e); } }
   if (t !== t0 && unitEl(t)) unitEl(t).classList.add('fo');
   const lm = lightMod(), heroAtk = u.side === 'h';
-  const acc = (sk.acc || 88) + u.acc + fxSum(u, 'acc') + (heroAtk ? -lm * 2 + rel('acc') : lm * 2);
-  const rdg = t.side === 'h' ? rel('dodge') + (!t.cloth ? rel('bareDodge') : 0) : 0;
+  const acc = (sk.acc || 88) + u.acc + fxSum(u, 'acc') + (heroAtk ? -Math.max(0, lm - duoTeam('dark')) * 2 + rel('acc') + (sk.fadeSelf ? duoV(u, 'accGamble') : 0) : lm * 2 - (hasFx(u, 'weak') ? duoTeam('weakAcc') : 0));
+  const rdg = t.side === 'h' ? rel('dodge') + (!t.cloth ? rel('bareDodge') : 0) + duoV(t, 'dodge') : 0;
   if (!chance(clamp(acc - t.dodge - fxSum(t, 'dodge') - rdg, 8, 97) / 100)) { floater(t, 'หลบ', '#8b857a'); sfx('miss'); return; }
   if (t.corpse && !sk.dmg) return;
-  const crit = sk.dmg > 0 && (chance((u.crit + (sk.crit || 0) + (heroAtk ? rel('crit') : lm * 2)) / 100) || (heroAtk && rel('critStun') && hasFx(t, 'stun')));
+  const crit = sk.dmg > 0 && (chance((u.crit + (sk.crit || 0) + (heroAtk ? rel('crit') + (hasFx(t, 'stun') ? duoV(u, 'critStun') : 0) + (hasFx(t, 'mark') ? duoV(u, 'critMark') : 0) : lm * 2)) / 100) || (heroAtk && rel('critStun') && hasFx(t, 'stun')));
   let dmg = 0;
   if (sk.dmg > 0) {
     let mult = sk.dmg * (1 + fxSum(u, 'dmg') - (hasFx(u, 'weak') ? hasFx(u, 'weak').v : 0));
-    if (heroAtk) { if (!u.cloth) mult += .25 + (trait(u.ref).show ? .1 : 0); mult += (trait(u.ref).dmg || 0) + bondAdj(u) * .05 + rel('dmg'); }
+    if (heroAtk) { if (!u.cloth) mult += .25 + (trait(u.ref).show ? .1 : 0); mult += (trait(u.ref).dmg || 0) + rel('dmg') + duoV(u, 'lowDmg', o => o.hp < o.hpMax * .5) + (hasFx(t, 'mark') ? duoV(u, 'markDmg') : 0) + (t.hp < t.hpMax * .4 ? duoV(u, 'finish') : 0); }
     else { if (!u.cloth && u.warden) mult += .15; if (u.remember) mult -= .3; mult += lm * .06; }
     if (hasFx(t, 'mark')) mult += .35;
     if (heroAtk) {
-      mult += Math.min(.3 + rel('comboCap'), (B.combo || 0) * (.03 + rel('combo')));   // a chain of hits from our side hits harder
+      mult += Math.min(.3 + rel('comboCap') + duoV(u, 'comboCap'), (B.combo || 0) * (.03 + rel('combo')));   // a chain of hits from our side hits harder
       if (!t.cloth) mult += rel('dmgBare'); if (hasFx(t, 'bleed')) mult += rel('dmgBleed'); if (hasFx(t, 'stun')) mult += rel('dmgStun');
       if (!u.cloth) mult += rel('bareDmg'); if (RUN.light >= 60) mult += rel('dmgLight');
     }
@@ -3638,9 +3641,10 @@ async function applySkill(u, sk, t0) {
     sfx(crit ? 'crit' : B.kind === 'slash' ? 'slash' : 'hit');
     if (crit) { impactBurst(u, t, fxKind(sk)); B.crit = true; if (heroAtk) bark(u, 'crit'); else bark(t, 'hurt', true); zoomTo(t); shake(); redFlash(); slam('คริติคอล'); sfxSprite('crit', t, { fitW: 1.2 }); if (heroAtk) narr('crit'); }
     else if (dmg >= t.hpMax * .3) { shake(); bark(t, 'hurt'); }
-    floater(t, String(dmg), crit ? '#ff3b3b' : '#ece6d6', crit ? 'big' : ''); combo(heroAtk);
+    floater(t, String(dmg), crit ? '#ff3b3b' : '#ece6d6', crit ? 'big' : ''); combo(heroAtk, u);
     if (crit && t.side === 'h') addFade(t, 10);
     if (crit && heroAtk) alive('h').forEach(a => addFade(a, -3, true));
+    if (crit && heroAtk) { duoEach(u, 'critAcc', (o, v, e) => { o.fx.push({ k: 'buff', acc: v, t: 3 }); duoPop(o, e); }); const g = duoV(u, 'critGold'); if (g) { RUN.gold += g; floater(u, `+${g} ทอง`, '#f2d48a', 's'); } }
   }
   if (t.corpse) { if (dmg) dealRaw(t, dmg); renderUnits(); return; }
   if (parried) { if (dmg) dealRaw(t, dmg); renderUnits(); return; }   // a parried blow does not reach the clothes
@@ -3651,9 +3655,9 @@ async function applySkill(u, sk, t0) {
     if (rel('bleedP') && chance(rel('bleedP'))) { t.fx = t.fx.filter(f => f.k !== 'bleed'); t.fx.push({ k: 'bleed', v: 2, t: 3 }); floater(t, 'เลือดออก', '#ff3b3b', 's'); }
     if (rel('stunP') && chance(rel('stunP') - (t.boss ? .1 : 0)) && !hasFx(t, 'stun')) { t.fx.push({ k: 'stun' }); floater(t, 'มึน', '#e8c27a', 's'); sfx('stun'); stunFx(t); }
   }
-  if (sk.stun && chance(sk.stun - (t.boss ? .35 : 0))) { if (!hasFx(t, 'stun')) t.fx.push({ k: 'stun' }); floater(t, 'มึน', '#e8c27a', 's'); sfx('stun'); stunFx(t); }
+  if (sk.stun && chance(sk.stun + (heroAtk ? duoV(u, 'stun') : 0) - (t.boss ? .35 : 0))) { if (!hasFx(t, 'stun')) t.fx.push({ k: 'stun' }); floater(t, 'มึน', '#e8c27a', 's'); sfx('stun'); stunFx(t); }
   if (sk.bleed) { sfxSprite('bleed', t, { fitW: .45 }); t.fx = t.fx.filter(f => f.k !== 'bleed'); t.fx.push({ k: 'bleed', v: sk.bleed[0] + (u.side === 'e' ? Math.floor(AREAS.find(a => a.id === RUN.area).lv / 2) : 0), t: sk.bleed[1] }); floater(t, 'เลือดออก', '#ff3b3b', 's'); }
-  if (sk.mark) { t.fx = t.fx.filter(f => f.k !== 'mark'); t.fx.push({ k: 'mark', t: sk.mark + 1 }); floater(t, 'ติดเป้า', '#ff7a5a', 's'); }
+  if (sk.mark) { t.fx = t.fx.filter(f => f.k !== 'mark'); t.fx.push({ k: 'mark', t: sk.mark + 1 + (heroAtk ? duoV(u, 'markT') : 0) }); floater(t, 'ติดเป้า', '#ff7a5a', 's'); }
   if (sk.weak) { t.fx = t.fx.filter(f => f.k !== 'weak'); t.fx.push({ k: 'weak', v: sk.weak, t: 3 }); floater(t, 'อ่อนแรง', '#8b857a', 's'); }
   if (sk.fade && t.side === 'h') addFade(t, sk.fade + lm * 2);
   if (dmg) dealRaw(t, dmg);
@@ -3828,11 +3832,49 @@ const hearts = h => h.love >= 10 ? 3 : h.love >= 6 ? 2 : h.love >= 3 ? 1 : 0;
 const heartStr = n => '♥'.repeat(n) + '<span style="opacity:.25">' + '♥'.repeat(3 - n) + '</span>';
 function addBond(a, b, n) { a.bond[b.uid] = (a.bond[b.uid] || 0) + n; b.bond[a.uid] = (b.bond[a.uid] || 0) + n; }
 function bondLv(a, b) { const v = (a.bond || {})[b.uid] || 0; return v >= 10 ? 3 : v >= 6 ? 2 : v >= 3 ? 1 : 0; }
-function bondAdj(u) { const al = alive('h'), i = al.indexOf(u); return [al[i - 1], al[i + 1]].filter(Boolean).reduce((s, a) => s + bondLv(u.ref, a.ref), 0); }
+/* ---- duo perks: every pair of the six has its own effect, live while the two stand next to each other (value per ♥ level: [♥, ♥♥, ♥♥♥]).
+   fx owner = hero id (that man gets it), 'any' = both men, 'team' = the whole party while the pair is adjacent */
+const DUO = {
+  'ben|tiger': { n: 'ขวานเปิด หมัดปิด', d: 'เบนทำมึนง่ายขึ้น +10/15/20% · ไทเกอร์คริ +10/15/20% ใส่เป้าที่มึน', fx: { ben: { stun: [.10, .15, .20] }, tiger: { critStun: [10, 15, 20] } } },
+  'ben|jay': { n: 'ร่มไม้ใหญ่', d: 'เจหลบ +6/9/12 · เมื่อเจโดนโจมตี เบนมีโอกาส 15/25/35% เข้ารับแทน', fx: { jay: { dodge: [6, 9, 12], icept: [.15, .25, .35] } } },
+  'ben|dave': { n: 'พ่อสองคน', d: 'เมื่ออีกคน HP ต่ำกว่าครึ่ง: กันดาเมจ +10/15/20% และพลัง +10%', fx: { any: { lowProt: [.10, .15, .20], lowDmg: [.1, .1, .1] } } },
+  'ben|ming': { n: 'ฟืนต้มบ่อ', d: 'ท่าฮีลของหมิงใส่เบนแรงขึ้น +50% · จบศึกชนะ ลืมของทั้งคู่ −3/5/8', fx: { ben: { healIn: [.5, .5, .5] }, any: { post: [3, 5, 8] } } },
+  'ben|singh': { n: 'กำแพงสองชั้น', d: 'ท่าปกป้องของทั้งคู่นานขึ้น +1 รอบ · คนที่ถูกคุ้มครองกันดาเมจ +10/15/20%', fx: { any: { guardT: [1, 1, 1], guardedProt: [.10, .15, .20] } } },
+  'jay|tiger': { n: 'ตาเหยี่ยว หมัดเสือ', d: 'ไทเกอร์คริ +12/18/24% ใส่เป้าที่ติดเป้า · เมื่อไทเกอร์คริ เจแม่น +10 ต่ออีก 2 รอบ', fx: { tiger: { critMark: [12, 18, 24], critAcc: [10, 10, 10] } } },
+  'dave|tiger': { n: 'ยิงเปิดทาง ต่อยปิดเกม', d: 'ตีโดนนับคอมโบเพิ่ม +1 (♥♥♥ +2) · เพดานคอมโบ +10%', fx: { any: { combo: [1, 1, 2], comboCap: [.1, .1, .1] } } },
+  'ming|tiger': { n: 'เดิมพันข้างเวที', d: 'ไทเกอร์คริได้ทอง +3/5/8 · "หมดหน้าตัก" ของหมิงแม่น +8/12/16', fx: { tiger: { critGold: [3, 5, 8] }, ming: { accGamble: [8, 12, 16] } } },
+  'singh|tiger': { n: 'ผู้คุมกับนักโทษเก่า', d: 'เมื่อสิงห์รับแทนใคร ไทเกอร์พลัง +15/20/30% นาน 2 รอบ', fx: { tiger: { guardBuff: [.15, .20, .30] } } },
+  'dave|jay': { n: 'นักล่าสองรุ่น', d: 'ติดเป้านานขึ้น +1 รอบ · ตีเป้าที่ติดเป้าแรงขึ้นอีก +10/15/20%', fx: { any: { markT: [1, 1, 1], markDmg: [.10, .15, .20] } } },
+  'jay|ming': { n: 'ไพ่ในแขนเสื้อ', d: 'ทั้งคู่หลบ +5/8/10 · ศัตรูที่โดนอ่อนแรง (โกงไพ่) แม่น −10', fx: { any: { dodge: [5, 8, 10] }, team: { weakAcc: [10, 10, 10] } } },
+  'jay|singh': { n: 'เวรยามกลางคืน', d: 'ในที่มืด ทีมแม่นลดน้อยลง 1 ขั้น · เจคริ +15/20/25% ใส่เป้าที่ติดเป้า', fx: { team: { dark: [1, 1, 1] }, jay: { critMark: [15, 20, 25] } } },
+  'dave|ming': { n: 'วงเหล้าวงไพ่', d: 'เมื่อคนหนึ่งฮีลใคร อีกคนได้ HP +1/2/3 และลืม −4', fx: { any: { healShare: [1, 2, 3] } } },
+  'dave|singh': { n: 'ปิดคดี', d: 'เดฟทำดาเมจ +20/30/40% ใส่ศัตรูที่ HP ต่ำกว่า 40%', fx: { dave: { finish: [.20, .30, .40] } } },
+  'ming|singh': { n: 'ยี่สิบปีไม่ลืม', d: 'ลืมที่ทีมได้รับลด −10/15/20% · ไอน้ำร้อนของหมิงใส่สิงห์ฮีลเพิ่ม +2', fx: { team: { fadeCut: [.10, .15, .20] }, singh: { healPlus: [2, 2, 2] } } },
+};
+const duoKey = (a, b) => [a, b].sort().join('|');
+const duoOf = (a, b) => DUO[duoKey(a.id, b.id)];
+/* the heroes standing next to u who share a bond with him and have a perk */
+function duoPartners(u) {
+  if (!B || !u || u.side !== 'h') return [];
+  const al = alive('h'), i = al.indexOf(u);
+  return [al[i - 1], al[i + 1]].filter(Boolean).map(o => ({ o, lv: bondLv(u.ref, o.ref), e: duoOf(u, o) })).filter(x => x.lv > 0 && x.e);
+}
+const duoVal = (p, u, key) => { const f = p.e.fx, v = (f[u.id] && f[u.id][key]) || (f.any && f.any[key]); return v ? v[p.lv - 1] : 0; };
+/* sum of a perk for u over his adjacent partners; pred narrows which partner counts */
+function duoV(u, key, pred) { let s = 0; duoPartners(u).forEach(p => { if (!pred || pred(p.o)) s += duoVal(p, u, key); }); return s; }
+function duoEach(u, key, fn) { duoPartners(u).forEach(p => { const v = duoVal(p, u, key); if (v) fn(p.o, v, p.e); }); }
+/* party-wide perks: counted once for every adjacent bonded pair */
+function duoTeam(key) {
+  if (!B) return 0; let s = 0; const al = alive('h');
+  for (let i = 0; i < al.length - 1; i++) { const lv = bondLv(al[i].ref, al[i + 1].ref), e = duoOf(al[i], al[i + 1]); if (lv > 0 && e && e.fx.team && e.fx.team[key]) s += e.fx.team[key][lv - 1]; }
+  return s;
+}
+const duoPop = (u, e) => { if (window.SPEED !== 0) floater(u, e.n, '#ff9ec4', 's'); };
+const duoDesc = (a, b) => { const e = duoOf(a, b); return e ? `<b class="bone">${e.n}</b> <span class="dim">${e.d}</span>` : ''; };
 function bondList(h) {
   const bs = S.roster.filter(o => o !== h && bondLv(h, o) > 0).sort((a, b) => bondLv(h, b) - bondLv(h, a));
   if (!bs.length) return '';
-  return `<div class="sk" style="display:block"><b class="bone">คู่หู</b> <span class="dim">(ยืนติดกัน พลัง +5% ต่อ ♥ · ถ้าคู่หู ♥♥ ปางตาย จะแค้นแทน)</span><br>${bs.map(o => `${o.name} <span class="hearts">${heartStr(bondLv(h, o))}</span>`).join(' · ')}</div>`;
+  return `<div class="sk" style="display:block"><b class="bone">คู่หู</b> <span class="dim">(ยืนติดกันถึงจะได้ผล · ถ้าคู่หู ♥♥ ปางตาย จะแค้นแทน)</span><br>${bs.map(o => `<div>${o.name} <span class="hearts">${heartStr(bondLv(h, o))}</span> ${duoDesc(h, o)}</div>`).join('')}</div>`;
 }
 function scene(steps) {
   if (window.AUTOASK) return Promise.resolve();
@@ -4834,7 +4876,7 @@ $('#bBonds').onclick = () => {
   modal(`<h3>ความสัมพันธ์</h3><div class="body">
     <b class="bone">ความสนิทกับคุณ</b><div class="dim" style="font-size:11px">ครบ ♥♥♥ ปลดล็อก "ค่ำคืนพิเศษ" ในหน้าข้อมูลตัวละคร</div>
     ${S.roster.map(h => `<div class="item"><span>${h.name}</span><span class="hearts">${heartStr(hearts(h))} <span class="dim">${h.love}/10</span></span></div>`).join('')}
-    <b class="bone">คู่หูในทีม</b>${pairs.length ? pairs.sort((x, y) => y[2] - x[2]).map(([a, b, l]) => `<div class="item"><span>${a.name} × ${b.name}</span><span class="hearts">${heartStr(l)}</span></div>`).join('') : '<div class="dim">ยังไม่มี · ส่งคนออกสำรวจด้วยกันหรือทำกิจกรรมที่แคมป์</div>'}
+    <b class="bone">คู่หูในทีม</b>${pairs.length ? pairs.sort((x, y) => y[2] - x[2]).map(([a, b, l]) => `<div class="item"><span>${a.name} × ${b.name}<br><span style="font-size:11px">${duoDesc(a, b)}</span></span><span class="hearts">${heartStr(l)}</span></div>`).join('') : '<div class="dim">ยังไม่มี · ส่งคนออกสำรวจด้วยกันหรือทำกิจกรรมที่แคมป์</div>'}
     </div><div class="row"><button class="btn red" data-close>ปิด</button></div>`);
 };
 
