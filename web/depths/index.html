@@ -1705,8 +1705,9 @@ $('#bEmbark').onclick = async () => {
     const pack = { ...FREE }; [S.items || {}, gift || {}].forEach(o => Object.entries(o).forEach(([k, n]) => pack[k] = (pack[k] || 0) + n));
     const n = slots.filter(Boolean).length;
     modal(`<h3>เตรียมออกสำรวจ</h3><div class="body emb"><div class="emb-l">
-      <div class="row">${areas.map(a => `<button class="btn ${a.id === area ? 'hi' : ''}" data-a="${a.id}">${a.n}${S.beaten.includes(a.id) ? ' ✓' : ''}</button>`).join('')}
+      <div class="row">${areas.map(a => `<button class="btn ${a.id === area ? 'hi' : ''}" data-a="${a.id}" style="flex-direction:column;white-space:nowrap;line-height:1.25;padding:4px 8px">${a.n}${S.beaten.includes(a.id) ? ' ✓' : ''}<span class="dim" style="display:block;font-size:10px;white-space:nowrap;letter-spacing:1px;line-height:1.1">${'★'.repeat(threatOf(a, slots.filter(Boolean)))}</span></button>`).join('')}
         <span class="sp"></span><button class="btn ${len === 'short' ? 'hi' : ''}" data-l="short">สั้น · 6 ห้อง</button><button class="btn ${len === 'med' ? 'hi' : ''}" data-l="med">กลาง · 9 ห้อง · x1.6</button></div>
+      <div class="dim" style="font-size:11px">${(() => { const a = AREAS.find(x => x.id === area), hs = slots.filter(Boolean), sp = areaSp(a, hs); return `ระดับภัย <b class="bone">${starStr(threatOf(a, hs))}</b> · ด่านนี้คาดไว้ Lv${areaExp(a)}${sp > 0 ? ` · ทีมเก่งเกิน ศัตรูแกร่งขึ้น รางวัล ×${(1 + .15 * sp).toFixed(2)}${sp >= 2 ? ' · มีหัวหน้าผู้คุม' : ''}` : ''}`; })()}</div>
       <div class="form"><div class="f-line">${[2, 1, 0].map(slotHtml).join('')}<div class="f-foe">ศัตรู ›</div></div>
         <div class="dim" style="font-size:11px">ลากตัวละครลงช่อง · ลากสลับช่องได้ · แตะช่องเพื่อเอาออก · แตะการ์ดเพื่อใส่ช่องว่าง</div></div>
       <div class="pack"><b class="bone">ติดตัวไป</b> ${SHOP.map(it => pack[it.k] ? `<span class="chip">${I(it.ic)} ${it.n} ${pack[it.k]}</span>` : '').join('')}
@@ -1780,7 +1781,7 @@ const runDone = () => RUN.bossDown || (RUN.goal === 'explore' && roomsDone() >= 
 function startRun(areaId, len, party, items) {
   const area = AREAS.find(a => a.id === areaId);
   party.forEach(h => { h.dd = false; h.runs++; preArt(h, ['crit', 'tear']); });
-  RUN = { area: areaId, len, afx: artFxTable(), party: party.map(h => h.uid), items, light: 100, gold: 0, steps: 0, map: placeCast(genMap(len === 'med' ? 9 : 6), areaId), bossDown: false, freedHunks: [], xp: 0, lost: [], battles: 0, safe: (S.prog || 0) < 2, goal: bossOpen(areaId) ? 'boss' : 'explore' };
+  RUN = { area: areaId, len, afx: artFxTable(), party: party.map(h => h.uid), items, light: 100, gold: 0, steps: 0, map: placeCast(genMap(len === 'med' ? 9 : 6), areaId), bossDown: false, freedHunks: [], xp: 0, lost: [], battles: 0, sp: areaSp(area, party), safe: (S.prog || 0) < 2, goal: bossOpen(areaId) ? 'boss' : 'explore' };
   party.forEach(h => { h.hp = hStats(h).hpMax; });   // after RUN exists, so max-HP artifacts count
   $('#xBg').style.backgroundImage = `url(../art/bg/${area.bg}.png)`; $('#bBg').style.backgroundImage = `url(../art/bg/battle_${area.id}.webp)`; $('#bBg').classList.add('paint');
   $('#xParty').dataset.sig = '';
@@ -2465,8 +2466,8 @@ async function curio() {
 }
 async function afterBattle(boss) {
   const lm = lightMod();
-  const g = Math.round((boss ? R(200, 280) : R(35, 70)) * (1 + lm * .2) * (1 + (AREAS.find(a => a.id === RUN.area).lv - 1) * .3));
-  const gR = Math.round(g * rel('gold')); RUN.gold += g + gR; RUN.xp += boss ? 3 : 1; sfx('coin');
+  const rw = 1 + .15 * runSp(), g = Math.round((boss ? R(200, 280) : R(35, 70)) * (1 + lm * .2) * (1 + (AREAS.find(a => a.id === RUN.area).lv - 1) * .3) * rw);
+  const gR = Math.round(g * rel('gold')); RUN.gold += g + gR; RUN.xp += (boss ? 3 : 1) * rw; sfx('coin');
   if (rel('postHeal')) partyHeroes().forEach(h => healH(h, rel('postHeal')));
   if (rel('postFade')) partyHeroes().forEach(h => fadeDown(h, rel('postFade')));
   let txt = `ได้ทอง ${g}${gR ? ` <span class="bone">+${gR}</span>` : ''}` + (lm >= 2 ? ' <span class="dim">(โบนัสความมืด)</span>' : '');
@@ -2592,14 +2593,14 @@ function endRun(success, wipe) {
   ps.forEach((h, i) => { h.love = Math.min(10, h.love + 1 + (success ? 1 : 0)); ps.forEach((o, j) => { if (j > i) addBond(h, o, 1 + (Math.abs(i - j) === 1 ? 1 : 0)); }); });
   const ups = [];
   ps.forEach(h => {
-    const before = h.lvl, gx = RUN.xp + (success ? 2 : 0) + rel('xp');
+    const before = h.lvl, gx = Math.round(RUN.xp + (success ? 2 : 0)) + rel('xp');
     h.xp += gx; h.lvl = Math.min(XP_LV.length - 1, lvOf(h.xp));
     lines.push(`${h.name}: XP +${gx}${h.lvl > before ? ' <b class="bone">เลเวลอัป Lv' + h.lvl + '</b>' : ''}`); if (h.lvl > before) ups.push(h);
     delete h.hp; delete h.dd; delete h.blessed;
   });
   const lost = RUN.lost.map(n => `<span class="red-t">✝ ${n}</span>`).join('<br>');
   const sum = { title: wipe ? 'ทีมถูกหอกลืนทั้งหมด' : success ? 'ภารกิจสำเร็จ' : 'ถอยกลับค่าย', area: area.n, gold: RUN.gold, bonus, mult: success ? mult : 1, total,
-    xp: RUN.xp + (success ? 2 : 0), st: RUN.st || {}, ps: ps.map(h => ({ h, up: ups.includes(h) })), lost: RUN.lost.slice(), wipe, success };
+    xp: Math.round(RUN.xp + (success ? 2 : 0)), st: RUN.st || {}, ps: ps.map(h => ({ h, up: ups.includes(h) })), lost: RUN.lost.slice(), wipe, success };
   S.week++; S.prog = (S.prog || 0) + 1; S.pendingStory = true; rollRecruits(); RUN = null;
   if (!S.roster.some(h => h.busy !== S.week)) S.roster.forEach(h => { if (h.busy === S.week) { h.busy = 0; h.down = 0; } });   // never leave the camp with no one fit to go
   save();
@@ -3183,10 +3184,17 @@ async function playFx(u, sk, targets) {
 
 /* ========================= BATTLE ========================= */
 let B = null;
+/* the tower adapts: a party above the level an area expects meets stronger guards (and earns more) */
+const areaExp = a => (a.lv - 1) * 2 + 1;                                     // prison 1, forge 3, theatre 5, casino 7
+const avgLv = hs => hs.length ? hs.reduce((n, h) => n + h.lvl, 0) / hs.length : 0;
+const areaSp = (a, hs) => Math.max(0, (avgLv(hs) - areaExp(a)) / 2);          // surplus levels: enemies are built as area.lv + sp
+const threatOf = (a, hs) => clamp(Math.round(a.lv + areaSp(a, hs)), 1, 5);
+const starStr = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+function runSp() { if (!RUN || RUN.spar) return 0; if (RUN.sp == null) RUN.sp = areaSp(AREAS.find(a => a.id === RUN.area), partyHeroes()); return RUN.sp; }
 function mkEnemy(id, lv, boss) {
   const d = BYID[id], e = EN[id], m = 1 + (lv - 1) * .22, cm = CAST[d.id] ? 3 : clamp(d.outfit, 1, 2);
-  const u = { side: 'e', uid: uid(), id, name: d.name, warden: true, boss, hpMax: Math.round(e.hp * m * (boss ? 2.1 : 1)), spd: e.spd + (lv - 1),
-    dmin: Math.round(e.dmg[0] * m), dmax: Math.round(e.dmg[1] * m * (boss ? 1.15 : 1)), crit: 5 + lv, dodge: e.dodge + lv * 2, acc: lv * 3, prot: e.prot,
+  const u = { side: 'e', uid: uid(), id, name: d.name, warden: true, boss, hpMax: Math.round(e.hp * m * (boss ? 2.1 : 1)), spd: e.spd + Math.round(lv - 1),
+    dmin: Math.round(e.dmg[0] * m), dmax: Math.round(e.dmg[1] * m * (boss ? 1.15 : 1)), crit: Math.round(5 + lv), dodge: e.dodge + Math.round(lv * 2), acc: Math.round(lv * 3), prot: e.prot,
     cloth: cm, clothMax: cm, fx: [], sk: e.sk, role: e.role };
   u.hp = u.hpMax; return u;
 }
@@ -3197,20 +3205,21 @@ function mkThrall(id, lv) {
   u.hp = u.hpMax; return u;
 }
 function enemyGroup(area, boss) {
-  const lv = area.lv, ps = Math.max(1, partyHeroes().length);
+  const alv = area.lv, lv = alv + runSp(), ps = Math.max(1, partyHeroes().length);
   if (!boss && !(S.flags || {}).tiger && (S.prog || 0) >= 2 && RUN.battles >= 2) {          // the red-haired man in the purple mask
     const tg = mkThrall('tiger', lv); tg.story = true; tg.dmin = Math.round(tg.dmin * .6); tg.dmax = Math.round(tg.dmax * .6);
     return ps >= 2 ? [tg, mkEnemy('wchain', lv, false)] : [tg];
   }
   if (boss && ps < 3) { const bs = mkEnemy(area.bossId, lv, true); bs.size = 2; bs.hpMax = bs.hp = Math.round(bs.hpMax * (.5 + .17 * ps)); return [bs]; }
   if (boss) { const bs = mkEnemy(area.bossId, lv, true); bs.size = 2; bs.hpMax = bs.hp = Math.round(bs.hpMax * 1.15); const mate = area.boss.find(id => id !== area.bossId); return bs.role === 'b' ? [mkEnemy(mate, lv, false), bs] : [bs, mkEnemy(mate, lv, false)]; }
-  const n = Math.min(ps, lv >= 2 ? R(2, 3) : chance(.5) ? 2 : 3), out = [];
+  const n = Math.min(ps, alv >= 2 ? R(2, 3) : chance(.5) ? 2 : 3), out = [];
   for (let i = 0; i < n; i++) out.push(mkEnemy(pick(area.pool), lv, false));
   if ((S.flags || {}).jay && chance(.45)) {        // random enthralled men only after the gate has been explained
     const have = new Set(S.roster.map(h => h.id).concat(STORY_IDS, Object.keys(CAST), NPC_IDS)), cand = ROSTER.filter(r => r.tribe !== 'warden' && !have.has(r.id) && !BAD_POSE.has(r.id));
     const own = cand.find(r => PAINT[r.id] && PAINT[r.id].area === area.id);
     out.splice(R(0, out.length), out.length >= Math.min(RANKS, ps) ? 1 : 0, mkThrall((own && chance(.6) ? own : pick(cand)).id, lv));
   }
+  if (runSp() >= 2) { const c = out.find(x => !x.thrall); if (c) { c.name = 'หัวหน้า' + c.name; c.hpMax = c.hp = Math.round(c.hpMax * 1.3); c.captain = true; if (c.clothMax === 1) c.cloth = c.clothMax = 2; else c.prot = Math.min(.5, c.prot + .05); } }   // a captain once the party out-levels the area by 2+
   out.sort((a, b) => (a.role === 'f' ? 0 : 1) - (b.role === 'f' ? 0 : 1));
   return out.slice(0, RANKS);
 }
@@ -3228,8 +3237,9 @@ function battle(boss) {
   return new Promise(resolve => {
     const area = AREAS.find(a => a.id === RUN.area);
     RUN.battles = (RUN.battles || 0) + 1;
+    const stars = RUN.spar ? 0 : threatOf(area, partyHeroes());
     const units = RUN.foes || enemyGroup(area, boss);
-    B = { units: [...partyHeroes().map(mkHU), ...units], round: 0, resolve, boss, over: false, focusH: null, logs: [] };
+    B = { units: [...partyHeroes().map(mkHU), ...units], round: 0, resolve, boss, over: false, focusH: null, logs: [], stars };
     partyHeroes().forEach(h => preArt(h, ['crit', 'tear']));
     const oc = $('#comboN'); if (oc) oc.remove(); B.combo = rel('comboStart');
     { const ls = partyHeroes().reduce((n, h) => n + pathFlag(h, 'lightStart'), 0); if (ls) setLight(RUN.light + ls); }
@@ -3289,7 +3299,7 @@ function renderUnits() {
       el.querySelector('.st').innerHTML = fx.join('');
     });
   });
-  $('#bRound').textContent = 'รอบ ' + B.round;
+  $('#bRound').textContent = 'รอบ ' + B.round + (B.stars ? ' · ภัย ' + '★'.repeat(B.stars) : '');
   const q = (B.order || []).slice(B.oi || 0).filter(u => !u.dead && !u.corpse);
   $('#bOrder').innerHTML = q.map((u, i) => `<i class="${u.side}${i === 0 ? ' now' : ''}" style="${portrait(u.id, u.cloth, u.clothMax, 26)}${u.side === 'e' ? ';transform:scaleX(-1)' : ''}"></i>`).join('') + '<span class="dim" style="font-size:10px;margin-left:4px">ถัดไป ›</span>';
   $('#bLightI').innerHTML = I('torch'); $('#bLight').style.width = RUN.light + '%';
