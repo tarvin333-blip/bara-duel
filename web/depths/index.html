@@ -578,6 +578,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes fire{0%{opacity:.55;transform:translate(0,0) scale(1)}35%{opacity:1}60%{opacity:.7;transform:translate(1.5%,-1%) scale(1.04)}100%{opacity:.95;transform:translate(-1%,1%) scale(1.02)}}
 #app::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:60;background:radial-gradient(ellipse 120% 100% at 50% 50%,transparent 62%,#0009 100%)}
 @media (prefers-reduced-motion:reduce){.scr.on,#modal.on,#modal.on .box,.bld button.go,.hcard img,#town .bg::before{animation:none!important}}
+.q-btn{padding:2px 10px;font-weight:700}.q-btn.hot{border-color:#e8c27a;color:#f2d48a;animation:qhot 1.6s ease-in-out infinite}.q-btn b{color:#ff8a6a}
+@keyframes qhot{50%{box-shadow:0 0 14px #e8c27a88}}
+.qrow{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);background:#0008;border-left:3px solid #555}
+.qrow.ok{border-left-color:#e8c27a;background:linear-gradient(90deg,#e8c27a1a,transparent 60%)}.qrow .qt{flex:1;font-size:13px;line-height:1.4}.qrow .btn{flex:none;min-width:84px}
 </style>
 </head>
 <body>
@@ -599,7 +603,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
     <div class="top">
       <h2 class="t-title">ค่ายลุงต้น</h2><span class="sp"></span>
       <span class="chip t-chip">สัปดาห์ <b id="tWeek">1</b></span>
-      <span class="chip t-chip" id="tGoldC"></span><span id="tTools"></span>
+      <span class="chip t-chip" id="tGoldC"></span><button class="btn t-chip q-btn" id="bQuest">เควส <b id="qN"></b></button><span id="tTools"></span>
     </div>
     <div class="tmain">
       <div class="bld scroll" id="tBld"></div>
@@ -1203,7 +1207,7 @@ function renderTown() {
   show('town');
   const prog = S.prog || 0, f = S.flags || {};
   BLD.forEach(b => { const el = $('#' + b.id), lock = UNL[b.id] && !UNL[b.id](f) && !(b.id === 'bGate' && !S.roster.length); el.disabled = lock; el.querySelector('span').textContent = lock ? b.hint : b.d; });
-  $('#tWeek').textContent = S.week; $('#tGoldC').innerHTML = gold(S.gold);
+  $('#tWeek').textContent = S.week; $('#tGoldC').innerHTML = gold(S.gold); questBadge();
   $('#tCount').textContent = `(${S.roster.length}/${ROSTER_MAX})`;
   $('#tRoster').innerHTML = S.roster.map(h => heroCard(h)).join('') || '<p class="dim">ไม่มีใครเหลือในค่าย... รับคนใหม่ที่ประตูมิติ</p>';
   $('#tRoster').querySelectorAll('.hcard').forEach(el => el.onclick = () => heroSheet(S.roster.find(h => h.uid === el.dataset.u)));
@@ -1211,6 +1215,55 @@ function renderTown() {
   if (!prog) tipLater('town0');
   if (S.pendingStory) { S.pendingStory = false; townStory(); }
 }
+/* ======================== QUESTS ========================
+   A short guided chain (three open at a time) that teaches each system and pays for trying it,
+   plus a private scene for every core hero at Lv4 and Lv8 so training a hero is its own reward. */
+const sumH = k => S.roster.reduce((n, h) => n + (h[k] || 0), 0), maxLv = () => Math.max(0, ...S.roster.map(h => h.lvl));
+const QUESTS = [
+  { id: 'run1',   n: 'ลงใต้หอครั้งแรก',      d: 'กด "ออกสำรวจ" เลือก 3 คน แตะห้องขอบแดงบนแผนที่เพื่อเดิน แล้วกลับค่ายก่อนแสงจะหมด', ok: () => sumH('runs') >= 1, rw: 150 },
+  { id: 'kill10', n: 'ล้มศัตรูให้ครบ 10 ตัว',  d: 'เสื้อผ้าที่ขาดทำให้ทั้งสองฝ่ายเจ็บแรงขึ้น · ฉีกของศัตรูก่อน ปิดของทีมไว้', ok: () => sumH('kills') >= 10, pg: () => [sumH('kills'), 10], rw: 200 },
+  { id: 'boss1',  n: 'ล้มผู้คุมคุกใต้หอ',      d: 'สำรวจห้องให้ครบตามเป้า ประตูผู้คุมจะปลดล็อก · พกผ้าพันแผลไปด้วย', ok: () => S.beaten.includes('prison'), rw: 300 },
+  { id: 'pull1',  n: 'เปิดประตูมิติ',          d: 'ที่ประตูมิติใช้ทองสุ่มอาร์ติแฟคถาวร ได้ซ้ำแล้วเลเวลอัป', ok: () => Object.keys(S.arts || {}).length >= 1, rw: 200 },
+  { id: 'equip1', n: 'ติดอาร์ติแฟคชิ้นแรก',    d: 'แตะของในคลังที่ประตูมิติเพื่อใส่ (3 ช่อง) · ใส่ครบคู่เซ็ตได้โบนัสพิเศษ', ok: () => (S.artEq || []).length >= 1, rw: 150 },
+  { id: 'lv3',    n: 'ฝึกใครสักคนถึง Lv3',     d: 'ค่าประสบการณ์ได้จากการสู้ · ทุกเลเวลเพิ่ม HP ดาเมจ คริ และหลบ · Lv4 ฮีโร่มีช่วงเวลาส่วนตัวให้ดู', ok: () => maxLv() >= 3, pg: () => [maxLv(), 3], rw: 250 },
+  { id: 'forge',  n: 'ผ่านโรงหลอมเหงื่อ',      d: 'พื้นที่ถัดไปศัตรูแรงขึ้น · สลับคนที่พักกับคนที่สดเข้าทีม', ok: () => S.beaten.includes('forge'), rw: 400 },
+  { id: 'lv6',    n: 'ฝึกใครสักคนถึง Lv6',     d: 'คนที่สนิทกันยืนติดกันจะตีแรงขึ้น · ลองจับคู่ใหม่ๆ', ok: () => maxLv() >= 6, pg: () => [maxLv(), 6], rw: 500 },
+];
+const HERO_MS = [4, 8];
+function heroMs() {   // [{h, lv}] milestones reached but not yet claimed
+  const d = S.qDone || {}, out = [];
+  S.roster.forEach(h => HERO_MS.forEach(lv => { if (h.lvl >= lv && !d[`h_${h.id}_${lv}`] && (ARTS[h.id] || {}).crit) out.push({ h, lv }); }));
+  return out;
+}
+function questOpen() { const d = S.qDone || {}; return QUESTS.filter(q => !d[q.id]).slice(0, 3); }
+function questBadge() {
+  const n = questOpen().filter(q => q.ok()).length + heroMs().length, b = $('#bQuest'); if (!b) return;
+  $('#qN').textContent = n || ''; b.classList.toggle('hot', n > 0);
+}
+async function heroMsScene(h, lv) {
+  const A = ARTS[h.id], img = (lv >= 8 ? A.tear2 || A.crit : A.crit)[0]; seeCG(img); h.love = (h.love || 0) + 1;
+  const L = lv >= 8
+    ? [`${h.name}รอคุณอยู่หลังค่ายหลังทุกคนหลับ เสื้อผ้าเหลือน้อยกว่าที่ควร`, '"ฝึกหนักขนาดนี้... ก็ต้องมีคนดูให้คุ้มหน่อยสิ"']
+    : [`${h.name}ยืนรอหลังลานฝึก เหงื่อยังไม่แห้ง กล้ามแน่นกว่าตอนมาใหม่ๆ ชัดเจน`, '"สังเกตด้วยเหรอ... ก็ดี ไม่เสียแรงฝึก"'];
+  await scene([{ img, art: true, port: true, warm: true, t: L[0] }, { who: h.name, t: L[1] }]);
+}
+function openQuests() {
+  S.qDone = S.qDone || {};
+  const qs = questOpen(), ms = heroMs(), done = Object.keys(S.qDone).filter(k => QUESTS.some(q => q.id === k)).length;
+  const row = (id, n, d, ok, pg, rw) => `<div class="qrow ${ok ? 'ok' : ''}"><div class="qt"><b>${n}</b>${pg ? ` <span class="dim">(${Math.min(pg[0], pg[1])}/${pg[1]})</span>` : ''}<div class="dim">${d}</div></div>
+    <button class="btn ${ok ? 'hi' : ''}" data-q="${id}" ${ok ? '' : 'disabled'}>${ok ? 'รับ' : ''} ${rw}</button></div>`;
+  modal(`<h3>${I('ask')} เควส <span class="dim" style="font-size:12px">ทำแล้ว ${done}/${QUESTS.length}</span></h3><div class="body">
+    ${ms.map(m => row(`h_${m.h.id}_${m.lv}`, `${m.h.name} ถึง Lv${m.lv}`, 'ช่วงเวลาส่วนตัวกับเขา · ความสนิท +1', true, null, '♥')).join('')}
+    ${qs.map(q => row(q.id, q.n, q.d, q.ok(), q.pg && q.pg(), gold(q.rw))).join('') || '<div class="dim">ทำเควสครบแล้ว ฝึกฮีโร่ถึง Lv4 และ Lv8 เพื่อปลดช่วงเวลาส่วนตัว</div>'}
+    </div><div class="row"><button class="btn" data-close>ปิด</button></div>`, b => b.querySelectorAll('[data-q]').forEach(x => x.onclick = async () => {
+      const id = x.dataset.q; if (S.qDone[id]) return; S.qDone[id] = 1;
+      const m = ms.find(m => `h_${m.h.id}_${m.lv}` === id);
+      if (m) { closeModal(); save(); await heroMsScene(m.h, m.lv); }
+      else { const q = QUESTS.find(q => q.id === id); S.gold += q.rw; save(); }
+      renderTown(); openQuests();
+    }));
+}
+$('#bQuest').onclick = openQuests;
 const cardK = id => { const f = FOOT[id] || [4, 176]; return clamp(166 / (f[1] - f[0]), 1, 1.28).toFixed(3); };   // small-canvas sprites (Dave) are enlarged so every card figure is about the same height
 function heroCard(h, extra = '') {
   const busy = h.busy === S.week; seeSpr(h.id, sprKey(h.cloth, h.clothMax));
