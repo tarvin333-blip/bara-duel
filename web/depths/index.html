@@ -446,8 +446,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .ate-flash{position:absolute;inset:0;z-index:29;pointer-events:none;box-shadow:inset 0 0 0 4px #ff3b1a,inset 0 0 90px #ff1a1a88;animation:ateflash .7s ease-out forwards}
 @keyframes ateflash{0%,40%{opacity:1}100%{opacity:0}}
 .az{position:absolute;inset:0;z-index:43;cursor:pointer;touch-action:manipulation;background:#0009}
-.az-j{position:absolute;overflow:hidden;border-radius:50%;pointer-events:none;transform-origin:50% 60%;-webkit-mask:radial-gradient(circle,#000 52%,transparent 70%);mask:radial-gradient(circle,#000 52%,transparent 70%)}
-.az-j img{position:absolute;image-rendering:pixelated}
+.az-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 .az-p{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a0a1a,#0a0306 70%);border:0}
 .az-p img{position:absolute;image-rendering:pixelated;pointer-events:none;transform-origin:var(--ox) var(--oy);will-change:transform}
 .az-p img.bnc{animation:azb .2s ease-out}@keyframes azb{40%{scale:1.07 .95}75%{scale:.98 1.03}}
@@ -3791,6 +3790,48 @@ function ateMash(u, part, ms = 1700, label = 'กดรัวๆ!') {
     setTimeout(() => { d.classList.add('ok'); setTimeout(() => d.remove(), 220); res(taps); }, ms);
   });
 }
+/* soft-body flesh for the tap zoom. A canvas copy of the zoomed picture is drawn in 9 px cells; each cell corner moves by
+   the sum of the taps' damped waves: d = A * falloff(dist) * e^(-t/tau) * sin(w * (t - dist/v)), mostly downward (weight),
+   with a small outward bulge. Only cells near live taps are warped, so phones keep up. */
+function softBody(p, im, W, H, mir) {
+  const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.className = 'az-cv'; p.appendChild(cv);
+  const ctx = cv.getContext('2d'), off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height;
+  const oc = off.getContext('2d'); oc.imageSmoothingEnabled = ctx.imageSmoothingEnabled = false;
+  const paint = () => { const x = parseFloat(im.style.left), y = parseFloat(im.style.top), w = parseFloat(im.style.width), h = parseFloat(im.style.height), ox = parseFloat(im.style.getPropertyValue('--ox'));
+    oc.save(); oc.scale(dpr, dpr); if (mir) { oc.translate(x + ox, 0); oc.scale(-1, 1); oc.translate(-(x + ox), 0); } oc.drawImage(im, x, y, w, h); oc.restore();
+    ctx.drawImage(off, 0, 0); im.style.visibility = 'hidden'; };
+  if (im.complete && im.naturalWidth) paint(); else im.addEventListener('load', paint, { once: true });
+  const A = H * .05, SIG = H * .2, TAU = .42, WV = 2 * Math.PI * 3, V = H * 1.6, taps = [], CELL = 9;
+  let raf = 0;
+  const field = (x, y, now) => { let dx = 0, dy = 0;
+    for (const q of taps) { const ex = x - q.x, ey = y - q.y, d = Math.hypot(ex, ey), t = (now - q.t) / 1000 - d / V; if (t <= 0) continue;
+      const f = Math.exp(-d * d / (2 * SIG * SIG)), o = q.a * f * Math.exp(-t / TAU) * Math.sin(WV * t);
+      dy += o; if (d > 1) dx += o * .35 * ex / d; }
+    const m = Math.hypot(dx, dy), cap = A * 1.7; if (m > cap) { dx *= cap / m; dy *= cap / m; }
+    return [dx, dy]; };
+  const frame = now => {
+    for (let k = taps.length - 1; k >= 0; k--) if ((now - taps[k].t) / 1000 > TAU * 7) taps.splice(k, 1);
+    ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(off, 0, 0);
+    if (!taps.length) { raf = 0; return; }
+    const R = SIG * 2.6;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    taps.forEach(q => { x0 = Math.min(x0, q.x - R); y0 = Math.min(y0, q.y - R); x1 = Math.max(x1, q.x + R); y1 = Math.max(y1, q.y + R); });
+    x0 = Math.max(0, Math.floor(x0 / CELL) * CELL); y0 = Math.max(0, Math.floor(y0 / CELL) * CELL); x1 = Math.min(W, x1); y1 = Math.min(H, y1);
+    const cols = Math.ceil((x1 - x0) / CELL) + 1, rows = Math.ceil((y1 - y0) / CELL) + 1, gx = new Float32Array(cols * rows), gy = new Float32Array(cols * rows);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const v = field(x0 + c * CELL, y0 + r * CELL, now); gx[r * cols + c] = v[0]; gy[r * cols + c] = v[1]; }
+    // clear the warped block (cells that hang over its edge show the picture beneath) and redraw it cell by cell
+    ctx.clearRect(x0 * dpr, y0 * dpr, (cols - 1) * CELL * dpr, (rows - 1) * CELL * dpr);
+    ctx.save(); ctx.scale(dpr, dpr);
+    for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
+      const a = r * cols + c, b = a + 1, d = a + cols;
+      const sx = x0 + c * CELL, sy = y0 + r * CELL, dx = sx + gx[a], dy = sy + gy[a], dw = CELL + gx[b] - gx[a], dh = CELL + gy[d] - gy[a];
+      ctx.drawImage(off, sx * dpr, sy * dpr, CELL * dpr, CELL * dpr, dx - .5, dy - .5, dw + 1, dh + 1);
+    }
+    ctx.restore(); raf = requestAnimationFrame(frame);
+  };
+  return (x, y) => { taps.push({ x, y, t: performance.now(), a: A * (taps.length > 3 ? .6 : 1) }); if (taps.length > 8) taps.shift(); if (!raf) raf = requestAnimationFrame(frame); };
+}
 /* mash cut-in: the spot to tap is blown up in a slanted panel; the panel's cut (flat, rising, falling, upright) depends on the man and the spot */
 const AZ_SH = { h: ['0,30 100,30 100,74 0,74', 52], du: ['0,52 100,14 100,58 0,96', 55], dd: ['0,14 100,52 100,96 0,58', 55], v: ['32,0 68,0 68,100 32,100', 50] };
 function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
@@ -3813,17 +3854,10 @@ function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
     let taps = 0;
     // kept light for phones: one cheap bounce, a small pool of hearts, a sound every third tap
     const r = bt.getBoundingClientRect(), pool = [...Array(5)].map(() => { const h = document.createElement('i'); h.className = 'az-h'; d.appendChild(h); h.textContent = '♥'; return h; });
-    // soft-body jiggle: only the flesh under the finger wobbles. A round, feathered copy of the picture sits on the spot
-    // and squashes and springs back; two lenses are reused so fast tapping stays cheap on phones.
-    const JR = Math.round(Math.min(W, H) * .2), ix = parseFloat(im.style.left), iy = parseFloat(im.style.top);
-    const lens = [0, 1].map(() => { const j = document.createElement('div'); j.className = 'az-j'; j.style.width = j.style.height = JR * 2 + 'px';
-      const c2 = im.cloneNode(); c2.className = ''; j.appendChild(c2); p.appendChild(j); return j; });
-    let lk = 0;
-    const jig = (x, y) => { const j = lens[lk++ % 2], c2 = j.firstChild;
-      j.style.left = x - JR + 'px'; j.style.top = y - JR + 'px'; c2.style.left = ix - (x - JR) + 'px'; c2.style.top = iy - (y - JR) + 'px';
-      j.getAnimations().forEach(a => a.cancel());
-      j.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.13,.88)', offset: .18 }, { transform: 'scale(.94,1.07)', offset: .42 },
-        { transform: 'scale(1.04,.97)', offset: .66 }, { transform: 'scale(.99,1.01)', offset: .84 }, { transform: 'scale(1)', opacity: 1 }], { duration: 520, easing: 'ease-out' }); };
+    // soft-body jiggle on a mesh: the picture is redrawn in small cells pushed by a damped spring field.
+    // The tapped spot sinks most, the flesh around it follows less and a little later (a ripple),
+    // then it springs back under its own weight: down, up, down, smaller each time, until it settles.
+    const jig = softBody(p, im, W, H, mir);
     d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); taps++; n.textContent = taps;
       jig(e.clientX - r.left, e.clientY - r.top);
       const h = pool[taps % pool.length]; h.style.left = e.clientX - r.left + 'px'; h.style.top = e.clientY - r.top + 'px'; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go');
