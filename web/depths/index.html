@@ -214,10 +214,12 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .u.act::after{content:"";position:absolute;top:-14px;left:50%;width:0;height:0;border:6px solid transparent;border-top:8px solid var(--bone);transform:translateX(-50%)}
 @keyframes pulse{to{opacity:.45}}
 @keyframes bob{to{margin-top:-4px}}
-.u .bars{width:60%;margin-top:4px;display:flex;flex-direction:column;gap:2px}
-.u .hp{position:relative;height:5px;background:#2a0707;outline:1px solid #000}
-.u .hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#e33,#8e0d0d);transition:width .35s}
-.u .hp b{position:absolute;inset:0 auto 0 0;background:#fff8;transition:width .9s .25s}
+.u .bars{width:46%;margin-top:4px;display:flex;flex-direction:column;gap:2px}
+.u .hp{position:relative;height:9px;background:#5a5048;outline:1px solid #000;box-shadow:0 0 0 2px #ece6d655,0 2px 4px #000}
+.u .hp s{position:absolute;right:2px;top:50%;transform:translateY(-50%);font:700 9px/1 var(--bd,sans-serif);color:#fff;text-decoration:none;text-shadow:0 0 2px #000,0 0 2px #000;z-index:2;pointer-events:none}
+.u .hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ff5a4a,#c01818);transition:width .35s}
+.u.h .hp i{background:linear-gradient(#7fe08a,#2f9a3e)}
+.u .hp b{position:absolute;inset:0 auto 0 0;background:#ffe08a;transition:width .9s .25s}
 .u .fd{height:3px;background:#17151f;outline:1px solid #000}
 .u .fd i{display:block;height:100%;background:var(--fade);transition:width .35s}
 .u.e .fd{display:none}
@@ -444,6 +446,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .ate-flash{position:absolute;inset:0;z-index:29;pointer-events:none;box-shadow:inset 0 0 0 4px #ff3b1a,inset 0 0 90px #ff1a1a88;animation:ateflash .7s ease-out forwards}
 @keyframes ateflash{0%,40%{opacity:1}100%{opacity:0}}
 .az{position:absolute;inset:0;z-index:43;cursor:pointer;touch-action:manipulation;background:#0009}
+.az-j{position:absolute;overflow:hidden;border-radius:50%;pointer-events:none;transform-origin:50% 60%;-webkit-mask:radial-gradient(circle,#000 52%,transparent 70%);mask:radial-gradient(circle,#000 52%,transparent 70%)}
+.az-j img{position:absolute;image-rendering:pixelated}
 .az-p{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a0a1a,#0a0306 70%);border:0}
 .az-p img{position:absolute;image-rendering:pixelated;pointer-events:none;transform-origin:var(--ox) var(--oy);will-change:transform}
 .az-p img.bnc{animation:azb .2s ease-out}@keyframes azb{40%{scale:1.07 .95}75%{scale:.98 1.03}}
@@ -525,10 +529,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .arc.empty{cursor:default;opacity:.5;justify-content:center}
 .ci-n{position:absolute;right:10%;top:50%;transform:translateY(-50%) skewX(10deg);font:900 clamp(22px,4vw,40px)/1 var(--hd,serif);color:#fff3df;text-shadow:0 3px 0 #000,0 0 18px #ff5a1a88;letter-spacing:.04em}
 #grade{position:absolute;inset:0;z-index:30;pointer-events:none}
-#grade::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0e1a66,transparent 38%,transparent 66%,#1a050566);mix-blend-mode:multiply;transition:opacity 1s}
-#grade::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.07;mix-blend-mode:overlay;animation:grain .9s steps(5) infinite}
+#grade::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a0e1a40,transparent 38%,transparent 66%,#1a050540);transition:opacity 1s}
+#grade::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.035}   /* static, no blend: a moving full-screen blend layer made phones lag */
 @keyframes grain{0%{background-position:0 0}20%{background-position:-37px 21px}40%{background-position:53px -41px}60%{background-position:-19px -63px}80%{background-position:71px 17px}100%{background-position:0 0}}
-#app.warm #grade::before{background:radial-gradient(ellipse at 50% 38%,#ffb06a2e,transparent 62%);mix-blend-mode:screen}
+#app.warm #grade::before{background:radial-gradient(ellipse at 50% 38%,#ffb06a1c,transparent 62%)}
 #app.warm #grade::after{opacity:.035}
 #cgv .steam{position:absolute;pointer-events:none;image-rendering:pixelated;background:url(../art/vfx/steam.png) 0 0/1300% 100% no-repeat;opacity:0;transition:opacity 1.2s}
 #cgv.steamy .steam{opacity:.9}
@@ -3262,7 +3266,7 @@ function buildBattleDOM() {
     B.units.filter(u => u.side === side).forEach(u => {
       const d = document.createElement('div'); d.className = 'u ' + side; d.id = 'U' + u.uid;
       d.innerHTML = `<div class="mk"></div><div class="st"></div><div class="body"><div class="flip">${spriteHTML(u.id, sprKey(u.cloth, u.clothMax))}</div></div><span class="cl"></span>
-        <div class="bars"><div class="hp"><b></b><i></i></div><div class="fd"><i></i></div></div>`;
+        <div class="bars"><div class="hp"><b></b><i></i><s></s></div><div class="fd"><i></i></div></div>`;
       d.onclick = () => onUnitTap(u);
       box.appendChild(d); jigBind(u.uid, d, u.id); u._key = sprKey(u.cloth, u.clothMax);
     });
@@ -3288,7 +3292,7 @@ function renderUnits() {
       el.classList.toggle('act', B.active === u);
       setSprite(u); seeSpr(u.id, u._key);
       const w = (u.hp / u.hpMax * 100) + '%';
-      el.querySelector('.hp i').style.width = w; el.querySelector('.hp b').style.width = w;
+      el.querySelector('.hp i').style.width = w; el.querySelector('.hp b').style.width = w; el.querySelector('.hp s').textContent = Math.max(0, Math.ceil(u.hp));
       if (side === 'h') el.querySelector('.fd i').style.width = (u.ref.fade / 2) + '%';
       el.querySelector('.cl').textContent = 'BARE'; el.querySelector('.cl').style.display = u.cloth ? 'none' : '';
       const fx = [];
@@ -3726,7 +3730,10 @@ async function applySkill(u, sk, t0) {
   if (t.corpse) { if (dmg) dealRaw(t, dmg); renderUnits(); return; }
   if (parried) { if (dmg) dealRaw(t, dmg); renderUnits(); return; }   // a parried blow does not reach the clothes
   const tearP0 = crit ? 1 : sk.tear != null ? Math.max(sk.tear, .3) : (dmg ? Math.min(.6, .22 + dmg / t.hpMax * .9) : 0), tearP = t.side === 'h' ? tearP0 * .5 : tearP0 + (u.side === 'h' ? rel('tear') : 0), tough = t.side === "h" ? S.tailor * .12 : 0;
-  if (t.cloth > 0 && chance(tearP - (sk.tear === 1 ? 0 : tough))) await tearCloth(t);
+  // a killing blow on a man still dressed rips him bare first, so every fallen enemy is seen stripped (thralls excluded: bare frees them)
+  const lethal = heroAtk && dmg && t.side === 'e' && !t.story && !t.thrall && t.cloth > 0 && dmg >= t.hp;
+  if (lethal) { while (t.cloth > 1 && !t.dead) await tearCloth(t, true); if (t.cloth > 0 && !t.dead) await tearCloth(t); }
+  else if (t.cloth > 0 && chance(tearP - (sk.tear === 1 ? 0 : tough))) await tearCloth(t);
   if (t.dead) { renderUnits(); return; }
   if (heroAtk && dmg && !t.corpse && t.hp > 0) {   // relic procs on our hits
     if (rel('bleedP') && chance(rel('bleedP'))) { t.fx = t.fx.filter(f => f.k !== 'bleed'); t.fx.push({ k: 'bleed', v: 2, t: 3 }); floater(t, 'เลือดออก', '#ff3b3b', 's'); }
@@ -3806,21 +3813,33 @@ function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
     let taps = 0;
     // kept light for phones: one cheap bounce, a small pool of hearts, a sound every third tap
     const r = bt.getBoundingClientRect(), pool = [...Array(5)].map(() => { const h = document.createElement('i'); h.className = 'az-h'; d.appendChild(h); h.textContent = '♥'; return h; });
+    // soft-body jiggle: only the flesh under the finger wobbles. A round, feathered copy of the picture sits on the spot
+    // and squashes and springs back; two lenses are reused so fast tapping stays cheap on phones.
+    const JR = Math.round(Math.min(W, H) * .2), ix = parseFloat(im.style.left), iy = parseFloat(im.style.top);
+    const lens = [0, 1].map(() => { const j = document.createElement('div'); j.className = 'az-j'; j.style.width = j.style.height = JR * 2 + 'px';
+      const c2 = im.cloneNode(); c2.className = ''; j.appendChild(c2); p.appendChild(j); return j; });
+    let lk = 0;
+    const jig = (x, y) => { const j = lens[lk++ % 2], c2 = j.firstChild;
+      j.style.left = x - JR + 'px'; j.style.top = y - JR + 'px'; c2.style.left = ix - (x - JR) + 'px'; c2.style.top = iy - (y - JR) + 'px';
+      j.getAnimations().forEach(a => a.cancel());
+      j.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.13,.88)', offset: .18 }, { transform: 'scale(.94,1.07)', offset: .42 },
+        { transform: 'scale(1.04,.97)', offset: .66 }, { transform: 'scale(.99,1.01)', offset: .84 }, { transform: 'scale(1)', opacity: 1 }], { duration: 520, easing: 'ease-out' }); };
     d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); taps++; n.textContent = taps;
-      im.classList.remove('bnc'); void im.offsetWidth; im.classList.add('bnc');
+      jig(e.clientX - r.left, e.clientY - r.top);
       const h = pool[taps % pool.length]; h.style.left = e.clientX - r.left + 'px'; h.style.top = e.clientY - r.top + 'px'; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go');
       if (taps % 3 === 1) sfx('ui'); };
     setTimeout(() => { d.onpointerdown = null; if (taps) kick(u.uid, 30, part === 'crotch' ? 'crotch' : 'pec'); d.style.transition = 'opacity .2s'; d.style.opacity = 0; setTimeout(() => d.remove(), 220); res(taps); }, ms);
   });
 }
-async function tearCloth(t) {
+async function tearCloth(t, quiet) {
   if (t.side === 'h') tally(t.uid, 'torn');
-  if (t.side === 'h' && t.cloth === t.clothMax) await cutIn(t, 'tear', 'เสื้อขาด!');
-  if (t.boss && BOSS_ART[t.id] && t.cloth === t.clothMax) await cutIn(t, 'tear', BOSS_ART[t.id].rip);
+  // every tear gets its cut-in: the first layer is the tap-to-rip band, later layers show the stripped painting
+  if (t.side === 'h') await cutIn(t, t.cloth === t.clothMax || !(ARTS[t.id] || {}).tear2 ? 'tear' : 'tear2', 'เสื้อขาด!');
+  if (t.boss && BOSS_ART[t.id] && !quiet) await cutIn(t, 'tear', BOSS_ART[t.id].rip);
   // the tap event comes BEFORE the clothes give: he is still dressed in the zoom, the rip plays once the tapping is over
   const atk = B.active, last = t.cloth === 1, rg0 = regOf(t.id, t._key || 'A') || {}, part = last ? 'crotch' : 'chest';
   let tease = 0, strug = -1;
-  if (t.side === 'e' && !t.dead && atk && atk.side === 'h' && ateOn() && (last || chance(.35))) {
+  if (t.side === 'e' && !quiet && !t.dead && atk && atk.side === 'h' && ateOn()) {
     clearTimeout(B.zt); zoomTo(t, 1.3, part); tipLater('tease');
     tease = await ateZoom(t, part, 3000 + rel('mashT'), `กดรัวๆ ให้ผ้าขาด! (${part === 'crotch' ? 'เป้า' : rg0.pec || rg0.belly ? 'อก' : rg0.butt ? 'ก้น' : 'อก'})`);
   } else if (t.side === 'h' && last && atk && atk.side === 'e' && ateOn()) {
@@ -4844,11 +4863,12 @@ function preArt(h, kinds) { if (kinds.includes('tear')) kinds = [...kinds, 'tear
   const A = ARTS[h.id]; if (!A) return; kinds.forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && artImg(x))); }
 async function cutIn(u, kind, label) {
   let a = ARTS[u.id] && ARTS[u.id][kind]; if (!a || window.SPEED === 0 || window.AUTO || !B) return;
-  B.ci = B.ci || {}; if (B.ci[u.uid + kind]) return;
-  // still downloading (slow phone data): skip this time rather than slide in an empty band; it plays on a later hit
-  if (!await Promise.race([artImg(a[0]).then(() => 1), sleep(350).then(() => 0)])) return;
+  const tearK = kind === 'tear' || kind === 'tear2';
+  B.ci = B.ci || {}; if (!tearK && B.ci[u.uid + kind]) return;   // crit plays once a fight; clothes cut in on every tear
+  // still downloading (slow phone data): wait a little longer for a tear, else skip rather than slide in an empty band
+  if (!await Promise.race([artImg(a[0]).then(() => 1), sleep(tearK ? 1500 : 350).then(() => 0)])) return;
   B.ci[u.uid + kind] = 1;
-  const rip = kind === 'tear' && ARTS[u.id].tear2 && u.side === 'h' && ateOn() && await Promise.race([artImg(ARTS[u.id].tear2[0]).then(() => 1), sleep(250).then(() => 0)]);
+  const rip = kind === 'tear' && ARTS[u.id].tear2 && u.side === 'h' && ateOn() && await Promise.race([artImg(ARTS[u.id].tear2[0]).then(() => 1), sleep(1200).then(() => 0)]);
   if (rip && ARTS[u.id].crit) a = ARTS[u.id].crit;   // the rip starts on him still dressed
   const d = document.createElement('div'), from = u.side === 'h' ? -1 : 1;
   const fl = a[3] && u.side === 'h' ? ' scaleX(-1)' : '';   // a[3]: the painting looks left, so mirror it to face the enemy line
