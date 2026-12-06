@@ -1256,7 +1256,7 @@ const HMS = {
            8: ['คืนนั้นพี่สิงห์ไม่ได้ยืนเฝ้าประตู เขานั่งหันหลังให้มัน', '>ยี่สิบปี ข้าไม่เคยละสายตาจากประตูนี่เลยสักคืน', 'เขาดึงเสื้อกล้ามขึ้นพ้นหัวช้าๆ ไม่สนว่าประตูจะตื่นมาเห็น', '>คืนนี้ข้าอยากเฝ้าอย่างอื่นบ้าง', 'แขนหนาๆ พาดไหล่คุณ หนักและอุ่น เหมือนกำแพงที่ยอมให้พิง', '>...ประตูหลับอยู่ เจ้าก็ไม่ต้องรีบไปไหน'] },
 };
 async function heroMsScene(h, lv) {
-  const A = ARTS[h.id], img = (lv >= 8 ? A.tear2 || A.crit : (h.id !== 'tiger' && A.tear) || A.crit)[0];   // Lv4: shirt coming open (Tiger: sparring), Lv8: the stripped painting seeCG(img); h.love = (h.love || 0) + 1;
+  const A = ARTS[h.id], img = (lv >= 8 ? A.tear2 || A.crit : (h.id !== 'tiger' && A.tear) || A.crit)[0]; seeCG(img);   /* Lv4: shirt coming open (Tiger: sparring), Lv8: the stripped painting */ h.love = (h.love || 0) + 1;
   const L = (HMS[h.id] || {})[lv] || [`${h.name}ยืนรอหลังลานฝึก เหงื่อยังไม่แห้ง`, '>สังเกตด้วยเหรอ... ก็ดี ไม่เสียแรงฝึก'];
   const st = L.map(x => x[0] === '>' ? { who: h.name, t: x.slice(1) } : { t: x });
   st[0] = Object.assign({ img, art: true, port: true, warm: true }, st[0]);
