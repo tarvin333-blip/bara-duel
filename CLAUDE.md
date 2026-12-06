@@ -13,6 +13,7 @@ The user is a 39-year-old gay architect who writes in Thai. Reply in Thai. Claud
 ## Standing rules
 - All access is allowed; no need to ask for permission to read or run things.
 - PixelLab (`art/pl.py`, `env PIXELLAB_KEY=proxy-injected`): be frugal, show the plan and get approval before generating, one stage at a time, and check proportions and anatomy before showing.
+- Daily automated updates may generate PixelLab sprites or effect sprites only (max 30 gens/day), saved as proposals in `art/proposals/<date>/` and sent to the user; nothing goes into the game until the user approves.
 - Do not use other artists' art or copy other games' assets. Reference images are for proportion and size only.
 - Do not delete old art without asking.
 - Commit and push to the session branch. Do not open PRs unless asked. Leave no untracked files (a stop hook checks).
