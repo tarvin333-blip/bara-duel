@@ -465,6 +465,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #cgv .pic.port{aspect-ratio:128/180}
 #cgv .pic.art{image-rendering:auto;aspect-ratio:3/4}
 #cgv .pic.smooth{image-rendering:auto}
+#cgv .pic.art .steam,#cgv .pic.smooth .steam{image-rendering:auto;filter:blur(3px)}
 #cgv .pic.strip{aspect-ratio:3/5;background-size:100% auto;background-position:50% 0}
 .imp-dark{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 55%,#0006,#000c);animation:impdk .9s ease-out forwards}
 @keyframes impdk{0%{opacity:0}12%,55%{opacity:1}100%{opacity:0}}
@@ -4020,9 +4021,35 @@ const LOVE_LEAD = {
   daddy: h => [{ who: '', t: `${h.name}รินน้ำร้อนใส่ถ้วยแล้วยื่นให้คุณ นิ้วแตะกันนานกว่าที่ควร` }, { who: h.name, t: 'ดื่มซะ แล้วไม่ต้องรีบกลับไปนอนหรอก' }],
   otter: h => [{ who: '', t: `${h.name}เดินวนอยู่รอบกองไฟสองรอบก่อนจะกล้านั่งลงข้างคุณ` }, { who: h.name, t: '...ไม่ได้ตั้งใจมาหรอกนะ แค่ตรงนี้มันอุ่น' }],
 };
+// painted picks for a hero's love night, so the whole scene stays full art (no pixel sprite or pixel CG mixed in)
+function paintNight(h) {
+  const A = ARTS[h.id]; if (!A || !A.show || !A.camp || !A.night) return null;
+  const sh = A.show, cs = [].concat(A.camp), nt = [].concat(A.night);
+  const mid = sh[sh.length - 1] === nt[nt.length - 1] ? cs[cs.length - 1] : sh[sh.length - 1];   // tiger: last show pic is his night pic
+  return { lead: cs[0], a: sh[sh.length - 2], mid, b: nt[nt.length - 1], strip: !!A.strip };
+}
 async function loveScene(h) {
   const L = LOVE[h.id]; if (!L) return;
   const lead = (LOVE_LEAD[h.id] || LOVE_LEAD[h.tribe])(h);
+  const P = paintNight(h);
+  if (P) {
+    const ON = { art: true, port: true, warm: true };
+    await scene([
+      ...lead.map((x, i) => i ? { who: x.who || undefined, t: x.t } : { img: P.lead, ...ON, who: x.who || undefined, t: x.t }),
+      ...(Array.isArray(ARTS[h.id].night) ? ARTS[h.id].night.map((im, i) => ({ img: im, ...ON, t: ARTS[h.id].nightL[i] }))
+        : [{ img: ARTS[h.id].night, ...ON, t: h.name + ARTS[h.id].nightT }, { who: h.name, t: '...มานี่สิ' }]),
+      { img: P.a, ...ON, strip: P.strip, t: L.a[0] }, { who: h.name, t: L.a[1] }, { who: h.name, t: L.a[2] },
+      { steam: true, t: 'ไอน้ำจากกาต้มบนกองไฟลอยขึ้นเป็นม่านบางๆ... ภาพตรงหน้าค่อยๆ พร่ามัว เหลือแค่เสียงลมหายใจที่ใกล้ขึ้นเรื่อยๆ' },
+      { black: true, steam: false, t: 'ตะเกียงถูกหรี่ลง... จังหวะหายใจสองจังหวะค่อยๆ กลายเป็นจังหวะเดียว' },
+      { img: P.mid, ...ON, strip: P.strip, t: L.m[0] }, { who: h.name, t: L.m[1] },
+      { black: true, t: 'คืนนั้นยาวกว่าทุกคืนที่ผ่านมาในหอ' },
+      { img: P.b, ...ON, t: L.b[0] }, { who: h.name, t: L.b[1] }, { who: h.name, t: L.b[2] },
+      { img: TONP(7), ...ON, t: 'เช้าวันต่อมา ลุงต้นยืนพาดเสื้อคลุมไว้บนบ่ารออยู่หน้าเต็นท์ ยิ้มมุมปากใต้หนวด' },
+      { who: 'ลุงต้น', t: 'เมื่อคืนค่ายเราเงียบดีนะ' },
+      { who: 'ลุงต้น', t: '...ไม่ต้องหน้าแดงหรอก ข้าแก่แล้ว หูไม่ค่อยได้ยิน' },
+      { t: 'แกยื่นชามซุปให้ แล้วหันไปเย็บผ้าต่อ มุมปากกระตุกนิดหนึ่งเหมือนพยายามไม่ยิ้ม' }]);
+    return;
+  }
   const steps = lead.map((x, i) => ({ who: x.who || undefined, t: x.t, mood: i === lead.length - 1 ? 'warm' : undefined }));
   Object.assign(steps[0], { bg: CAMP_BG, dim: .4, blur: 0, eyes: 'open', mood: 'dark', ch: { id: h.id, pos: 'c', nm: h.name, k: sprKey(h.cloth, h.clothMax) } });
   await vn(steps);
@@ -4878,8 +4905,15 @@ async function tearRip(u, d, band, from, fl) {
   await sleep(300); d.remove();
 }
 async function campNight(a) {
-  const L = LOVE[a.id], lv = hearts(a);
-  await vn([
+  const L = LOVE[a.id], lv = hearts(a), P = paintNight(a);
+  if (P) await scene([
+    { img: P.lead, art: true, port: true, warm: true, t: 'คนอื่นหลับกันหมดแล้ว เหลือแต่เสียงกรนกับเสียงน้ำหยดจากเพดาน' },
+    { who: a.name, t: cl(a, 'call', lv) },
+    { t: `${a.name}ขยับที่ข้างกองไฟให้ ไหล่ชนไหล่ ไม่มีใครพูดอะไรอยู่พักใหญ่` },
+    { who: a.name, t: cl(a, 'home') },
+    { t: `แล้วศีรษะหนักๆ ก็เอนมาพิงไหล่คุณ... ${a.name}ไม่ได้หลับ คุณรู้ เพราะลมหายใจของเขาไม่ได้ช้าลงเลย` },
+    ...(L ? [] : [{ black: true, t: 'ไฟมอดลงช้าๆ ไม่มีใครลุกไปเติมฟืน' }, { black: true, t: `ความสนิทกับ ${a.name} <span class="hearts">${heartStr(hearts(a))}</span>` }])]);
+  else await vn([
     { bg: CAMP_BG, dim: .3, blur: 1, eyes: 'open', mood: 'dark', ch: null, t: 'คนอื่นหลับกันหมดแล้ว เหลือแต่เสียงกรนกับเสียงน้ำหยดจากเพดาน' },
     { ch: CH(a, 'c'), who: a.name, t: cl(a, 'call', lv) },
     { t: `${a.name}ขยับที่ข้างกองไฟให้ ไหล่ชนไหล่ ไม่มีใครพูดอะไรอยู่พักใหญ่` },
@@ -4895,7 +4929,7 @@ async function campNight(a) {
     const cs = [].concat(A.camp), n = (a.camps = (a.camps || 0) + 1) % cs.length, ct = Array.isArray(A.campT[0]) ? A.campT[n] : A.campT;
     await scene([{ img: cs[n], art: true, port: true, warm: true, t: a.name + ct[0] }, { who: a.name, t: ct[1] }]);
   }
-  if (L) await scene([{ img: L.mid, warm: true, t: L.m[0] }, { steam: true, who: a.name, t: L.m[1] },
+  if (L) await scene([{ img: P ? P.b : L.mid, art: !!P, port: !!P, warm: true, t: L.m[0] }, { steam: true, who: a.name, t: L.m[1] },
     { black: true, steam: false, t: 'ไฟมอดลงช้าๆ ไม่มีใครลุกไปเติมฟืน' }, { black: true, t: `ความสนิทกับ ${a.name} <span class="hearts">${heartStr(hearts(a))}</span>` }]);
 }
 function campWatch(a) {
