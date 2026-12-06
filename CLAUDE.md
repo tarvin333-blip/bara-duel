@@ -17,6 +17,7 @@ The user is a 39-year-old gay architect who writes in Thai. Reply in Thai. Claud
 - Daily automated updates may generate PixelLab sprites or effect sprites only (max 30 gens/day), saved as proposals in `art/proposals/<date>/` and sent to the user; nothing goes into the game until the user approves.
 - Do not use other artists' art or copy other games' assets. Reference images are for proportion and size only.
 - Do not delete old art without asking.
+- **Artifact link**: the launcher artifact "Bara Depths" (slug `48fd1aa7-f3e5-461e-adba-147f566e138b`, https://claude.ai/artifact/A1kaYy81sNgkUJDVphmviE) links to the game on GitHub Pages. After pushing game changes, add them to its "ล่าสุดในเกม" list (edit_version) and always give the user the artifact link in the reply.
 - Commit and push to the session branch. Do not open PRs unless asked. Leave no untracked files (a stop hook checks).
 
 ## Game scope
@@ -30,6 +31,14 @@ The user is a 39-year-old gay architect who writes in Thai. Reply in Thai. Claud
 - **Lovecraftian cosmic horror** (user likes it; answers still pending on: tone = sexy-fun with horror cutting in vs. dark throughout; a new "dread/หวาดผวา" meter vs. text and visuals only; whether Vael (วาเอล) is the villain or a victim). Ideas: deeper floors that do not match the map, unreadable carvings, sounds from below; Vael's relics from many eras are being pulled up by something under the tower and the gate is a crack; low light reveals things (shadows in rooms just passed, heroes staring at what the player cannot see); dread lowered at camp and by bonded pairs; forbidden artifacts with strong power that cost dread; faceless or too-large enemies. Ask the user the three questions before building the mechanic.
 - **Chibi map sprites**: the user likes the cute big-head style (proportion reference only, never copy). PixelLab test `art/chars/benmini2_0.png` (48x64, no style image) worked well; code-drawn `ben_mini` was too plain. Next: Ben walk (4 directions) / attack / hurt frames, then the other five, then a map-walking mode. Pending answers: chibi only on the map or also in battle.
 - **Other open offers**: delete the 14 old unused knife-era Tiger images (ask first); restore Dave's chest harness on his last battle stage; regenerate Tiger A (feet touch the canvas bottom) and Singh A1/B (head touches the top); artifact balance tuning.
+
+## Draft waiting for approval: enemies scale with hero level
+- Party level PL = average level of the heroes in the party. Each area expects a level: prison 1, forge 3, theatre 5, casino 7 (`(area.lv - 1) * 2 + 1`).
+- Surplus `sp = max(0, PL - expected) / 2`. Enemies and bosses are built with `mkEnemy(id, area.lv + sp, boss)` (and `mkThrall` the same), so a Lv8 party meets about level 4.5 in every area.
+- Rewards follow the risk: gold and XP of the run ×(1 + 0.15 × sp).
+- At sp ≥ 2, one enemy per fight becomes a captain (หัวหน้าผู้คุม): HP +30% and one extra cloth layer.
+- Show the threat (ระดับภัย ★ to ★★★★★) on the area picker and the battle HUD.
+- Balance target: with `tools/path_test.js`-style auto battles (random AI), a party at the expected level wins about 85%, a Lv8 party in any area about 70-80%.
 
 ## Daily log
 - **2026-12-06**: Bond rework step 1. Added `DUO` table (15 pairs, perks by ♥ level, live only while the two stand adjacent) plus helpers `duoV/duoTeam/duoEach/duoPop`; hooks in damage, crit, acc, dodge, stun, mark, guard, heal, combo, fade and battle end. Old flat +5%/♥ removed; "แค้นแทน" kept. Hero sheet, camp bond list and the relationships screen show each pair's name and effect. Test: `node tools/duo_test.js 12` (all 15 pairs × 3 levels resolve, 12 auto battles, 0 page errors). Screenshots: `docs/duo_sheet.png`, `docs/duo_bonds.png`. Next: skill branches + free respec, per-hero roles (show draft first).
