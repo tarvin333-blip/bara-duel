@@ -447,6 +447,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes ateflash{0%,40%{opacity:1}100%{opacity:0}}
 .az{position:absolute;inset:0;z-index:43;cursor:pointer;touch-action:manipulation;background:#0009}
 .az-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.ci-img.sb{background-image:none!important}.ci-img .az-cv{image-rendering:auto}
 .az-p{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a0a1a,#0a0306 70%);border:0}
 .az-p img{position:absolute;image-rendering:pixelated;pointer-events:none;transform-origin:var(--ox) var(--oy);will-change:transform}
 .az-p img.bnc{animation:azb .2s ease-out}@keyframes azb{40%{scale:1.07 .95}75%{scale:.98 1.03}}
@@ -3793,17 +3794,14 @@ function ateMash(u, part, ms = 1700, label = 'กดรัวๆ!') {
 /* soft-body flesh for the tap zoom. A canvas copy of the zoomed picture is drawn in 9 px cells; each cell corner moves by
    the sum of the taps' damped waves: d = A * falloff(dist) * e^(-t/tau) * sin(w * (t - dist/v)), mostly downward (weight),
    with a small outward bulge. Only cells near live taps are warped, so phones keep up. */
-function softBody(p, im, W, H, mir) {
+function softBody(host, W, H, drawBase, live, amp = .05) {
   const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.className = 'az-cv'; p.appendChild(cv);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.className = 'az-cv'; host.appendChild(cv);
   const ctx = cv.getContext('2d'), off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height;
-  const oc = off.getContext('2d'); oc.imageSmoothingEnabled = ctx.imageSmoothingEnabled = false;
-  const paint = () => { const x = parseFloat(im.style.left), y = parseFloat(im.style.top), w = parseFloat(im.style.width), h = parseFloat(im.style.height), ox = parseFloat(im.style.getPropertyValue('--ox'));
-    oc.save(); oc.scale(dpr, dpr); if (mir) { oc.translate(x + ox, 0); oc.scale(-1, 1); oc.translate(-(x + ox), 0); } oc.drawImage(im, x, y, w, h); oc.restore();
-    ctx.drawImage(off, 0, 0); im.style.visibility = 'hidden'; };
-  if (im.complete && im.naturalWidth) paint(); else im.addEventListener('load', paint, { once: true });
-  const A = H * .05, SIG = H * .2, TAU = .42, WV = 2 * Math.PI * 3, V = H * 1.6, taps = [], CELL = 9;
-  let raf = 0;
+  const oc = off.getContext('2d');
+  const base = () => { oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, off.width, off.height); oc.imageSmoothingEnabled = !!live; oc.setTransform(dpr, 0, 0, dpr, 0, 0); drawBase(oc); };
+  const A = H * amp, SIG = H * .2, TAU = .42, WV = 2 * Math.PI * 3, V = H * 1.6, taps = [], CELL = 9;
+  let raf = 0, dead = false;
   const field = (x, y, now) => { let dx = 0, dy = 0;
     for (const q of taps) { const ex = x - q.x, ey = y - q.y, d = Math.hypot(ex, ey), t = (now - q.t) / 1000 - d / V; if (t <= 0) continue;
       const f = Math.exp(-d * d / (2 * SIG * SIG)), o = q.a * f * Math.exp(-t / TAU) * Math.sin(WV * t);
@@ -3811,26 +3809,48 @@ function softBody(p, im, W, H, mir) {
     const m = Math.hypot(dx, dy), cap = A * 1.7; if (m > cap) { dx *= cap / m; dy *= cap / m; }
     return [dx, dy]; };
   const frame = now => {
+    raf = 0; if (dead) return;
     for (let k = taps.length - 1; k >= 0; k--) if ((now - taps[k].t) / 1000 > TAU * 7) taps.splice(k, 1);
-    ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(off, 0, 0);
-    if (!taps.length) { raf = 0; return; }
-    const R = SIG * 2.6;
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    taps.forEach(q => { x0 = Math.min(x0, q.x - R); y0 = Math.min(y0, q.y - R); x1 = Math.max(x1, q.x + R); y1 = Math.max(y1, q.y + R); });
-    x0 = Math.max(0, Math.floor(x0 / CELL) * CELL); y0 = Math.max(0, Math.floor(y0 / CELL) * CELL); x1 = Math.min(W, x1); y1 = Math.min(H, y1);
-    const cols = Math.ceil((x1 - x0) / CELL) + 1, rows = Math.ceil((y1 - y0) / CELL) + 1, gx = new Float32Array(cols * rows), gy = new Float32Array(cols * rows);
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const v = field(x0 + c * CELL, y0 + r * CELL, now); gx[r * cols + c] = v[0]; gy[r * cols + c] = v[1]; }
-    // clear the warped block (cells that hang over its edge show the picture beneath) and redraw it cell by cell
-    ctx.clearRect(x0 * dpr, y0 * dpr, (cols - 1) * CELL * dpr, (rows - 1) * CELL * dpr);
-    ctx.save(); ctx.scale(dpr, dpr);
-    for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
-      const a = r * cols + c, b = a + 1, d = a + cols;
-      const sx = x0 + c * CELL, sy = y0 + r * CELL, dx = sx + gx[a], dy = sy + gy[a], dw = CELL + gx[b] - gx[a], dh = CELL + gy[d] - gy[a];
-      ctx.drawImage(off, sx * dpr, sy * dpr, CELL * dpr, CELL * dpr, dx - .5, dy - .5, dw + 1, dh + 1);
+    if (live) base();   // the camera may still be gliding over the painting
+    ctx.imageSmoothingEnabled = !!live; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(off, 0, 0);
+    if (taps.length) {
+      const R = SIG * 2.6;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      taps.forEach(q => { x0 = Math.min(x0, q.x - R); y0 = Math.min(y0, q.y - R); x1 = Math.max(x1, q.x + R); y1 = Math.max(y1, q.y + R); });
+      x0 = Math.max(0, Math.floor(x0 / CELL) * CELL); y0 = Math.max(0, Math.floor(y0 / CELL) * CELL); x1 = Math.min(W, x1); y1 = Math.min(H, y1);
+      const cols = Math.ceil((x1 - x0) / CELL) + 1, rows = Math.ceil((y1 - y0) / CELL) + 1, gx = new Float32Array(cols * rows), gy = new Float32Array(cols * rows);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const v = field(x0 + c * CELL, y0 + r * CELL, now); gx[r * cols + c] = v[0]; gy[r * cols + c] = v[1]; }
+      ctx.clearRect(x0 * dpr, y0 * dpr, (cols - 1) * CELL * dpr, (rows - 1) * CELL * dpr);
+      ctx.save(); ctx.scale(dpr, dpr);
+      for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
+        const a = r * cols + c, b = a + 1, d = a + cols;
+        const sx = x0 + c * CELL, sy = y0 + r * CELL, dx = sx + gx[a], dy = sy + gy[a], dw = CELL + gx[b] - gx[a], dh = CELL + gy[d] - gy[a];
+        ctx.drawImage(off, sx * dpr, sy * dpr, CELL * dpr, CELL * dpr, dx - .5, dy - .5, dw + 1, dh + 1);
+      }
+      ctx.restore();
     }
-    ctx.restore(); raf = requestAnimationFrame(frame);
+    if (live || taps.length) raf = requestAnimationFrame(frame);
   };
-  return (x, y) => { taps.push({ x, y, t: performance.now(), a: A * (taps.length > 3 ? .6 : 1) }); if (taps.length > 8) taps.shift(); if (!raf) raf = requestAnimationFrame(frame); };
+  base(); frame(performance.now());
+  return { tap: (x, y) => { taps.push({ x, y, t: performance.now(), a: A * (taps.length > 3 ? .6 : 1) }); if (taps.length > 8) taps.shift(); if (!raf) raf = requestAnimationFrame(frame); },
+    stop: () => { dead = true; if (raf) cancelAnimationFrame(raf); cv.remove(); } };
+}
+// the pixel picture of the tap zoom, drawn as the <img> shows it (offset, size, mirror)
+function softZoom(p, im, W, H, mir) {
+  let sb = null;
+  const go = () => { sb = softBody(p, W, H, c => { const x = parseFloat(im.style.left), y = parseFloat(im.style.top), w = parseFloat(im.style.width), h = parseFloat(im.style.height), ox = parseFloat(im.style.getPropertyValue('--ox'));
+    if (mir) { c.translate(x + ox, 0); c.scale(-1, 1); c.translate(-(x + ox), 0); } c.drawImage(im, x, y, w, h); }); im.style.visibility = 'hidden'; };
+  if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true });
+  return (x, y) => sb && sb.tap(x, y);
+}
+// a painted cut-in (.ci-img: background image moved by camPath); the canvas sits inside it, so it shares its skew and mirror
+function softPaint(el, src) {
+  const im = ART_EL[src]; if (!im || !im.naturalWidth) return null;
+  const W = el.clientWidth, H = el.clientHeight;
+  const sb = softBody(el, W, H, c => { const cs = getComputedStyle(el), [bw, bh] = cs.backgroundSize.split(' ').map(parseFloat), [bx, by] = cs.backgroundPosition.split(' ').map(parseFloat);
+    if (bw && bh) c.drawImage(im, bx || 0, by || 0, bw, bh); }, true, .085);   // the band is short: a deeper give reads better
+  el.classList.add('sb');
+  return { tap: (cx, cy) => { const r = el.getBoundingClientRect(); sb.tap((cx - r.left) / r.width * W, (cy - r.top) / r.height * H); }, stop: () => { sb.stop(); el.classList.remove('sb'); } };
 }
 /* mash cut-in: the spot to tap is blown up in a slanted panel; the panel's cut (flat, rising, falling, upright) depends on the man and the spot */
 const AZ_SH = { h: ['0,30 100,30 100,74 0,74', 52], du: ['0,52 100,14 100,58 0,96', 55], dd: ['0,14 100,52 100,96 0,58', 55], v: ['32,0 68,0 68,100 32,100', 50] };
@@ -3857,7 +3877,7 @@ function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
     // soft-body jiggle on a mesh: the picture is redrawn in small cells pushed by a damped spring field.
     // The tapped spot sinks most, the flesh around it follows less and a little later (a ripple),
     // then it springs back under its own weight: down, up, down, smaller each time, until it settles.
-    const jig = softBody(p, im, W, H, mir);
+    const jig = softZoom(p, im, W, H, mir);
     d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); taps++; n.textContent = taps;
       jig(e.clientX - r.left, e.clientY - r.top);
       const h = pool[taps % pool.length]; h.style.left = e.clientX - r.left + 'px'; h.style.top = e.clientY - r.top + 'px'; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go');
@@ -4935,15 +4955,15 @@ async function tearRip(u, d, band, from, fl) {
   band.animate([{ transform: `translateX(${from * 110}%) skewX(-10deg)` }, { transform: 'translateX(0) skewX(-10deg)' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
   d.querySelector('.ci-bar i').animate([{ width: '100%' }, { width: '0%' }], { duration: MS, easing: 'linear', fill: 'forwards' });
   camPath(img, ARTS[u.id].crit || ARTS[u.id].tear, [[0, 'face', 4.8], [.35, 'face', 4.4], [1, 'chest', 3]], 900);
-  let taps = 0, fin;
+  let taps = 0, fin, soft = null;
   const done = new Promise(r => fin = r), tmo = setTimeout(() => fin(false), MS);
   d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (taps >= NEED) return; taps++; cnt.textContent = taps + '/' + NEED; sfx(taps % 3 ? 'ui' : 'hit');
-    const j = 3 + taps * 1.2;   // the strain shows: harder shakes as it gets close
-    img.animate([{ transform: `skewX(10deg)${fl} translateX(0)` }, { transform: `skewX(10deg)${fl} translateX(${j}px) scale(1.02)` }, { transform: `skewX(10deg)${fl} translateX(${-j}px)` }, { transform: `skewX(10deg)${fl} translateX(0)` }], { duration: 160 });
+    if (!soft) soft = softPaint(img, (ARTS[u.id].crit || ARTS[u.id].tear)[0]);   // flesh under the finger gives and springs back
+    if (soft) soft.tap(e.clientX, e.clientY);
     const r = d.getBoundingClientRect(), h = document.createElement('i'); h.className = 'az-h'; h.textContent = '✦'; h.style.color = '#ffd88a';
     Object.assign(h.style, { left: e.clientX - r.left + 'px', top: e.clientY - r.top + 'px' }); d.appendChild(h); setTimeout(() => h.remove(), 600);
     if (taps >= NEED) { clearTimeout(tmo); fin(true); } };
-  const won = await done; d.onpointerdown = null;
+  const won = await done; d.onpointerdown = null; if (soft) soft.stop();
   // the rip: white flash, the torn painting, a hard shake
   const fl2 = b2[3] && u.side === 'h' ? ' scaleX(-1)' : '';
   const fw = document.createElement('div'); fw.className = 'ci-flash'; d.appendChild(fw); setTimeout(() => fw.remove(), 450);
