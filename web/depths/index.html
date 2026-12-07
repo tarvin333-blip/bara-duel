@@ -695,6 +695,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle .u.h.hit{animation:cardk .3s ease-out}
 #battle .u.h.hit .cfr{animation:cardf .45s ease-out}
 #battle .u.h .flt{font-size:20px;z-index:8}#battle .u.h .flt.big{font-size:24px}#battle .u.h .flt.s{font-size:12px}   /* fit the card width */
+#runLoad{position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 45%,#2a1418,#0a0507 70%);color:#f2d48a;font-family:Georgia,serif;transition:opacity .3s}
+#runLoad b{font-size:24px;letter-spacing:.06em}#runLoad i{font-style:normal;font-size:14px;color:#c9a9a0}
+#runLoad .rl-bar{width:min(70%,280px);height:6px;border-radius:3px;background:#3a2226;overflow:hidden}#runLoad .rl-bar s{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8862e,#f2d48a);transition:width .2s}
+#runLoad.out{opacity:0}
 #battle .u.h .body.pcb{width:128%;left:-14%;top:-2px;aspect-ratio:auto;height:auto}
 #battle .u.h .body.pcb .flip{display:block}
 #battle .u.h .pc{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 5px #000a)}
@@ -1923,7 +1927,27 @@ function startRun(areaId, len, party, items) {
   party.forEach(h => { h.hp = hStats(h).hpMax; });   // after RUN exists, so max-HP artifacts count
   $('#xBg').style.backgroundImage = `url(../art/bg/${area.bg}.png)`; $('#bBg').style.backgroundImage = `url(../art/bg/battle_${area.id}.webp)`; $('#bBg').classList.add('paint');
   $('#xParty').dataset.sig = '';
-  show('explore'); narr('enter'); renderExplore(); tip('explore');
+  const go = () => { show('explore'); narr('enter'); renderExplore(); tip('explore'); };
+  const ld = preloadRun(area, party); if (ld) ld.then(go); else go();
+}
+/* loading screen on the way into the dungeon: everything a fight can throw at once (dice, crit/tear paintings, card art,
+   effect strips, the battle backdrop) is fetched and decoded here, so the big moments never wait on the network or the decoder */
+let RUN_WARM = {};
+function preloadRun(area, party) {
+  if (window.SPEED === 0 || window.AUTO || window.AUTOASK) return null;
+  const jobs = [], seen = new Set(), img = src => { if (seen.has(src) || RUN_WARM[src]) return; seen.add(src); jobs.push(artImg(src).then(() => { RUN_WARM[src] = 1; })); };
+  party.forEach(h => { const A = ARTS[h.id] || {};
+    ['crit', 'tear', 'tear2'].forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && img(x)));
+    if (PCARD[h.id]) ['A', 'A1', 'B', 'S4'].forEach(k => img(pcSrc(h.id, k))); });
+  Object.keys(VFXM).forEach(k => img(`../art/vfx/${k}.png`));
+  img(`../art/bg/battle_${area.id}.webp`);
+  if (!DICE_WARM) jobs.push(warmDice());
+  if (!jobs.length) return null;
+  const ov = document.createElement('div'); ov.id = 'runLoad';
+  ov.innerHTML = `<b>${area.n || 'ดันเจี้ยน'}</b><i>กำลังเตรียมดันเจี้ยน…</i><div class="rl-bar"><s></s></div>`; $('#app').appendChild(ov);
+  const bar = ov.querySelector('s'); let n = 0;
+  jobs.forEach(j => j.then(() => { n++; bar.style.width = Math.round(n / jobs.length * 100) + '%'; }));
+  return Promise.race([Promise.all(jobs), sleep(9000)]).then(() => sleep(120)).then(() => { ov.classList.add('out'); setTimeout(() => ov.remove(), 300); });
 }
 const partyHeroes = () => RUN.party.map(u => S.roster.find(h => h.uid === u)).filter(Boolean);
 function lightMod() { const l = RUN.light; return l >= 75 ? 0 : l >= 50 ? 1 : l >= 25 ? 2 : 3; }
@@ -2416,7 +2440,9 @@ function loadThree() {
   if (!THREE_P) THREE_P = new Promise(res => { const sc = document.createElement('script'); sc.src = 'vendor/three.min.js'; sc.onload = () => res(!!window.THREE); sc.onerror = () => res(false); document.head.appendChild(sc); setTimeout(() => res(!!window.THREE), 6000); });
   return THREE_P;
 }
-function faceTex(n) {
+const FTEX = {};
+function faceTex(n) { return FTEX[n] || (FTEX[n] = faceTex0(n)); }   // made once, kept for every roll
+function faceTex0(n) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#6a0e18'); g.addColorStop(1, '#3a050c'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
   x.font = `900 ${n > 9 ? 84 : 96}px Georgia,serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -2437,6 +2463,34 @@ function makeD20(r) {
   const eg = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(r * 1.002, 0)); grp.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0xe8c27a })));
   return grp;
 }
+/* one WebGL renderer for every roll: a new context, its shaders and 20 textures per die cost a hitch on phones each time */
+let DICE_RD = null, DICE_WARM = null;
+function diceRD() { if (!DICE_RD) { DICE_RD = new THREE.WebGLRenderer({ antialias: true, alpha: true }); DICE_RD.shadowMap.enabled = true; DICE_RD.shadowMap.type = THREE.PCFSoftShadowMap; DICE_RD.outputEncoding = THREE.sRGBEncoding; } return DICE_RD; }
+function diceLights(sc) {
+  sc.add(new THREE.HemisphereLight(0xffe6c8, 0x1a0806, .55));
+  const key = new THREE.DirectionalLight(0xfff1d8, 1.25); key.position.set(-4, 10, 6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); key.shadow.radius = 6; sc.add(key);
+  const rim = new THREE.PointLight(0xffb347, 1.1, 20); rim.position.set(4, 3, -3); sc.add(rim);
+  // no tray: the dice float over the scene; an invisible floor only catches their shadow
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .45 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
+}
+// loading screen: build the renderer, textures and shaders now (with and without the landing glow), so the first roll starts at once
+async function warmDice() {
+  if (!(await loadThree())) return;
+  if (DICE_WARM) return;
+  try { const rd = diceRD(), app = $('#app'); rd.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rd.setSize(app.clientWidth || 64, app.clientHeight || 64); D20.L.forEach(faceTex);   // the real size: the screen-sized buffers are made now too
+    // the two scenes are kept: a shader program lives only while some material still uses it
+    DICE_WARM = [0, 1].map(gl => { const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 100); cam.position.set(0, 9, 9.5); cam.lookAt(0, 0, 0); diceLights(sc);
+      const g = makeD20(1); g.position.y = 1; sc.add(g);
+      if (gl) { const glow = new THREE.PointLight(0xffffff, 2, 6); glow.position.set(0, 2.6, 1); sc.add(glow); }
+      rd.compile(sc, cam); rd.render(sc, cam); return sc; });
+    // show the canvas on the page once, unseen: the first time a WebGL canvas is put on screen the browser builds its layer
+    const el = rd.domElement; Object.assign(el.style, { position: 'absolute', inset: 0, opacity: .01, pointerEvents: 'none' }); $('#app').appendChild(el);
+    const cam = new THREE.PerspectiveCamera(32, 1, .1, 100); cam.position.set(0, 9, 9.5); cam.lookAt(0, 0, 0);
+    for (let i = 0; i < 3; i++) { rd.render(DICE_WARM[i % 2], cam); await new Promise(r => requestAnimationFrame(r)); }
+    el.remove(); el.style.opacity = '';
+  } catch (e) {}
+}
 async function rollD20_3d(label, mod, dc, adv, why, n1, n2, nat) {
   if (!(await Promise.race([loadThree(), sleep(1500).then(() => false)]))) return null;
   return new Promise(res => {
@@ -2444,16 +2498,10 @@ async function rollD20_3d(label, mod, dc, adv, why, n1, n2, nat) {
     const ov = document.createElement('div'); ov.className = 'd20';
     ov.innerHTML = `<div class="d20-t">${label}${adv ? `<div class="d20-adv ${adv > 0 ? 'up' : 'dn'}">${adv > 0 ? 'ได้เปรียบ · ทอย 2 ลูก เอาลูกสูง' : 'เสียเปรียบ · ทอย 2 ลูก เอาลูกต่ำ'}${why ? ` (${why})` : ''}</div>` : ''}</div><div class="d20-r"></div><div class="d20-n">แตะเพื่อไปต่อ</div>`;
     let rd;
-    try { rd = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return res(null); }
-    rd.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rd.setSize(W, H); rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap;
-    rd.outputEncoding = THREE.sRGBEncoding; Object.assign(rd.domElement.style, { position: 'absolute', inset: 0 }); ov.prepend(rd.domElement); app.appendChild(ov);
+    try { rd = diceRD(); } catch (e) { return res(null); }
+    rd.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rd.setSize(W, H); rd.clear(); Object.assign(rd.domElement.style, { position: 'absolute', inset: 0 }); ov.prepend(rd.domElement); app.appendChild(ov);
     const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, W / H, .1, 100); cam.position.set(0, 9, 9.5); cam.lookAt(0, 0, .4);
-    sc.add(new THREE.HemisphereLight(0xffe6c8, 0x1a0806, .55));
-    const key = new THREE.DirectionalLight(0xfff1d8, 1.25); key.position.set(-4, 10, 6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
-    Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); key.shadow.radius = 6; sc.add(key);
-    const rim = new THREE.PointLight(0xffb347, 1.1, 20); rim.position.set(4, 3, -3); sc.add(rim);
-    // no tray: the dice float over the scene; an invisible floor only catches their shadow
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .45 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
+    diceLights(sc);
     { const need = (adv ? 2.75 : 2.1) / (Math.tan(16 * Math.PI / 180) * Math.min(1, W / H)), d0 = cam.position.distanceTo(new THREE.Vector3(0, 0, .4));   // a tall screen: pull the camera back until both dice fit across
       if (need > d0) { cam.position.sub(new THREE.Vector3(0, 0, .4)).multiplyScalar(need / d0).add(new THREE.Vector3(0, 0, .4)); cam.lookAt(0, 0, .4); } }
     const R = adv ? .82 : 1, toCam = cam.position.clone().sub(new THREE.Vector3(0, R, .9)).normalize();
@@ -2492,7 +2540,7 @@ async function rollD20_3d(label, mod, dc, adv, why, n1, n2, nat) {
       const rr = ov.querySelector('.d20-r');
       rr.innerHTML = `${adv ? `<span class="d20-pair">${n1} / ${n2} →</span>` : ''}<b>${nat}</b>${mod ? `<span>${mod > 0 ? '+' : '−'} ${Math.abs(mod)}</span><span>= ${nat + mod}</span>` : ''}<em class="${hit ? 'ok' : 'no'}">${crit ? 'สำเร็จอย่างงดงาม!' : fum ? 'พลาดมหันต์!' : hit ? 'ผ่าน' : 'ไม่ผ่าน'}</em>`;
       rr.classList.add('on'); ov.querySelector('.d20-n').classList.add('on');
-      const end = () => { if (done) return; done = true; cancelAnimationFrame(raf); rd.dispose(); sc.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); ov.remove(); res(nat); };
+      const end = () => { if (done) return; done = true; cancelAnimationFrame(raf); sc.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); rd.domElement.remove(); ov.remove(); res(nat); };   // renderer and face textures stay for the next roll
       setTimeout(() => ov.onclick = end, 350);
     };
     diceSnd('rattle'); raf = requestAnimationFrame(frame);
@@ -3979,8 +4027,9 @@ function softBody(host, W, H, drawBase, live, amp = .05) {
   const ctx = cv.getContext('2d'), off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height;
   const oc = off.getContext('2d');
   const base = () => { oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, off.width, off.height); oc.imageSmoothingEnabled = !!live; oc.setTransform(dpr, 0, 0, dpr, 0, 0); drawBase(oc); };
-  const A = H * amp, SIG = H * .2, TAU = .42, WV = 2 * Math.PI * 3, V = H * 1.6, taps = [], CELL = 9;
-  let raf = 0, dead = false;
+  // sizes follow the short side: a tall portrait panel must not turn one tap into a whole-picture wobble (and 4x the cells)
+  const L = Math.min(W, H), A = L * amp, SIG = L * .2, TAU = .42, WV = 2 * Math.PI * 3, V = L * 1.6, taps = [], CELL = 9;
+  let raf = 0, dead = false, lastK = live ? live() : 0;
   const field = (x, y, now) => { let dx = 0, dy = 0;
     for (const q of taps) { const ex = x - q.x, ey = y - q.y, d = Math.hypot(ex, ey), t = (now - q.t) / 1000 - d / V; if (t <= 0) continue;
       const f = Math.exp(-d * d / (2 * SIG * SIG)), o = q.a * f * Math.exp(-t / TAU) * Math.sin(WV * t);
@@ -3990,7 +4039,7 @@ function softBody(host, W, H, drawBase, live, amp = .05) {
   const frame = now => {
     raf = 0; if (dead) return;
     for (let k = taps.length - 1; k >= 0; k--) if ((now - taps[k].t) / 1000 > TAU * 7) taps.splice(k, 1);
-    if (live) base();   // the camera may still be gliding over the painting
+    if (live && live() !== lastK) { lastK = live(); base(); }   // the camera may still be gliding over the painting: redraw only when it moved
     ctx.imageSmoothingEnabled = !!live; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(off, 0, 0);
     if (taps.length) {
       const R = SIG * 2.6;
@@ -4028,7 +4077,7 @@ function softPaint(el, src) {
   const W = el.clientWidth, H = el.clientHeight;
   const pic = el.querySelector('.ci-pic');
   const sb = softBody(el, W, H, c => { const m = pic && new DOMMatrixReadOnly(getComputedStyle(pic).transform);
-    if (m) c.drawImage(im, m.e, m.f, im.naturalWidth * m.a, im.naturalHeight * m.d); }, true, .085);   // the band is short: a deeper give reads better
+    if (m) c.drawImage(im, m.e, m.f, im.naturalWidth * m.a, im.naturalHeight * m.d); }, () => pic ? getComputedStyle(pic).transform : '', .085);   // the band is short: a deeper give reads better
   el.classList.add('sb');
   return { tap: (cx, cy) => { const r = el.getBoundingClientRect(); sb.tap((cx - r.left) / r.width * W, (cy - r.top) / r.height * H); }, stop: () => { sb.stop(); el.classList.remove('sb'); } };
 }
