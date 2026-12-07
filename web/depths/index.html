@@ -611,12 +611,12 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 /* ===================== PORTRAIT HOME (step 7a) ===================== */
 #town{background:#0a0507}
 #town .bg,#town .top,#town .tmain{display:none}
-.hm-pic{position:absolute;inset:0;background:#120a08}.hm-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;animation:hmin .6s ease-out}
+.hm-pic{position:absolute;inset:calc(40px + env(safe-area-inset-top,0px)) 0 0;background:#120a08}.hm-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;animation:hmin .6s ease-out}
 @keyframes hmin{from{opacity:0}to{opacity:1}}
 .hm-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000d,transparent 16%,transparent 62%,#000c 82%,#000),radial-gradient(ellipse 90% 80% at 50% 45%,transparent 55%,#0009)}
 .hm-top{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 4px;background:none}
 .hm-top .sp{flex:1}
-.hm-chip{position:absolute;left:10px;top:calc(52px + env(safe-area-inset-top,0px));z-index:4;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;background:#0c0a09d9;border:1px solid #8a6a3a;color:var(--ink);text-align:left}
+.hm-chip{position:absolute;left:10px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;background:#0c0a09d9;border:1px solid #8a6a3a;color:var(--ink);text-align:left}
 .hm-chip .por{width:38px;height:38px;flex:none;border:1px solid #6a4e2a}
 .hm-chip b{display:block;font-family:var(--hd);font-weight:400;font-size:14px;color:var(--bone)}.hm-chip #hmHearts{color:#ff8fb8;font-size:12px;letter-spacing:1px}
 .hm-chip em{display:block;font-style:normal;font-size:10px;color:#9a8f7a}
@@ -637,23 +637,23 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes hmglow{50%{filter:drop-shadow(0 0 14px #ff3b1aaa)}}
 #town .btn[disabled]{opacity:.38}
 .hm-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hm-pick .btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px}.hm-pick .por{width:56px;height:56px;border:1px solid #6a4e2a}.hm-pick span{color:#ff8fb8;font-size:11px}
-.hm-gauge{position:absolute;left:10px;top:calc(130px + env(safe-area-inset-top,0px));z-index:4;width:34px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.hm-gauge{position:absolute;left:10px;top:calc(52px + env(safe-area-inset-top,0px));bottom:calc(200px + env(safe-area-inset-bottom,0px));max-height:360px;z-index:4;width:34px;opacity:.55;transition:opacity .3s;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 .hm-gauge b{font-family:var(--hd);font-weight:400;font-size:10px;color:var(--bone);text-shadow:0 1px 0 #000;white-space:nowrap}
-.hm-gauge .tube{position:relative;width:16px;height:300px;border:1px solid #8a6a3a;background:#0008;border-radius:8px;overflow:hidden}
+.hm-gauge.on{opacity:1}.hm-gauge .tube{position:relative;width:16px;flex:1;min-height:80px;border:1px solid #8a6a3a;background:#0008;border-radius:8px;overflow:hidden}
 .hm-gauge .tube i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#8f1d1d,#ff8fb8);transition:height .15s}
 .hm-gauge .tube s{position:absolute;left:0;right:0;height:1px;background:#ffffff66}
 .hm-gauge em{font-style:normal;font-size:11px;color:#f2d48a;text-shadow:0 1px 0 #000}
 .hm-gauge.hot .tube{animation:hmhot .5s ease-in-out infinite alternate}@keyframes hmhot{to{box-shadow:0 0 10px #ff8fb8}}
 .hm-gauge.heart b{color:#ff8fb8}
-.hm-bub{position:absolute;left:38%;top:24%;z-index:5;max-width:56%;padding:7px 11px;background:#0c0a09ee;border:1px solid var(--bone);font-size:14px;color:var(--ink);opacity:0;transform:translateY(6px);transition:all .25s;pointer-events:none;box-shadow:0 4px 14px #000a}.hm-bub.on{opacity:1;transform:none}
-.hm-hint{position:absolute;left:0;right:0;bottom:calc(238px + env(safe-area-inset-bottom,0px));text-align:center;z-index:4;font-size:11px;color:#c9a9a0;text-shadow:0 1px 0 #000;pointer-events:none}
+.hm-bub{position:absolute;left:10px;bottom:calc(214px + env(safe-area-inset-bottom,0px));z-index:5;max-width:72%;padding:7px 11px;background:#0c0a09ee;border:1px solid var(--bone);font-size:14px;color:var(--ink);opacity:0;transform:translateY(6px);transition:all .25s;pointer-events:none;box-shadow:0 4px 14px #000a}.hm-bub.on{opacity:1;transform:none}
+.hm-hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(50px + env(safe-area-inset-top,0px));white-space:nowrap;padding:4px 10px;background:#0c0a09cc;border:1px solid #8a6a3a77;border-radius:12px;z-index:4;font-size:11px;color:#e0c4b8;pointer-events:none}
 .tapfx{position:absolute;z-index:6;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px solid #ff8fb8;border-radius:50%;pointer-events:none;animation:tapfx .4s ease-out forwards}@keyframes tapfx{from{transform:scale(.3);opacity:1}to{transform:scale(1);opacity:0}}
 .hm-dim{position:absolute;inset:0;z-index:8;background:#000a;overflow:hidden;pointer-events:auto}
 .hm-band{position:absolute;left:-4%;right:-4%;top:calc(50% - 150px);height:300px;overflow:hidden;border-block:2px solid #ff8fb8;background:#000}
 .hm-band img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;transform-origin:50% 30%}
 .hm-band b{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-family:var(--hd);font-weight:400;font-size:40px;color:#fff3df;text-shadow:0 0 14px #8f1d1d,0 3px 0 #000}
 .hm-band.v{left:27%;right:27%;top:0;height:100%;border-block:0;border-inline:2px solid #ff8fb8}.hm-band.v b{font-size:30px;bottom:90px}
-.hm-steam{position:absolute;width:128px;height:128px;background:url(../art/vfx/steam.png) 0 0/1300% 100% no-repeat;filter:blur(2px);pointer-events:none;z-index:2}
+.hm-steam{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(closest-side,#fff8,#fff3 55%,transparent);filter:blur(8px);mix-blend-mode:screen;pointer-events:none;z-index:2}
 .hm-vig{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 35%,#ff3b8a88)}
 /* ===================== PORTRAIT BATTLE (steps 1-2) ===================== */
 #pillar{position:fixed;inset:-40px;z-index:0;background:#000 center/cover no-repeat;filter:blur(18px) brightness(.3) saturate(.8)}
@@ -808,7 +808,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
   <section id="town" class="scr">
     <div class="hm-pic" id="hmPic"><img id="hmImg" alt=""></div><div class="hm-sh"></div>
     <div class="hm-top"><span class="chip t-chip">สัปดาห์ <b id="tWeek">1</b></span><span class="chip t-chip" id="tGoldC"></span><span class="sp"></span><span id="tTools"></span></div>
-    <button class="hm-chip" id="hmChip"><i class="por" id="hmPor"></i><span><b id="hmName"></b><span id="hmHearts"></span><em>แตะเพื่อเปลี่ยนคน ⇄</em></span></button>
+    <button class="hm-chip" id="hmChip"><i class="por" id="hmPor"></i><span><b id="hmName"></b><span id="hmHearts"></span><em>⇄ เปลี่ยนคน</em></span></button>
     <div class="hm-r" id="tBldR"><button class="btn tile" id="bQuest"><i class="medal"></i><div><b>เควส</b> <b id="qN"></b></div></button></div>
     <div class="hm-gauge" id="hmG"><b>เกจเสื้อ</b><div class="tube"><i id="hmGF"></i><s style="bottom:25%"></s><s style="bottom:50%"></s><s style="bottom:75%"></s></div><em id="hmGN"></em></div>
     <div class="hm-bub" id="hmBub"></div><div class="hm-hint" id="hmHint">แตะตัวเขาเพื่อเติมเกจ · ไม่มีผลกับชุดในดันเจี้ยน</div>
@@ -1514,7 +1514,7 @@ function hmSay(t, ms = 2500) {
 }
 function hmGauge(v) {
   HT.g = clamp(v, 0, 100); const h = hmHero(); if (!h) return;
-  $('#hmGF').style.height = HT.g + '%'; $('#hmG').classList.toggle('hot', HT.g > 75); $('#hmG').classList.toggle('heart', HT.stage >= HOME[h.id].length - 1 && hmAvail(h) >= HOME[h.id].length);
+  $('#hmGF').style.height = HT.g + '%'; $('#hmG').classList.toggle('hot', HT.g > 75); $('#hmG').classList.toggle('on', HT.g > 0 || HM.stage > 0); $('#hmG').classList.toggle('heart', HT.stage >= HOME[h.id].length - 1 && hmAvail(h) >= HOME[h.id].length);
   $('#hmGN').textContent = `${HM.stage + 1}/${HOME[h.id].length}`;
 }
 function hmReset(fade) {
@@ -1526,8 +1526,9 @@ function hmRing(x, y) {
   const r = document.createElement('i'); r.className = 'tapfx'; r.style.left = x + 'px'; r.style.top = y + 'px'; $('#town').appendChild(r); setTimeout(() => r.remove(), 420);
 }
 function hmSteam(host, n = 4) {
-  for (let k = 0; k < n; k++) { const d = document.createElement('i'); d.className = 'hm-steam'; d.style.left = (10 + Math.random() * 70) + '%'; d.style.top = (20 + Math.random() * 50) + '%'; host.appendChild(d);
-    d.animate([{ backgroundPosition: '0% 0', opacity: 0 }, { opacity: .9, offset: .2 }, { backgroundPosition: '100% 0', opacity: 0 }], { duration: 1300, delay: k * 180, easing: 'steps(12)', fill: 'backwards' }).onfinish = () => d.remove(); }
+  for (let k = 0; k < n; k++) { const d = document.createElement('i'); d.className = 'hm-steam'; d.style.left = (18 + Math.random() * 64) + '%'; d.style.top = (38 + Math.random() * 34) + '%'; host.appendChild(d);
+    const dx = (Math.random() - .5) * 40;
+    d.animate([{ transform: 'translate(0,0) scale(.5)', opacity: 0 }, { opacity: .75, offset: .25 }, { transform: `translate(${dx}px,-90px) scale(1.8)`, opacity: 0 }], { duration: 1800, delay: k * 220, easing: 'ease-out', fill: 'backwards' }).onfinish = () => d.remove(); }
 }
 async function hmStrip() {   // the gauge is full: a cut-in shows the next picture, then the painting swaps
   const h = hmHero(), L = HOME[h.id], next = L[HM.stage + 1], alt = chance(.25); HT.busy = true; sfx('tear');
@@ -1552,7 +1553,7 @@ async function hmTop() {   // last stage reached and the heart meter is full
 function hmTap(e) {
   const h = hmHero(); if (!h || HT.busy || (e.target.closest && e.target.closest('button'))) return;
   const r = $('#town').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; HT.last = performance.now();
-  hmRing(x, y); if (HT.soft) HT.soft.tap(x, y); if (HT.taps % 2 === 0) sfx('ui'); HT.taps++;
+  $('#hmHint').style.display = 'none'; hmRing(x, y); if (HT.soft) HT.soft.tap(x, y); if (HT.taps % 2 === 0) sfx('ui'); HT.taps++;
   const N = HOME[h.id].length, av = hmAvail(h), stuck = HM.stage >= av - 1 && av < N;
   if (HT.top) { if (HT.taps % 5 === 0) hmSay(pick(HOME_T[h.id].tap)); return; }
   if (stuck) { hmGauge(Math.min(90, HT.g + 7)); if (HT.g >= 90 && !HT.warned) { HT.warned = true; hmSay('ยังไม่สนิทพอ... ไปนั่งข้างกองไฟกับเขาก่อนสิ', 3200); } return; }
