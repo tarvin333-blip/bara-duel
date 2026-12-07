@@ -1,13 +1,16 @@
-# Portrait mode: design spec (DRAFT, waiting for the user's choices)
+# Portrait mode: design spec (APPROVED 2026-12-07, ready for Sonnet)
 
-Mockups: `docs/portrait/mock.html` (`?v=A` pixel cards, `?v=B` painted cards, `?v=C&t=0..2` target spin, `?v=R` result).
+Mockups: `docs/portrait/mock.html` (`?v=H` home, `?v=I` home strip cut-in, `?v=A` pixel cards, `?v=B` painted cards, `?v=C&t=0..2` target spin, `?v=R` result).
 Sheets: `docs/portrait/layout_AB.jpg`, `docs/portrait/target_spin.jpg`.
 Reference: user's screenshots of another game, used for **arrangement only**. Keep our look: black, bone `#ece6d6`, blood `#9b1111/#d42a2a`, fade purple `#8a7fb8`, Chonburi titles, Trirong body text, angled corners (`clip-path` cut corner), thin `--line2` borders. No bright flat green/teal panels and no copied icons.
 
-Open choices (fill in when the user answers):
-- [ ] Card art: **A** pixel battle sprite in the card (real over-frame pop-out now; jiggle, hit regions and sprite swaps by cloth keep working) or **B** painted bust (prettier; over-frame needs background-removed paintings, 6 heroes x cloth stages).
-- [ ] Desktop/tablet: pillarbox the portrait app (recommended) or keep a separate landscape layout.
-- [ ] Camp screen as a "home" screen (big painting of a hero + menu buttons around it) like reference 1.
+User's choices (2026-12-07):
+- [x] Card art: **A** pixel sprite cards with the over-frame pop-out. (Variant B text below is kept only for reference; do not build it.)
+- [x] Desktop/tablet: pillarbox, blurred background at the sides. No landscape layout.
+- [x] Camp = home screen like reference 1, plus the tap-strip toy in section 2A.
+
+Old wording of the choices:
+- Card art: **A** pixel battle sprite in the card (real over-frame pop-out now; jiggle, hit regions and sprite swaps by cloth keep working) or **B** painted bust (prettier; over-frame needs background-removed paintings, 6 heroes x cloth stages).
 
 ## 0. Principles
 - One layout only: portrait. `#app` is `width = min(innerWidth, 480)`, `height = innerHeight` (cap 1000), centered; on wide screens the sides show a blurred, darkened copy of the current background (`#pillar`). Remove the rotate-90 hack and the landscape lock in `fit()`/`goFull()`; lock `portrait` instead.
@@ -67,9 +70,55 @@ Top to bottom (px at 390x844):
 ### 1.4 Result
 - After a win (mock `?v=R`): MVP hero painting (`ARTS[id].camp`) fills the top 60% with a bottom fade, speech bubble at the top (short line from `bark`), big `ชนะ!` in Chonburi with blood glow, bottom panel: area · room · threat stars, XP bars per hero (gold), loot tiles (gold, candles, thread, artifacts), buttons `กลับค่าย` / `ห้องถัดไป ›` (blood). Loss/flee use the same panel without the painting.
 
+
+## 2A. Home screen (`#town` rebuilt) — mock `?v=H`, cut-in `?v=I`, sheet `docs/portrait/home.jpg`
+Layout (390x844):
+- Full-screen painting of the **home hero** (`cover`, per-image `posY`, default `50% 0` so the head is never cut). Dark gradient top 16% and bottom 30%, soft vignette.
+- Top bar: `สัปดาห์ N` chip, gold chip, spacer, settings `⚙` (= old `bMenu`: สุสาน · เต็มจอ · ลบเซฟ · วิธีเล่น).
+- Below it, left: hero chip (pixel face 38 px, name, hearts, `แตะเพื่อเปลี่ยนคน ⇄`). Tap opens a bottom sheet with every recruited core hero (portrait, name, hearts; resting heroes allowed). Choice saved in `S.homeHero` (default: the hero with most hearts).
+- Right column (58x58 cut-corner icon tiles, red dot when something is new): เควส, ร้าน (`bShop`), ประตู (`bGate`), ห้องภาพ (`bGallery`), ออนเซ็น (`bOnsen`). Locked buildings show the lock + their `hint` on tap, as now.
+- Bottom menu (230 px): two rows of angled bars, left/right: ทีม (roster screen, 2-column cards) · ความสัมพันธ์ (`bBonds`), ยิม (`bGym`) · ช่างตัดเสื้อ (`bTailor`). Centre: big blood hexagon `⚔ ลงหอ / เลือก 3 คน` (`bEmbark`) with a slow glow pulse.
+- Keep every existing button id and handler; only the markup/CSS changes.
+
+### Tap-strip toy (cosmetic only)
+- **Never touches game state**: it does not change `h.cloth`, fade, bonds or anything saved. Leaving the screen (or 25 s without a tap) resets him to stage 0 with a fade (no line). A hint line under the hero says `แตะตัวเขาเพื่อเติมเกจ · ไม่มีผลกับชุดในดันเจี้ยน` the first 3 visits only.
+- **Physics**: reuse `softBody` through `softPaint` on the home painting element (amp .085, same as the rip cut-in). Each tap on the painting = `soft.tap(x, y)` + pink ring at the finger (`.tapfx`, 70 px, fades 400 ms).
+- **Cloth gauge** (left edge, vertical tube 16x300, ticks at 25/50/75%, label `เกจเสื้อ`, stage counter `n/N` under it):
+  - each tap +7%; holding the finger down (or rubbing) +2% per 80 ms of movement;
+  - decays 3% per second after 1.2 s without a tap;
+  - fill colour pink → blood; it pulses when above 75%.
+- **At 100%**:
+  1. `sfx('tear')`, screen dims (`#000a`).
+  2. The **strip cut-in** plays: a skewed band (-8deg, full width, 300 px high) showing the NEXT image zoomed 150% on the chest/belly (`camPath` drift 900 ms), big `เสื้อหลุด!` in Chonburi with blood shadow, steam puffs.
+  3. Then the band closes, the painting cross-fades (250 ms) to the next ladder image, the gauge resets to 0, and the stage line (below) shows in a bubble for 2.5 s.
+- **Bond gate**: stages available = `min(N, 2 + (h.show || 0))` (the camp-night show counter, so bonding unlocks more). At the last unlocked stage the gauge stops at 90% and the bubble says `ยังไม่สนิทพอ... ไปนั่งข้างกองไฟกับเขาก่อนสิ` (once per visit).
+- **Top stage**: the gauge becomes a heart meter. Filling it plays a pink-vignette heartbeat (2 beats), the final line, a burst of steam, then he stays at the top stage until reset.
+- **Random spice**: every 9-14 taps a bark bubble (from `HOME_T[id].tap`). 1 in 4 stage changes uses a second, faster cut-in (vertical slash band) instead of the skewed band, so it does not get stale.
+- Bubble position: next to the head, never covering the face (per image `bub:[x%,y%]`; default `[38%,24%]`).
+- Images with bare crotch already carry mosaic + SECRET; do not show any un-censored file.
+
+### Ladders `HOME[id]` (file, posY). Use these files in this order:
+| hero | stages |
+|---|---|
+| ben | `ben_s1`, `ben_s3`, `ben_s4`, `ben_s5`, `ben_s6`, `ben_s7` (posY 0) |
+| tiger | `tiger_g1`, `tiger_g2`, `tiger_g3`, `tiger_g4` (white backgrounds: put them on the dark camp bg and add an inner shadow; flag for new dark-bg art later) |
+| jay | `jay_a1`, `jay_a3`, `jay_b4`, `jay_a5`, `jay_a7` |
+| dave | `dave_s1`, `dave_s2`, `dave_s3`, `dave_s4`, `dave_s5`, `dave_s6` |
+| ming | `ming_2`, `ming_3`, `ming_5`, `ming_6`, `ming_8` (ming_8 is wide: posX 35%) |
+| singh | `singh_3`, `singh_4`, `singh_5`, `singh_6`, `singh_7` |
+
+### Lines `HOME_T[id]` (`st[i]` plays on reaching stage i, i = 1..; `top` at the heart meter; `tap` random)
+- **ben**: st: `เฮ้ๆ มือไวนะเรา`, `เสื้อตัวในด้วยเหรอ... ก็ได้`, `กดแรงแบบนี้ เดี๋ยวกระดุมเม็ดสุดท้ายก็ขาดหรอก`, `...พอใจรึยัง? ยังจะกดอีกเหรอ`, `ถ้าลุงต้นเดินมาเห็น ผมไม่ช่วยนะ`; top: `มานั่งตรงนี้สิ... ผมไม่กัดหรอก ถ้าไม่ขอ`; tap: `จั๊กจี้นะ`, `ตรงนั้นมันเนื้อล้วนๆ กดไปก็ไม่ยุบหรอก`, `ชอบกล้ามท้องเหรอ? ดูไปเถอะ ฟรี`
+- **tiger**: st: `อยากเห็นของจริงก็บอกตรงๆ`, `เดี๋ยวๆ ผ้าพันมือยังไม่ได้แกะเลย`, `แพ้แล้วต้องยอมนี่ใช่ไหม... งั้นคราวนี้ผมยอม`; top: `ต่อยกับผมสักยกไหม... บนเตียงก็ได้`; tap: `หมัดผมหนักกว่านี้อีกนะ`, `เฮ้ย! อย่าจิ้มพุงสิ`, `ฮ่า แรงแค่นี้เองเหรอ`
+- **jay**: st: `อ... อย่าแอบมองข้างหลังสิ`, `ผมแค่... ร้อนเฉยๆ`, `ไม่ต้องหันไปไหนก็ได้... ผมไม่ว่า`, `แค่คุณคนเดียวนะ ที่ได้เห็นแบบนี้`; top: `ยิงโดนแล้วล่ะ... ตรงนี้`; tap: `...`, `มือคุณอุ่นดี`, `อย่าจ้องนานสิ ผมเล็งไม่ถูก`
+- **dave**: st: `ใจเย็นๆ หนุ่มน้อย`, `ร้อนจริงคืนนี้ ขอปลดกระดุมหน่อยแล้วกัน`, `เข็มขัดนี่ใส่มาสามสิบปี ไม่เคยมีใครแกะได้`, `อายุขนาดนี้ยังมีคนอยากดูอีกเหรอ`, `เอาล่ะ... นายอยากเห็นนายอำเภอแบบไหนอีก`; top: `คืนนี้ไม่ต้องเฝ้ายาม มากอดตาแก่คนนี้แทน`; tap: `ฮึ่ม`, `มือหนักดีนี่`, `อย่าดึงหนวดลุง`
+- **ming**: st: `ลงเดิมพันเท่าไหร่ ถึงกล้ามาแตะผม`, `ไพ่ใบนี้... คุณชนะ`, `เดิมพันสูงขึ้นแล้วนะ`, `ทุ่มหมดหน้าตักแล้ว ไม่มีอะไรเหลือให้ซ่อนแล้ว`; top: `เจ้ามือแพ้ราบคาบ... มาเก็บรางวัลสิ`; tap: `อย่าแตะหนวด`, `มือเบาเหมือนนักต้มตุ๋นเลยนะ`, `ฮึ ใจร้อนจริง`
+- **singh**: st: `เจ้าหน้าที่กำลังปฏิบัติหน้าที่นะ`, `ก็ได้ ตรวจค้นร่างกายกันหน่อย`, `เสื้อชุดนี้มันคับไปจริงๆ`, `อย่าบอกใครในค่ายนะ ว่าลุงยอม`; top: `เข้ามาในอ้อมแขนลุง... ปลอดภัยที่สุดแล้ว`; tap: `ฮ่าๆ ท้องลุงนุ่มใช่ไหม`, `ระวังหาง`, `เด็กดื้อ`
+(Lines are trimmed to the ladder length: a hero with N stages uses st[1..N-1].)
+
 ## 2. Other screens (after battle is approved)
 - **Explore (`#explore`)**: stage on top 55% (background, party walking in the centre, `#map` as a small overlay top-right that expands on tap), bottom 45% = light bar + supplies row, event text box, action buttons in a 2-column grid.
-- **Camp (`#town`)**: home-screen style. Big painting of a chosen hero (rotates daily or the one with the highest bond) fills the screen; top: week chip + gold + quest button; right column of icon buttons (เควส, ร้าน, ประตูมิติ, ตั้งค่า); bottom: two rows of large angled buttons (ออกสำรวจ big centre button, ทีม, ห้องพัก/สัมพันธ์, ยิม, ช่างตัดเสื้อ). Roster becomes its own screen (2-column card grid).
+- **Camp (`#town`)**: see 2A.
 - **Modals/sheets**: full-width bottom sheets (max height 85%, scroll inside), close with a drag handle or `✕`.
 - **Scenes (`#cgv`, `#vn`)**: painting full screen (`cover`, focus point per image when given), text box at the bottom 28% with name tag, `แตะเพื่อไปต่อ`. Skip button top-right.
 - **Title**: painting full screen, logo upper third, buttons stacked at the bottom.
@@ -81,7 +130,7 @@ Top to bottom (px at 390x844):
 4. Animation: over-frame active card, hero lunge out of the card, card hit shake, enemy turn rotate + lunge, swap rows FLIP.
 5. Cut-ins, tap zoom, banners in portrait.
 6. Result screen.
-7. Explore, then camp, then modals, then scenes and title.
+7. Home screen + tap-strip toy (2A), then explore, modals, scenes and title.
 8. Tests: update `tools/*_test.js` viewports to 390x844, keep `AUTO`/`SPEED` hooks; `node tools/duo_test.js 12`, `node tools/path_test.js 40`, `node tools/diff_test.js 20` must pass with 0 page errors. Also a Playwright check that every hero card and enemy stays inside the viewport at 360x740, 390x844 and 430x932.
 
 Come back to Opus after steps 2, 4 and 7 for a beauty review.
