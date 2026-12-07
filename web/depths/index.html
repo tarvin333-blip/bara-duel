@@ -446,6 +446,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .ate-flash{position:absolute;inset:0;z-index:29;pointer-events:none;box-shadow:inset 0 0 0 4px #ff3b1a,inset 0 0 90px #ff1a1a88;animation:ateflash .7s ease-out forwards}
 @keyframes ateflash{0%,40%{opacity:1}100%{opacity:0}}
 .az{position:absolute;inset:0;z-index:43;cursor:pointer;touch-action:manipulation;background:#0009}
+.az-box{position:absolute;left:0;right:0}
 .az-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 .ci-img.sb .ci-pic{visibility:hidden}.ci-img .az-cv{image-rendering:auto}
 .az-p{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a0a1a,#0a0306 70%);border:0}
@@ -459,9 +460,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .az-h{position:absolute;z-index:3;pointer-events:none;color:#ff8fb8;font-style:normal;font-size:22px;transform:translate(-50%,-50%);text-shadow:0 2px 0 #000;animation:azh .6s ease-out forwards}
 @keyframes azh{from{opacity:1;transform:translate(-50%,-50%)}to{transform:translate(-50%,-160%) scale(1.4);opacity:0}}
 .ate.perfect .ring{border-color:#fff;box-shadow:0 0 24px #ffd88a}.ate.bad{opacity:.3;transition:opacity .2s}
-#app[data-scr=battle] #banner{top:auto;bottom:4%;padding:6px 0;background:linear-gradient(90deg,transparent,#000e 25%,#000e 75%,transparent)}
+#app[data-scr=battle] #banner{top:36%;bottom:auto;left:4%;right:4%;padding:8px 0;background:linear-gradient(90deg,transparent,#000e 25%,#000e 75%,transparent)}
 #blog .vael{color:#c9a6ff}
 #banner h2{font-size:42px;color:var(--bone);text-shadow:0 4px 0 #000,0 0 26px #ffffff55}
+#app[data-scr=battle] #banner h2{font-size:34px;line-height:1.15}
 #banner.bad h2{color:var(--blood2);text-shadow:0 4px 0 #000,0 0 26px #d42a2a88}
 #cgv{position:absolute;inset:0;z-index:45;background:#000;display:none;align-items:center;gap:14px;padding:12px;cursor:pointer}
 #cgv.on{display:flex}
@@ -589,6 +591,23 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .qrow{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);background:#0008;border-left:3px solid #555}
 .qrow.ok{border-left-color:#e8c27a;background:linear-gradient(90deg,#e8c27a1a,transparent 60%)}.qrow .qt{flex:1;font-size:13px;line-height:1.4}.qrow .btn{flex:none;min-width:84px}
 
+/* ===================== PORTRAIT RESULT ===================== */
+.rsl{position:absolute;inset:0;z-index:95;background:#0a0507;opacity:0;transition:opacity .35s;overflow:hidden;display:flex;flex-direction:column}
+.rsl.on{opacity:1}.rsl.out{opacity:0}
+.rsl-pic{position:absolute;left:0;right:0;top:0;height:62%;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.rsl-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;animation:rslz 9s ease-out forwards}
+.rsl-pic.none{background:radial-gradient(circle at 50% 30%,#3a1418,#0a0507 70%)}
+@keyframes rslz{from{transform:scale(1.08)}to{transform:scale(1)}}
+.rsl.wipe .rsl-pic{filter:grayscale(.8) brightness(.6)}
+.rsl-say{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));max-width:68%;background:#0c0a09e8;border:1px solid var(--bone);padding:7px 11px;font-size:14px;color:var(--ink);box-shadow:0 4px 14px #000a}
+.rsl-say b{display:block;font-family:var(--hd);font-weight:400;font-size:11px;color:var(--bone);margin-bottom:2px}
+.rsl-h{position:relative;margin-top:auto;text-align:center;padding:0 12px 6px;flex:none}
+.rsl-h h2{font-size:50px;line-height:1.05;color:var(--bone);text-shadow:0 0 18px #8f1d1d,0 3px 0 #000}
+.rsl.wipe .rsl-h h2{color:#c9a9a0;text-shadow:0 0 14px #000,0 3px 0 #000}
+.rsl-h span{font-size:12px;color:#9a8f7a}
+.rsl-p{position:relative;flex:none;max-height:56%;overflow:auto;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0c0a09ee,#0a0507);border-top:1px solid #e8c27a55;display:flex;flex-direction:column;gap:8px}
+.rsl-p .sm-grid{grid-template-columns:1fr}
+.rsl-p .btn{min-height:46px;font-size:16px}
 /* ===================== PORTRAIT BATTLE (steps 1-2) ===================== */
 #pillar{position:fixed;inset:-40px;z-index:0;background:#000 center/cover no-repeat;filter:blur(18px) brightness(.3) saturate(.8)}
 #app{z-index:1;box-shadow:0 0 70px #000}
@@ -2745,24 +2764,33 @@ async function levelUpScene(hs) {
   }
 }
 /* ---- after a descent: what it earned, who carried it, who it cost ---- */
+/* result screen (portrait): the MVP's painting fills the top, a line from him, big title, then the panel with gold, XP bars and the way out */
 function runSummary(R) {
   return new Promise(res => {
     const best = R.ps.slice().sort((a, b) => ((R.st[b.h.uid] || {}).dmg || 0) - ((R.st[a.h.uid] || {}).dmg || 0))[0];
+    const mvpH = best && ((R.st[best.h.uid] || {}).dmg || 0) > 0 ? best.h : null, lead = mvpH || (R.ps[0] && R.ps[0].h);
+    const A = lead && ARTS[lead.id], cp = A && [].concat(A.camp || [])[0], paint = typeof cp === 'string' ? cp : null;
+    const set = lead && (BARKS[lead.id] || BARKS[lead.tribe]) || {}, say = R.wipe ? '...' : pick((R.success ? [].concat(set.kill || [], set.start || []) : [].concat(set.hurt || [])).concat(['...']));
     const card = ({ h, up }) => {
       const t = R.st[h.uid] || { dmg: 0, kills: 0, dd: 0, torn: 0 }, nx = XP_LV[h.lvl + 1], pv = XP_LV[h.lvl] || 0, pct = nx ? Math.round((h.xp - pv) / (nx - pv) * 100) : 100;
-      const mvp = best && best.h === h && t.dmg > 0;
+      const mvp = mvpH === h;
       return `<div class="sm-card${mvp ? ' mvp' : ''}">${mvp ? '<b class="mvp-t">MVP</b>' : ''}<div class="por" style="${portrait(h.id, h.cloth, h.clothMax, 56)}"></div>
         <div class="sm-b"><div class="sm-n"><b>${h.name}</b> ${up ? `<b class="up">Lv${h.lvl} ▲</b>` : `<span class="dim">Lv${h.lvl}</span>`}</div>
         <div class="sm-xr"><div class="bar2 sm-x"><i style="width:${pct}%;background:var(--bone)"></i></div><span>${nx ? `XP ${h.xp}/${nx}` : 'XP สูงสุด'}</span></div>
         <div class="sm-s"><span>ดาเมจ <b>${t.dmg}</b></span><span>ล้ม <b>${t.kills}</b></span><span>ผ้าขาด <b>${t.torn}</b></span>${t.dd ? `<span class="red-t">ปางตาย <b>${t.dd}</b></span>` : ''}</div></div></div>`;
     };
-    modal(`<h3 class="${R.wipe ? 'red-t' : R.success ? 'bone' : ''}">${R.title} <span class="dim" style="font-size:12px">· ${R.area}</span></h3>
-      <div class="body">
-        <div class="sm-gold"><b>${gold(R.total)}</b> <span class="dim">เก็บได้ ${R.gold}${R.bonus ? ` · โบนัส ${R.bonus}` : ''}${R.mult > 1 ? ` · ระยะกลาง ×${R.mult}` : ''} · XP +${R.xp} ทุกคน</span></div>
+    const ov = document.createElement('div'); ov.className = 'rsl' + (R.success ? ' win' : R.wipe ? ' wipe' : '');
+    ov.innerHTML = `${paint ? `<div class="rsl-pic"><img src="${paint}" alt=""></div>` : '<div class="rsl-pic none"></div>'}
+      ${paint && say ? `<div class="rsl-say"><b>${lead.name}</b>${say}</div>` : ''}
+      <div class="rsl-h"><h2>${R.wipe ? 'ล้มทั้งทีม' : R.success ? 'ชนะ!' : 'ถอยกลับ'}</h2><span>${R.title} · ${R.area}</span></div>
+      <div class="rsl-p"><div class="sm-gold"><b>${gold(R.total)}</b> <span class="dim">เก็บได้ ${R.gold}${R.bonus ? ` · โบนัส ${R.bonus}` : ''}${R.mult > 1 ? ` · ระยะกลาง ×${R.mult}` : ''} · XP +${R.xp} ทุกคน</span></div>
         <div class="sm-grid">${R.ps.map(card).join('')}</div>
         ${R.lost.length ? `<div class="sm-lost">${R.lost.map(n => `✝ ${n} <span class="dim">ล้มลง · พักหนึ่งสัปดาห์</span>`).join('<br>')}</div>` : ''}
-      </div><div class="row"><button class="btn hi" id="smOk">กลับค่าย</button></div>`,
-      b => b.querySelector('#smOk').onclick = () => { closeModal(); res(); });
+        <button class="btn hi" id="smOk">กลับค่าย</button></div>`;
+    $('#app').appendChild(ov);
+    const go = () => { ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, 260); };
+    ov.querySelector('#smOk').onclick = go;
+    requestAnimationFrame(() => ov.classList.add('on'));
     sfx(R.wipe ? 'dread' : 'coin');
   });
 }
@@ -4082,20 +4110,20 @@ function softPaint(el, src) {
   return { tap: (cx, cy) => { const r = el.getBoundingClientRect(); sb.tap((cx - r.left) / r.width * W, (cy - r.top) / r.height * H); }, stop: () => { sb.stop(); el.classList.remove('sb'); } };
 }
 /* mash cut-in: the spot to tap is blown up in a slanted panel; the panel's cut (flat, rising, falling, upright) depends on the man and the spot */
-const AZ_SH = { h: ['0,30 100,30 100,74 0,74', 52], du: ['0,52 100,14 100,58 0,96', 55], dd: ['0,14 100,52 100,96 0,58', 55], v: ['32,0 68,0 68,100 32,100', 50] };
+const AZ_SH = { h: ['0,10 100,10 100,90 0,90', 50], du: ['0,60 100,4 100,52 0,100', 54], dd: ['0,4 100,52 100,100 0,52', 52], v: ['32,0 68,0 68,100 32,100', 50] };   // % of the panel box (portrait: 52% of the screen height, centred)
 function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
   return new Promise(res => {
-    const bt = $('#battle'), W = bt.clientWidth, H = bt.clientHeight;
+    const bt = $('#battle'), W = bt.clientWidth, H0 = bt.clientHeight, H = Math.round(H0 * .52), bt0 = Math.round((H0 - H) / 2);
     const rg = regOf(u.id, u._key || 'A') || {}, [top, bot] = FOOT[u.id] || [4, 176];
     const c = part === 'crotch' ? (rg.crotch || [64, top + (bot - top) * .56]) : (rg.pec || rg.belly || rg.butt || [64, top + (bot - top) * .38]);
     const keys = Object.keys(AZ_SH), hs = [...u.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
     const [poly, cy] = AZ_SH[keys[(hs + (part === 'crotch' ? 1 : 0)) % keys.length]], vert = poly === AZ_SH.v[0];
-    const S = Math.max(3, Math.round((vert ? H * .62 : H * .46) / 62)), mir = u.side === 'e', sx = mir ? 128 - c[0] : c[0];
+    const S = Math.max(3, Math.round((vert ? H * 1.1 : H * .9) / 62)), mir = u.side === 'e', sx = mir ? 128 - c[0] : c[0];
     const ox = W / 2, oy = H * cy / 100, cp = poly.split(' ').map(q => q.split(',').map(Number)).map(([x, y]) => `${x}% ${y}%`).join(',');
     const d = document.createElement('div'); d.className = 'az';
-    d.innerHTML = `<div class="az-p" style="clip-path:polygon(${cp})"><img src="${art(u.id, u._key || 'A')}" style="width:${128 * S}px;height:${180 * S}px;left:${ox - sx * S}px;top:${oy - c[1] * S}px;--ox:${sx * S}px;--oy:${c[1] * S}px;transform:${mir ? 'scaleX(-1)' : 'none'}"></div>
-      <svg class="az-edge" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${poly}" fill="none" stroke="#ff8fb8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-      <b class="ate-l">${label}</b><b class="ate-n">0</b><div class="ate-bar"><i></i></div>`;
+    d.innerHTML = `<div class="az-box" style="top:${bt0}px;height:${H}px"><div class="az-p" style="clip-path:polygon(${cp})"><img src="${art(u.id, u._key || 'A')}" style="width:${128 * S}px;height:${180 * S}px;left:${ox - sx * S}px;top:${oy - c[1] * S}px;--ox:${sx * S}px;--oy:${c[1] * S}px;transform:${mir ? 'scaleX(-1)' : 'none'}"></div>
+      <svg class="az-edge" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${poly}" fill="none" stroke="#ff8fb8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+      <b class="ate-l" style="top:${Math.max(6, bt0 - 40)}px">${label}</b><b class="ate-n">0</b><div class="ate-bar"><i></i></div>`;
     bt.appendChild(d);
     const p = d.querySelector('.az-p'), im = p.querySelector('img'), n = d.querySelector('.ate-n'), fl = mir ? 'scaleX(-1) ' : '';
     p.animate([{ opacity: 0, transform: 'scale(1.25)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' });
@@ -4108,7 +4136,7 @@ function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
     // then it springs back under its own weight: down, up, down, smaller each time, until it settles.
     const jig = softZoom(p, im, W, H, mir);
     d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); taps++; n.textContent = taps;
-      jig(e.clientX - r.left, e.clientY - r.top);
+      jig(e.clientX - r.left, e.clientY - r.top - bt0);
       const h = pool[taps % pool.length]; h.style.left = e.clientX - r.left + 'px'; h.style.top = e.clientY - r.top + 'px'; h.classList.remove('go'); void h.offsetWidth; h.classList.add('go');
       if (taps % 3 === 1) sfx('ui'); };
     setTimeout(() => { d.onpointerdown = null; if (taps) kick(u.uid, 30, part === 'crotch' ? 'crotch' : 'pec'); d.style.transition = 'opacity .2s'; d.style.opacity = 0; setTimeout(() => d.remove(), 220); res(taps); }, ms);
