@@ -46,7 +46,10 @@ Top to bottom (px at 390x844):
 - Swap rows: the two cards slide past each other (FLIP animation, 280 ms).
 - **Variant B (painted):** same card, art = painted bust per cloth stage, `background-size:cover; background-position:50% 18%`. Active card rises 10 px and grows to 232 px but does not break the frame until cutouts exist. Jiggle on hero cards is lost in B.
 
-### 1.2 Enemy turntable (`#eSide` becomes `.ring`)
+### 1.2 Enemy depth stack (REPLACES the turntable, user decision 2026-12-07: rotation clashed with the row system)
+Enemies stand stacked by REAL rank: rank 1 front (scale 1, lower-left of centre), rank 2 behind (up 34 px, right, scale .8, dimmer), rank 3 further (up 66 px, left, scale .66). Tap any enemy to target it (one tap commits when a skill is selected; otherwise it only selects it for the top banner). Unreachable enemies for the chosen skill are dark and grey (`.nr`), reachable ones get the red floor ring (`.tg`). Swapping rows animates the slot change. No swipe, arrows or rotation. Sections below that mention rotation are obsolete.
+
+### 1.2-old Enemy turntable (obsolete)
 - Enemies stand on an invisible turntable seen from the front. Slots: `p0` front centre (scale 1, full light, z 3), `p1` back-left and `p2` back-right (scale .6, `translateY(-50px)`, brightness .42, blur .6 px, z 1). Rank number badge shows on back slots. Sprite width `--enW` (about 220 at 390 wide), pixelated, mirrored to face down-screen, soft floor shadow.
 - With 2 enemies use `p0` and `p1`; with 1 only `p0`. A 2-rank enemy (`sizeOf>1`) counts as one slot but is drawn at scale 1.15 in front.
 - Default front = the lowest living rank (rank 1).

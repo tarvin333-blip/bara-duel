@@ -618,20 +618,21 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle .side.e{position:absolute;left:0;right:0;top:170px;bottom:352px;display:block;z-index:3}
 #battle .u.e{position:absolute;left:50%;bottom:0;width:var(--enW);margin:0;translate:-50% 0;scale:1;transform-origin:50% 100%;z-index:3;
   transition:translate .5s cubic-bezier(.3,.8,.3,1),scale .5s cubic-bezier(.3,.8,.3,1),filter .5s,opacity .3s,transform .3s}
-#battle .u.e[data-p="0"]{z-index:3;pointer-events:none}
-#battle .u.e[data-p="0"] .body::after{content:"";position:absolute;left:20%;right:20%;top:0;bottom:0;pointer-events:auto}
-#battle .u.e[data-p="1"]{translate:calc(-50% - var(--enW) * .56) -42px;scale:.6;filter:brightness(.45) blur(.5px);z-index:1}
-#battle .u.e[data-p="2"]{translate:calc(-50% + var(--enW) * .56) -42px;scale:.6;filter:brightness(.45) blur(.5px);z-index:1}
-#battle .u.e[data-p="3"],#battle .u.e[data-p="4"]{translate:-50% -84px;scale:.45;filter:brightness(.35);z-index:0}
+#battle .u.e[data-p="0"]{translate:calc(-50% - var(--enW) * .16) 0;scale:1;z-index:3;pointer-events:none}
+#battle .u.e[data-p="1"]{translate:calc(-50% + var(--enW) * .38) -34px;scale:.8;z-index:2;pointer-events:none;filter:brightness(.8)}
+#battle .u.e[data-p="2"]{translate:calc(-50% - var(--enW) * .56) -66px;scale:.66;z-index:1;filter:brightness(.62)}
+#battle .u.e[data-p="3"],#battle .u.e[data-p="4"]{translate:-50% -90px;scale:.5;z-index:0;filter:brightness(.45)}
+#battle .u.e[data-p="0"] .body::after,#battle .u.e[data-p="1"] .body::after{content:"";position:absolute;left:20%;right:20%;top:0;bottom:0;pointer-events:auto}
+#battle .u.e.nr{filter:brightness(.4) grayscale(.6)!important}
+#battle .u.e.sel .mk{opacity:.55;border-color:var(--bone);box-shadow:0 0 10px #ece6d655}
+#battle .u.e.tg.sel .mk{border-color:var(--blood2);box-shadow:0 0 14px #d42a2a99,inset 0 0 14px #d42a2a66;opacity:1}
 #battle .u.e.big{width:calc(var(--enW) * 1.3)}#battle .u.e.big .body{width:100%}
-#battle .u.e[data-p="0"] .bars{display:none}
 #battle .u.e .bars{width:62%}
 #battle .u.e .mk{left:0;right:0;bottom:-16px;height:34px;border:2px solid var(--blood2);background:none!important;box-shadow:0 0 14px #d42a2a99,inset 0 0 14px #d42a2a66}
 #battle .u.e.act .mk{opacity:1;border-color:var(--bone);box-shadow:0 0 14px #ece6d655}
 #battle .u.e.tg .mk{opacity:1;animation:pulse .7s infinite alternate}
 #battle .u.e.tg::before,#battle .u.e.act::after{display:none}
 #battle .u.lunge.e{transform:translateY(34px) scale(1.06)}
-.stage.focus .u.e[data-p="0"]{filter:none}
 /* hero cards */
 #battle .side.h{position:absolute;left:6px;right:6px;bottom:14px;top:auto;height:214px;display:flex;flex-direction:row-reverse;gap:6px;align-items:flex-end;z-index:7}
 #battle .u.h{flex:1 1 0;min-width:0;width:auto;margin:0;height:196px;display:block;translate:0 0;transition:height .3s,translate .3s,transform .3s,opacity .3s,filter .3s}
@@ -3414,7 +3415,7 @@ function renderUnits() {
       el.querySelector('.st').innerHTML = fx.join('');
     });
   });
-  { const ring = line('e'), f = frontE(), fi = Math.max(0, ring.indexOf(f)); ring.forEach((u, i) => { const el = unitEl(u); if (el) el.dataset.p = (i - fi + ring.length) % ring.length; }); renderBanner(); }
+  { const ring = line('e'), f = frontE(); ring.forEach((u, i) => { const el = unitEl(u); if (el) { el.dataset.p = i; el.classList.toggle('sel', u === f); } }); renderBanner(); }
   $('#bRound').textContent = 'รอบ ' + B.round + (B.stars ? ' · ภัย ' + '★'.repeat(B.stars) : '');
   const q = (B.order || []).slice(B.oi || 0).filter(u => !u.dead && !u.corpse);
   $('#bOrder').innerHTML = q.map((u, i) => `<i class="${u.side}${i === 0 ? ' now' : ''}" style="${portrait(u.id, u.cloth, u.clothMax, 26)}${u.side === 'e' ? ';transform:scaleX(-1)' : ''}"></i>`).join('') + '<span class="dim" style="font-size:10px;margin-left:4px">ถัดไป ›</span>';
@@ -3422,7 +3423,7 @@ function renderUnits() {
   renderHPanel();
 }
 const frontE = () => { const l = alive('e'); let f = l.find(x => x.uid === B.front); if (!f) { f = l[0]; if (f) B.front = f.uid; } return f; };
-function setFront(u) { if (!u || u.side !== 'e' || u.corpse || u.dead || B.front === u.uid) return; B.front = u.uid; renderUnits(); }
+function setFront(u) { if (!u || u.side !== 'e' || u.corpse || u.dead || B.front === u.uid) return; B.front = u.uid; renderBanner(); document.querySelectorAll('#eSide .u').forEach(e => e.classList.toggle('sel', e.id === 'U' + u.uid)); }
 function renderBanner() {
   const el = $('#bBan'), f = frontE(); if (!f) { el.style.display = 'none'; return; } el.style.display = '';
   const tags = [], bl = hasFx(f, 'bleed'); if (bl) tags.push(['ติดเลือด ' + bl.t, 'r']); if (hasFx(f, 'mark')) tags.push(['หมายหัว', 'p']); if (hasFx(f, 'stun')) tags.push(['มึน', 'p']); if (f.thrall || f.remember) tags.push(['ถูกสะกด', 'p']); if (f.captain) tags.push(['หัวหน้า', 'r']);
@@ -3666,15 +3667,17 @@ function drawSkills() {
   $('#bItem').disabled = !u; $('#bFlee').disabled = !u || !!(B && B.boss);
   const auto = skill && (skill.tgt === 'self' || skill.tgt === 'allies' || skill.aoe);
   $('#skinfo').innerHTML = skill ? `<b>${skill.n}</b>${pips(skill.use, skill.tgt)} ${Array.isArray(skill.tgt) && skill.dmg ? `<span class="red-t">ดาเมจ ${Math.round(u.dmin * skill.dmg)}-${Math.round(u.dmax * skill.dmg)}</span>` : ''}${skill.cd ? ` <span class="dim">· พัก ${skill.cd} เทิร์นหลังใช้</span>` : ''}<br>${skill.d}${auto ? ' · <span class="bone">แตะท่าซ้ำเพื่อใช้</span>' : ''}`
-    : u ? '<span class="o">เลือกท่า แล้วแตะเป้า · แตะศัตรูด้านหลังเพื่อหมุนมาข้างหน้า</span>' : '<span class="o">ศัตรูกำลังเคลื่อนไหว...</span>';
+    : u ? '<span class="o">เลือกท่า แล้วแตะเป้า · แตะศัตรูตัวไหนก็ได้ที่มีวงแดง</span>' : '<span class="o">ศัตรูกำลังเคลื่อนไหว...</span>';
   markTargets();
 }
 $('#bItem').onclick = () => { $('#bMore').classList.remove('on'); extraAct('item'); }; $('#bFlee').onclick = () => { $('#bMore').classList.remove('on'); extraAct('flee'); };
 function markTargets() {
-  document.querySelectorAll('#battle .u').forEach(e => e.classList.remove('tg', 'tga'));
+  document.querySelectorAll('#battle .u').forEach(e => e.classList.remove('tg', 'tga', 'nr'));
   if (!PI || !PI.skill) return;
   const ts = PI.mode === 'move' ? moveTargets(PI.u) : validTargets(PI.u, PI.skill);
   ts.forEach(t => unitEl(t).classList.add(t.side === 'e' ? 'tg' : 'tga'));
+  if (PI.mode !== 'move') line('e').forEach(e => { if (!ts.includes(e) && unitEl(e)) unitEl(e).classList.add('nr'); });
+  const f = ts.find(t => t.side === 'e'); if (f && !ts.includes(frontE())) setFront(f);
 }
 function moveTargets(u) { const al = alive('h'), i = al.indexOf(u); return [al[i - 1], al[i + 1]].filter(Boolean); }
 function selectSkill(sk) {
@@ -3716,13 +3719,12 @@ function fxDesc(u) {
   return out;
 }
 function onUnitTap(t) {
-  if (t.side === 'e' && !t.corpse && B.front !== t.uid) { sfx('ui'); return setFront(t); }
   if (PI && PI.skill) {
     const ok = PI.mode === 'move' ? moveTargets(PI.u).includes(t) : validTargets(PI.u, PI.skill).includes(t);
     const auto = !PI.mode && (PI.skill.tgt === 'self' || PI.skill.tgt === 'allies' || PI.skill.aoe);
     if (ok) return commit(auto ? validTargets(PI.u, PI.skill)[0] : t);
   }
-  if (t.side === 'h') { B.focusH = t; renderHPanel(); }
+  if (t.side === 'h') { B.focusH = t; renderHPanel(); } else setFront(t);
   log(`<span class="w">${t.name}</span> แถว ${rankOf(t)} · HP ${t.hp}/${t.hpMax} · กัน ${Math.round(protOf(t) * 100)}% · หลบ ${t.dodge + fxSum(t, 'dodge')}${t.side === 'e' ? ' · <span class="o">' + t.sk.map(s => s.n).join(', ') + '</span>' : ''}`);
   openLog(4000);
   const fd = fxDesc(t); if (fd.length) { B.logs = B.logs.slice(-1); $('#blog').innerHTML = B.logs.map(l => `<div>${l}</div>`).join('') + `<div class="fxl">${fd.join('<br>')}</div>`; }
