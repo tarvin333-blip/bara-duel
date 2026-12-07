@@ -3400,9 +3400,9 @@ function battle(boss) {
   });
 }
 /* painted hero cards (generated full-body art, cut out) replace the pixel sprite on the battle card */
-const PCARD = { tiger: 1, ben: 1 };
+const PCARD = { tiger: 'C', ben: 'C' };   // value: the file of the bare stage (C = briefs painted out, mosaic + SECRET)
 const pcKey = k => ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
-const pcSrc = (id, k) => `../art/pcard/${id}_${pcKey(k)}.webp`;
+const pcSrc = (id, k) => { const st = pcKey(k); return `../art/pcard/${id}_${st === 'B' && typeof PCARD[id] === 'string' ? PCARD[id] : st}.webp`; };
 const unitEl = u => document.getElementById('U' + u.uid);
 function buildBattleDOM() {
   JIG.clear();
