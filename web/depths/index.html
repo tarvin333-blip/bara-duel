@@ -447,7 +447,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes ateflash{0%,40%{opacity:1}100%{opacity:0}}
 .az{position:absolute;inset:0;z-index:43;cursor:pointer;touch-action:manipulation;background:#0009}
 .az-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
-.ci-img.sb{background-image:none!important}.ci-img .az-cv{image-rendering:auto}
+.ci-img.sb .ci-pic{visibility:hidden}.ci-img .az-cv{image-rendering:auto}
 .az-p{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a0a1a,#0a0306 70%);border:0}
 .az-p img{position:absolute;image-rendering:pixelated;pointer-events:none;transform-origin:var(--ox) var(--oy);will-change:transform}
 .az-p img.bnc{animation:azb .2s ease-out}@keyframes azb{40%{scale:1.07 .95}75%{scale:.98 1.03}}
@@ -497,7 +497,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .tl-wrap{display:flex;gap:10px;min-height:0;flex:1}.tl-art{flex:0 0 26%;background:#0a0706 center/contain no-repeat;border:1px solid var(--line2);min-height:150px}
 .tl-r{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
 @media (max-aspect-ratio:1/1){.tl-art{display:none}}
-.d20{position:absolute;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 55%,#000a,#000e);display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:d20in .25s ease-out}
+.d20{position:absolute;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 55%,#0003,#0009 70%,#000c);display:flex;flex-direction:column;align-items:center;cursor:pointer;animation:d20in .25s ease-out}
 @keyframes d20in{from{opacity:0}to{opacity:1}}
 .d20 canvas{position:absolute;inset:0}
 .d20-t{position:relative;margin-top:5%;font-size:14px;color:#ece6d6;text-align:center;padding:6px 18px;background:linear-gradient(90deg,transparent,#000c 15%,#000c 85%,transparent);text-shadow:0 2px 0 #000}
@@ -515,7 +515,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .dprac .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .cutin{position:absolute;inset:0;z-index:44;pointer-events:none;overflow:hidden;display:flex;align-items:center}
 .ci-band{position:relative;width:100%;height:46%;background:linear-gradient(90deg,#000,#1a0505 30%,#3a0a0a 55%,#000),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff0d 28px 30px);border-block:2px solid #e8c27a;box-shadow:0 0 30px #000;overflow:hidden}
-.ci-img{position:absolute;left:12%;width:46%;top:0;bottom:0;background-size:150% auto;background-repeat:no-repeat;transform:skewX(10deg);filter:drop-shadow(0 0 12px #000)}
+.ci-img{position:absolute;left:12%;width:46%;top:0;bottom:0;overflow:hidden;transform:skewX(10deg)}
+.ci-pic{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform;pointer-events:none}
 .cutin.rip .ci-n small{display:block;font-size:.45em;margin-top:6px;color:#ffd88a;letter-spacing:0}
 .cutin.rip{cursor:pointer;touch-action:manipulation}
 .ci-bar{bottom:24%;z-index:2}.ci-bar i{background:#ffd88a}
@@ -634,7 +635,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle .u.e.tg::before,#battle .u.e.act::after{display:none}
 #battle .u.lunge.e{transform:translateY(34px) scale(1.06)}
 /* hero cards */
-#battle .side.h{position:absolute;left:6px;right:6px;bottom:14px;top:auto;height:214px;display:flex;flex-direction:row-reverse;gap:6px;align-items:flex-end;z-index:7}
+#battle .side.h{position:absolute;left:6px;right:6px;bottom:14px;top:auto;height:214px;display:flex;flex-direction:row-reverse;gap:6px;align-items:flex-end;z-index:9}   /* over the skill row: the active man's head breaks out over the hint line */
 #battle .u.h{flex:1 1 0;min-width:0;width:auto;margin:0;height:196px;display:block;translate:0 0;transition:height .3s,translate .3s,transform .3s,opacity .3s,filter .3s}
 #battle .u.h.act{height:214px;translate:0 -6px;z-index:20!important}
 #battle .u.h .cfr{position:absolute;inset:0;background:#0c0b0a;border:1px solid var(--line2);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
@@ -684,12 +685,33 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle.logopen .logp{display:flex}
 #battle .logp .lg{overflow-y:auto;font-size:12px;max-height:100%}
 #battle .logp .lg>div{padding:2px 0;border-bottom:1px solid #ffffff10}
+/* portrait cut-in: the painting fills most of the band, the name sits low on the right */
+#battle .ci-band{height:44%}
+#battle .ci-img{left:-6%;width:82%}
+#battle .ci-n{right:4%;top:auto;bottom:7%;transform:skewX(10deg);font-size:30px;text-align:right;z-index:3}
+#battle .u.h .flt{font-size:20px;z-index:8}#battle .u.h .flt.big{font-size:24px}#battle .u.h .flt.s{font-size:12px}   /* fit the card width */
 #battle .u.h .body.pcb{width:128%;left:-14%;top:-2px;aspect-ratio:auto;height:auto}
 #battle .u.h .body.pcb .flip{display:block}
 #battle .u.h .pc{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 5px #000a)}
 #battle .u.h.act:has(.pcb) .bw{inset:-76px -8px 0 -8px;clip-path:none;-webkit-mask:linear-gradient(#000 calc(100% - 46px),transparent calc(100% - 4px));mask:linear-gradient(#000 calc(100% - 46px),transparent calc(100% - 4px))}   /* mask clips to its own box, so the box itself is made taller to let the head break out */
 #battle .u.h.act .body.pcb{width:156px;left:-9px;top:38px}
 #battle .u.h.act:has(.pcb)::after{display:none}   /* the pop-out itself shows whose turn it is */
+
+/* ===================== PORTRAIT EXPLORE ===================== */
+#explore .stopbar{top:8px;left:10px;right:10px}
+#explore .stopbar .chip{background:#000c;border:1px solid var(--line2);padding:4px 8px;font-size:12px;color:var(--bone)}
+#explore #map{left:50%;right:auto;top:40px;bottom:auto;translate:-50% 0;width:min(calc(100% - 20px),calc(var(--H) - 420px));max-width:none;height:auto;aspect-ratio:1}
+#explore .party{left:50%;translate:-50% 0;bottom:3%}
+#explore .hud{height:auto;flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+#explore .hud > div{overflow:visible}
+#explore .hud > .frame:first-child{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 10px!important}
+#explore .hud .light .lb{width:84px}
+#explore .hud #xGold{margin-left:auto}
+#explore #xMsg{min-height:48px;max-height:96px;overflow-y:auto;font-size:13px;line-height:1.5}
+#explore .hud .logp{padding:0;background:none;border:0;box-shadow:none}
+#explore #xAct{flex-direction:row!important;flex-wrap:wrap;gap:6px}
+#explore #xAct .btn{flex:1 1 30%;min-height:44px;font-size:13px}
+#app[data-scr=explore] #narr{left:6%;right:6%;top:calc(46px + min(var(--W) - 20px, var(--H) - 420px))}   /* Vael's whisper sits between the map and the party, never on the map */
 </style>
 </head>
 <body>
@@ -1266,7 +1288,7 @@ const TIPS = {
   town0: ['ค่ายลุงต้น', 'ลุงต้นบอกว่าค่ายนี้ยังร้างอยู่ ห้องต่างๆ ปิดตาย ทุกอย่างจะค่อยๆ ฟื้นขึ้นมาเมื่อพวกคุณลงไปใต้หอแล้วรอดกลับมา<br>แตะ <b class="bone">ออกสำรวจ</b> เพื่อเริ่ม'],
   tigerfight: ['ปลุกเขาให้ตื่น', 'ชายผมแดงถูกสะกดอยู่ <b class="bone">ฆ่าเขาไม่ได้</b> ต้องฉีกชุดเขาจนหมดหน้ากากถึงจะหลุด<br>ท่า <b class="bone">กอดรัด</b> ของเบนทำให้เสื้อปริง่าย · โจมตีแรงๆ ก็ฉีกผ้าได้'],
   embark: ['เตรียมทีม', 'เลือกคนที่จะลงไป (สูงสุด 3) <b class="bone">ตามลำดับแถว</b> คนแรกคือแถว 1 (หน้าสุด ใกล้ศัตรู)<br>• ผู้พิทักษ์/นักบู๊ ควรอยู่หน้า · ผู้นำ/นักซุ่ม ควรอยู่หลัง<br>• เสบียง: น้ำมันตะเกียง เสบียงอาหาร ผ้าพันแผล ซื้อด้วยทองก่อนลง'],
-  explore: ['ใต้หอ', '• แผนที่ด้านขวา: แตะห้องที่ <span class="red-t">ขอบแดง</span> เพื่อเดินไป · <span class="red-t">หัวกะโหลก</span> คือผู้คุมประจำชั้น เป้าหมายของภารกิจ<br>• แถบ <b class="bone">ตะเกียง</b> ลดทุกก้าว ยิ่งมืดศัตรูยิ่งโหด<br>• เดินครบ 5 ก้าวทีมจะกินเสบียง<br>• วงแดงรูปตา คือ <span class="red-t">ผู้คุมเดินตรวจ</span> ย้ายห้องทุกครั้งที่ทีมเดิน ถ้าเจอกันจะโดนจู่โจม · ตะเกียงมืดจะมองไม่เห็นมันจนกว่าจะอยู่ห้องติดกัน'],
+  explore: ['ใต้หอ', '• แผนที่ด้านบน: แตะห้องที่ <span class="red-t">ขอบแดง</span> เพื่อเดินไป · <span class="red-t">หัวกะโหลก</span> คือผู้คุมประจำชั้น เป้าหมายของภารกิจ<br>• แถบ <b class="bone">ตะเกียง</b> ลดทุกก้าว ยิ่งมืดศัตรูยิ่งโหด<br>• เดินครบ 5 ก้าวทีมจะกินเสบียง<br>• วงแดงรูปตา คือ <span class="red-t">ผู้คุมเดินตรวจ</span> ย้ายห้องทุกครั้งที่ทีมเดิน ถ้าเจอกันจะโดนจู่โจม · ตะเกียงมืดจะมองไม่เห็นมันจนกว่าจะอยู่ห้องติดกัน'],
   battle: ['การต่อสู้', '• ทีมเราซ้าย ศัตรูขวา แถว 1 ยืนชิดตรงกลาง<br>• แถบบนสุดคือ <b class="bone">ลำดับเทิร์น</b> ใครเร็วได้เล่นก่อน<br>• แถบแดงใต้เท้า = HP · แถบม่วง = ความหลงลืม'],
   skill: ['ใช้ท่า', '1) แตะท่าด้านล่าง จะเห็นคำอธิบายทันที<br>2) ช่องขาว ■ = แถวที่ <b class="bone">เรายืน</b> แล้วใช้ท่านี้ได้ · ช่องแดง <span class="red-t">■</span> = แถวศัตรูที่ <b class="bone">ตีถึง</b><br>3) แตะศัตรูที่มีลูกศรแดงเพื่อโจมตี<br>ท่าที่จางคือใช้ไม่ได้จากแถวที่ยืนอยู่ หรือกำลังพัก (ตัวเลขมุมขวา = เทิร์นที่ต้องรอ)'],
   confirm: ['ท่าที่ไม่ต้องเลือกเป้า', 'ท่านี้มีผลกับตัวเอง ทั้งทีม หรือศัตรูทุกตัวพร้อมกัน อ่านคำอธิบายด้านล่างก่อน แล้ว <b class="bone">แตะท่าเดิมซ้ำ</b> (หรือแตะตัวละครที่ถูกไฮไลต์) เพื่อใช้'],
@@ -2425,9 +2447,10 @@ async function rollD20_3d(label, mod, dc, adv, why, n1, n2, nat) {
     const key = new THREE.DirectionalLight(0xfff1d8, 1.25); key.position.set(-4, 10, 6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
     Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); key.shadow.radius = 6; sc.add(key);
     const rim = new THREE.PointLight(0xffb347, 1.1, 20); rim.position.set(4, 3, -3); sc.add(rim);
-    // tray: dark felt with a gold rim
-    const felt = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, .2, 64), new THREE.MeshStandardMaterial({ color: 0x080302, roughness: 1 })); felt.position.y = -.1; felt.receiveShadow = true; felt.scale.z = .62; sc.add(felt);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(4.6, .09, 12, 96), new THREE.MeshStandardMaterial({ color: 0xc9a05a, metalness: .8, roughness: .3 })); ring.rotation.x = Math.PI / 2; ring.scale.y = .62; sc.add(ring);
+    // no tray: the dice float over the scene; an invisible floor only catches their shadow
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .45 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
+    { const need = (adv ? 2.75 : 2.1) / (Math.tan(16 * Math.PI / 180) * Math.min(1, W / H)), d0 = cam.position.distanceTo(new THREE.Vector3(0, 0, .4));   // a tall screen: pull the camera back until both dice fit across
+      if (need > d0) { cam.position.sub(new THREE.Vector3(0, 0, .4)).multiplyScalar(need / d0).add(new THREE.Vector3(0, 0, .4)); cam.lookAt(0, 0, .4); } }
     const R = adv ? .82 : 1, toCam = cam.position.clone().sub(new THREE.Vector3(0, R, .9)).normalize();
     const mk = (n, gx, lag) => { const g = makeD20(R); sc.add(g);
       const fi = D20.L.indexOf(n), c = D20.F[fi].reduce((s, k) => s.add(new THREE.Vector3(...D20.V[k])), new THREE.Vector3()).normalize();
@@ -2927,7 +2950,12 @@ function anchorOf(u, part = 'chest') {
   const pt = (sx, sy) => { let x = ox + (sx / 128 * bw - ox) * sc, y = oy + ty + (sy / 180 * bh - oy) * sc; if (u.side === 'e') x = bw - x; return { x: x0 + x, y: y0 + y }; };
   const c = part === 'head' ? (rg.head || [64, top + 16]) : part === 'crotch' ? (rg.crotch || [64, top + (bot - top) * .56]) : part === 'feet' ? [64, bot] : part === 'top' ? [64, top]
     : part === 'center' ? [64, (top + bot) / 2] : (rg.pec || rg.belly || rg.butt || [64, top + (bot - top) * .38]);
-  const p = pt(c[0], c[1]); p.bw = bw * .72; p.bh = (bot - top) / 180 * bh * sc; return p;
+  const p = pt(c[0], c[1]); p.bw = bw * .72; p.bh = (bot - top) / 180 * bh * sc;
+  if (u.side === 'h') {   // portrait hero cards: effects, rings and shields sit on the card face (its top shows the upper body), sized to the card
+    const cr = el.getBoundingClientRect(), cx0 = (cr.left - sr.left) / ks, cy0 = (cr.top - sr.top) / ks, cw = cr.width / ks, ch = cr.height / ks;
+    p.x = cx0 + cw / 2; p.y = cy0 + ch * ({ head: .14, crotch: .66, feet: .8, top: .04, center: .45 }[part] || .42); p.bw = cw * .62; p.bh = ch;
+  }
+  return p;
 }
 // Play one of the PixelLab effect strips on a unit. o: { at:'chest'|'head'|'feet'|'center', fitW | fitH (share of the body), back, flip, delay, speed, alpha }
 const VFX_K = 1.7;
@@ -3981,12 +4009,13 @@ function softZoom(p, im, W, H, mir) {
   if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true });
   return (x, y) => sb && sb.tap(x, y);
 }
-// a painted cut-in (.ci-img: background image moved by camPath); the canvas sits inside it, so it shares its skew and mirror
+// a painted cut-in (.ci-img holds the .ci-pic <img> moved by camPath); the canvas sits inside it, so it shares its skew and mirror
 function softPaint(el, src) {
   const im = ART_EL[src]; if (!im || !im.naturalWidth) return null;
   const W = el.clientWidth, H = el.clientHeight;
-  const sb = softBody(el, W, H, c => { const cs = getComputedStyle(el), [bw, bh] = cs.backgroundSize.split(' ').map(parseFloat), [bx, by] = cs.backgroundPosition.split(' ').map(parseFloat);
-    if (bw && bh) c.drawImage(im, bx || 0, by || 0, bw, bh); }, true, .085);   // the band is short: a deeper give reads better
+  const pic = el.querySelector('.ci-pic');
+  const sb = softBody(el, W, H, c => { const m = pic && new DOMMatrixReadOnly(getComputedStyle(pic).transform);
+    if (m) c.drawImage(im, m.e, m.f, im.naturalWidth * m.a, im.naturalHeight * m.d); }, true, .085);   // the band is short: a deeper give reads better
   el.classList.add('sb');
   return { tap: (cx, cy) => { const r = el.getBoundingClientRect(); sb.tap((cx - r.left) / r.width * W, (cy - r.top) / r.height * H); }, stop: () => { sb.stop(); el.classList.remove('sb'); } };
 }
@@ -5042,14 +5071,19 @@ function camAt(el, src, fx, fy, zoom) {
   const k = H / ih * zoom, bw = iw * k, bh = ih * k;
   let x = W / 2 - fx * bw, y = H / 2 - fy * bh;
   x = bw > W ? clamp(x, W - bw, 0) : (W - bw) / 2; y = bh > H ? clamp(y, H - bh, 0) : (H - bh) / 2;
-  return { backgroundSize: `${bw}px ${bh}px`, backgroundPosition: `${x}px ${y}px` };
+  return { transform: `translate(${x}px,${y}px) scale(${k})` };   // on an <img> at its natural size, origin top-left: moved by the compositor, never repainted
 }
 /* face, chest and the whole man, from the face point stored with each painting */
 const camPts = a => { const fx = (a[2] == null ? 50 : a[2]) / 100, fy = a[1] / 100 + .07; return { face: [fx, fy], chest: [fx, fy + .17], hip: a[4] || [fx, fy + .4], all: [.5, .5] }; };   // a[4]: the crotch point for poses where it is not straight below the face
 function camPath(el, a, steps, ms, extra = {}) {
+  let pic = el.querySelector('.ci-pic');
+  if (!pic) { pic = document.createElement('img'); pic.className = 'ci-pic'; pic.alt = ''; el.prepend(pic); }
+  const im = ART_EL[a[0]]; if (pic.getAttribute('src') !== a[0]) pic.src = a[0];
+  if (im && im.naturalWidth) { pic.style.width = im.naturalWidth + 'px'; pic.style.height = im.naturalHeight + 'px'; }
+  pic.getAnimations().forEach(x => x.cancel());
   const P = camPts(a), kf = steps.map(([at, pt, z]) => ({ offset: at, ...camAt(el, a[0], ...P[pt], z) }));
-  Object.assign(el.style, kf[kf.length - 1]);
-  return el.animate(kf, { duration: ms, easing: 'ease-in-out', fill: 'forwards', ...extra });
+  Object.assign(pic.style, { transform: kf[kf.length - 1].transform });
+  return pic.animate(kf, { duration: ms, easing: 'ease-in-out', fill: 'forwards', ...extra });
 }
 function preArt(h, kinds) { if (kinds.includes('tear')) kinds = [...kinds, 'tear2'];
   const A = ARTS[h.id]; if (!A) return; kinds.forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && artImg(x))); }
@@ -5064,7 +5098,7 @@ async function cutIn(u, kind, label) {
   if (rip && ARTS[u.id].crit) a = ARTS[u.id].crit;   // the rip starts on him still dressed
   const d = document.createElement('div'), from = u.side === 'h' ? -1 : 1;
   const fl = a[3] && u.side === 'h' ? ' scaleX(-1)' : '';   // a[3]: the painting looks left, so mirror it to face the enemy line
-  d.className = 'cutin'; d.innerHTML = `<div class="ci-band"><div class="ci-img" style="background-image:url(${a[0]});background-position:${a[2] == null ? 50 : a[2]}% ${a[1]}%;transform:skewX(10deg)${fl}"></div><b class="ci-n">${label || u.name}</b></div>`;
+  d.className = 'cutin'; d.innerHTML = `<div class="ci-band"><div class="ci-img" style="transform:skewX(10deg)${fl}"></div><b class="ci-n">${label || u.name}</b></div>`;
   const band = d.querySelector('.ci-band');
   if (rip) { band.style.transform = `translateX(${from * 110}%) skewX(-10deg)`; $('#battle').appendChild(d); sfx('ui'); return tearRip(u, d, band, from, fl); }
   $('#battle').appendChild(d); sfx(kind === 'crit' ? 'crit' : 'tear');
@@ -5105,7 +5139,7 @@ async function tearRip(u, d, band, from, fl) {
   // the rip: white flash, the torn painting, a hard shake
   const fl2 = b2[3] && u.side === 'h' ? ' scaleX(-1)' : '';
   const fw = document.createElement('div'); fw.className = 'ci-flash'; d.appendChild(fw); setTimeout(() => fw.remove(), 450);
-  sfx('tear'); img.getAnimations().forEach(x => x.cancel()); img.style.backgroundImage = `url(${b2[0]})`; img.style.transform = `skewX(10deg)${fl2}`; seeCG(b2[0]);
+  sfx('tear'); img.getAnimations().forEach(x => x.cancel()); img.style.transform = `skewX(10deg)${fl2}`; seeCG(b2[0]);
   camPath(img, b2, [[0, 'chest', 3.4], [.22, 'chest', 3.1], [.48, 'hip', 3], [.8, 'all', 1.25], [1, 'all', 1.25]], 1900);
   nm.innerHTML = won ? 'แควก!<small>เดือดขึ้นมา · พลัง +20%</small>' : 'ขาด!';
   setTimeout(() => { if (nm.isConnected) nm.innerHTML = `<span style="font-size:.6em">${pick(RIP_T[u.id] || RIP_T._)}</span>${won ? '<small>พลัง +20%</small>' : ''}`; }, 900);
