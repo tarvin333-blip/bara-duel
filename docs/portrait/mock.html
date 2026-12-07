@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bara Depths portrait mock</title>
+<style>
+:root{--bg:#050505;--line:#2c2a27;--line2:#4a4640;--ink:#d9d3c5;--bone:#ece6d6;--dim:#8b857a;--blood:#9b1111;--blood2:#d42a2a;--fade:#8a7fb8;--heal:#7fae8a;--gold:#e8c46a;--hd:Chonburi,Trirong,serif;--bd:Trirong,serif}
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;color:var(--ink);font:13px var(--bd);overflow:hidden}
+#app{position:relative;width:390px;height:844px;overflow:hidden;background:#000}
+.px{image-rendering:pixelated}
+/* stage */
+.bg{position:absolute;inset:0 0 260px 0;background:url(../../web/art/bg/battle_forge.webp) 50% 30%/cover;filter:brightness(.55) saturate(.8)}
+.bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 55%,transparent 30%,#000c 80%),linear-gradient(#000a,transparent 18%,transparent 70%,#000 100%)}
+.floor{position:absolute;left:0;right:0;top:470px;height:120px;background:radial-gradient(ellipse 60% 40% at 50% 30%,#d42a2a22,transparent 70%)}
+/* top bar */
+.top{position:absolute;left:10px;right:10px;top:12px;display:flex;gap:6px;align-items:center;z-index:9}
+.chip{background:#000c;border:1px solid var(--line2);padding:4px 8px;font-size:12px;color:var(--bone);white-space:nowrap}
+.chip b{font-family:var(--hd);font-weight:400}
+.star{color:var(--blood2);letter-spacing:-1px}
+.sp{flex:1}
+.ib{width:36px;height:36px;display:grid;place-items:center;background:linear-gradient(#1b1917,#0b0a09);border:1px solid var(--line2);color:var(--bone);font:600 13px var(--bd);box-shadow:inset 0 0 10px #ffffff0d}
+.ib.on{border-color:var(--blood2);color:#fff;background:linear-gradient(#4a0c0c,#1a0404)}
+.light{display:flex;align-items:center;gap:5px}
+.lb{width:58px;height:6px;background:#222;outline:1px solid #000}.lb i{display:block;height:100%;width:68%;background:linear-gradient(90deg,#c98a2b,#ffd88a)}
+/* order strip */
+.order{position:absolute;left:10px;top:56px;display:flex;gap:3px;z-index:9;align-items:center}
+.order i{width:26px;height:26px;border:1px solid var(--line2);background:#111 no-repeat;background-size:64px auto;image-rendering:pixelated}
+.order i.e{border-color:#6d1515}.order i.now{width:32px;height:32px;border-color:var(--bone);box-shadow:0 0 8px #ece6d688}
+.order span{font-size:10px;color:var(--dim);margin-left:3px}
+/* target banner */
+.tban{position:absolute;left:50%;top:98px;width:300px;transform:translateX(-50%);z-index:9;background:linear-gradient(90deg,#000e,#120303e6);border:1px solid #6d1515;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);padding:5px 10px 7px}
+.tban .r1{display:flex;align-items:baseline;gap:6px}
+.tban h3{font:400 15px var(--hd);color:var(--bone)}
+.rk{font:700 10px var(--bd);color:#000;background:var(--bone);padding:0 4px}
+.tban .hpn{margin-left:auto;font:700 12px var(--bd);color:var(--bone)}
+.hp{position:relative;height:9px;background:#3a3430;outline:1px solid #000;margin-top:4px}
+.hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ff5a4a,#c01818)}
+.hp b{position:absolute;inset:0 auto 0 0;background:#ffe08a}
+.tban .r2{display:flex;gap:8px;margin-top:4px;font-size:11px;color:var(--dim);align-items:center}
+.pips{display:flex;gap:2px}.pips i{width:12px;height:6px;border:1px solid var(--bone);transform:skewX(-20deg)}.pips i.f{background:var(--bone)}
+.tags{display:flex;gap:4px}.tag{font-size:10px;padding:0 4px;border:1px solid}
+/* enemies: turntable */
+.ring{position:absolute;left:0;right:0;top:170px;height:330px;z-index:3}
+.en{position:absolute;left:50%;bottom:0;width:220px;aspect-ratio:128/180;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,.8,.3,1),filter .5s,opacity .5s}
+.en img{width:100%;height:100%;image-rendering:pixelated;transform:scaleX(-1);filter:drop-shadow(0 6px 6px #000)}
+.en .shadow{position:absolute;left:18%;right:18%;bottom:-6px;height:16px;border-radius:50%;background:#000a;z-index:-1}
+.en .badge{position:absolute;top:2%;left:50%;transform:translateX(-50%);font:700 10px var(--bd);color:#000;background:var(--bone);padding:0 5px;opacity:0}
+.en.p0{transform:translateX(-50%) scale(1);z-index:3}
+.en.p1{transform:translateX(-118%) translateY(-50px) scale(.6);filter:brightness(.42) blur(.6px);z-index:1}
+.en.p2{transform:translateX(18%) translateY(-50px) scale(.6);filter:brightness(.42) blur(.6px);z-index:1}
+.en.p1 .badge,.en.p2 .badge{opacity:1}
+.ret{position:absolute;left:50%;bottom:-12px;width:200px;height:44px;transform:translateX(-50%);border:2px solid var(--blood2);border-radius:50%;box-shadow:0 0 14px #d42a2a99,inset 0 0 14px #d42a2a66;z-index:2}
+.ret::before,.ret::after{content:'▼';position:absolute;top:-250px;left:50%;transform:translateX(-50%);color:var(--blood2);font-size:16px;text-shadow:0 0 6px #d42a2a}
+.ret::after{content:none}
+.arrow{position:absolute;top:340px;font:28px var(--hd);color:var(--bone);opacity:.55;z-index:5}
+.arrow.l{left:10px}.arrow.r{right:10px}
+.swipe{position:absolute;top:498px;left:0;right:0;text-align:center;font-size:10px;color:var(--dim);z-index:5}
+/* skills */
+.skills{position:absolute;left:8px;right:8px;top:516px;height:64px;display:flex;gap:5px;z-index:8;align-items:stretch}
+.sk{flex:1;background:linear-gradient(#1c1a18,#0a0908);border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--bone);font-size:10.5px;line-height:1.1;text-align:center;position:relative}
+.sk .ic{font-size:18px;line-height:1}
+.sk.on{border-color:var(--blood2);background:linear-gradient(#4a0c0c,#170404);box-shadow:0 0 12px #d42a2a66}
+.sk.off{opacity:.35}
+.sk .cd{position:absolute;top:2px;right:3px;font-size:9px;color:var(--gold)}
+.sk.more{flex:.62;color:var(--dim)}
+.skinfo{position:absolute;left:8px;right:8px;top:584px;font-size:11px;color:var(--dim);z-index:8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skinfo b{color:var(--bone);font-weight:600}
+/* hero cards */
+.cards{position:absolute;left:6px;right:6px;bottom:14px;height:214px;display:flex;gap:6px;align-items:flex-end;z-index:7}
+.card{position:relative;flex:1;height:196px;transition:transform .35s,height .35s}
+.card .fr{position:absolute;inset:0;z-index:auto;background:#0c0b0a;border:1px solid var(--line2);overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.card .art{position:absolute;inset:0;background-repeat:no-repeat}
+.card .art.pxa{background-size:210% auto;background-position:50% -12px;image-rendering:pixelated}
+.card .shade{position:absolute;inset:0;background:linear-gradient(transparent 45%,#000e 82%)}
+.card .rank{position:absolute;top:0;left:0;font:700 11px var(--bd);color:#000;background:var(--bone);padding:1px 6px;z-index:5}
+.card .role{position:absolute;top:2px;right:4px;font-size:10px;color:var(--bone);text-shadow:0 1px 2px #000;z-index:3}
+.card .st{position:absolute;right:4px;top:24px;display:flex;flex-direction:column;gap:2px;z-index:3}
+.card .st i{width:16px;height:16px;display:grid;place-items:center;font-size:9px;font-style:normal;border:1px solid;background:#000b}
+.card .info{position:absolute;left:6px;right:6px;bottom:8px;z-index:5}
+.card.act .pop{z-index:2}.card.act .fr{z-index:3;background:transparent}.card.act .fr .art{display:none}.card.act .under{position:absolute;inset:0;background:#0c0b0a;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);z-index:1}
+.card .nm{display:flex;align-items:baseline;justify-content:space-between;font:400 14px var(--hd);color:var(--bone);text-shadow:0 1px 3px #000}
+.card .nm small{font:11px var(--bd);color:var(--dim)}
+.card .hp{height:10px}.card .hp i{background:linear-gradient(#8fd39a,#3c8a4c)}
+.card .hp s{position:absolute;right:3px;top:50%;transform:translateY(-50%);font:700 9px var(--bd);color:#fff;text-decoration:none;text-shadow:0 0 2px #000,0 0 2px #000}
+.card .fd{height:4px;background:#17151f;outline:1px solid #000;margin-top:3px}.card .fd i{display:block;height:100%;background:var(--fade)}
+.card .row2{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+/* active (over-frame) */
+.card.act{height:214px;transform:translateY(-6px)}
+.card.act .fr{border-color:var(--bone);box-shadow:inset 0 0 0 1px #000,0 0 16px #ece6d655}
+.card.act::before{content:'';position:absolute;inset:-3px;border:1px solid var(--blood2);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);box-shadow:0 0 18px #d42a2a88;pointer-events:none}
+.pop{position:absolute;left:0;right:0;top:-46px;bottom:0;background-size:210% auto;background-position:50% 34px;background-repeat:no-repeat;image-rendering:pixelated;z-index:4;pointer-events:none;filter:drop-shadow(0 -2px 0 #000) drop-shadow(0 0 6px #000);clip-path:inset(0 -30px 1px -30px);-webkit-mask:linear-gradient(#000 75%,transparent 98%)}
+.card.act .art{opacity:.0}
+.turn{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:400 11px var(--hd);color:#fff;background:var(--blood);padding:1px 8px;z-index:6;white-space:nowrap;border:1px solid var(--blood2)}
+.card.dd .fr{filter:grayscale(.8) brightness(.55)}
+.card.tga .fr{border-color:var(--heal);box-shadow:0 0 12px #7fae8a88}
+/* painted variant */
+.card .art.paint{background-size:cover;background-position:50% 18%}
+.vB .card.act .art{opacity:1}
+.vB .card.act{height:232px;transform:translateY(-10px)}
+/* rotation demo */
+.ghost{opacity:.35}
+.lab{position:absolute;left:0;right:0;bottom:0;background:#9b1111;color:#fff;font:400 13px var(--hd);text-align:center;padding:3px;z-index:20}
+.dmg{position:absolute;font:400 30px var(--hd);color:#ffe08a;text-shadow:0 2px 0 #000,0 0 10px #d42a2a;z-index:12}
+.fly{position:absolute;z-index:11;height:4px;background:linear-gradient(90deg,transparent,#ffe08a,#fff);transform-origin:0 50%;box-shadow:0 0 10px #ffd88a}
+/* result */
+.res .bg{inset:0;background:#0a0909}
+.res .grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 44px)}
+.res .hero{position:absolute;left:50%;top:70px;width:470px;height:640px;transform:translateX(-50%);background:url(../../web/art/paint/ben_art3.webp) 50% 10%/cover;-webkit-mask:linear-gradient(#000 70%,transparent)}
+.res .bub{position:absolute;left:24px;right:24px;top:22px;background:#0e0d0c;border:1px solid var(--line2);padding:10px 12px;font-size:13px;color:var(--bone);z-index:3}
+.res .clr{position:absolute;left:0;right:0;top:470px;text-align:center;font:400 46px var(--hd);color:var(--bone);text-shadow:0 3px 0 #000,0 0 24px #d42a2a;letter-spacing:2px;z-index:3}
+.res .pan{position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(#000d,#050505);border-top:2px solid var(--blood2);padding:14px;z-index:3}
+.res h3{font:400 18px var(--hd);color:var(--bone);display:flex;justify-content:space-between}
+.res .box{border:1px solid var(--line2);padding:8px;margin-top:8px;background:#0d0c0b}
+.xp{display:flex;align-items:center;gap:6px;font-size:12px}.xp .b{flex:1;height:10px;background:#222;outline:1px solid #000}.xp .b i{display:block;height:100%;width:72%;background:linear-gradient(90deg,#c98a2b,#ffd88a)}
+.loot{display:flex;gap:8px;margin-top:6px}.loot div{width:54px;height:54px;border:1px solid var(--line2);background:#16130f;display:grid;place-items:center;font-size:11px;color:var(--gold);position:relative}
+.btns{display:flex;gap:10px;margin-top:12px}.btns div{flex:1;text-align:center;padding:11px;border:1px solid var(--line2);font:400 15px var(--hd);color:var(--bone);background:linear-gradient(#1c1a18,#0a0908)}
+.btns .red{background:linear-gradient(#4a0c0c,#170404);border-color:var(--blood2)}
+</style></head><body>
+<div id="app"></div>
+<script>
+const Q=new URLSearchParams(location.search), V=Q.get('v')||'A', T=+(Q.get('t')||0);
+const A='../../web/art/';
+const foes=[{id:'wgorilla',n:'ผู้คุมกอริลลา',hp:[38,52],cl:[2,3],rk:1},{id:'boxer',n:'นักมวยเหงื่อโชก',hp:[21,30],cl:[1,2],rk:2},{id:'hunter',n:'พรานในเงา',hp:[25,25],cl:[2,2],rk:3}];
+const heroes=[{id:'ben',n:'เบน',lv:5,role:'แทงก์',hp:[31,40],f:22,k:'A',paint:'paint/ben_art3.webp',st:[['ปกป้อง','#ece6d6']]},
+ {id:'tiger',n:'ไทเกอร์',lv:4,role:'บุก',hp:[18,34],f:48,k:'A1',paint:'paint/tiger_g2.webp',st:[['เลือด','#d42a2a'],['ฮึก','#ffd88a']]},
+ {id:'jay',n:'เจย์',lv:4,role:'ยิงไกล',hp:[26,28],f:10,k:'A',paint:'paint/jay_a6.webp',st:[]}];
+const act=V==='C'?0:1;   // tiger acts
+function stage(front){
+  const order=[front,(front+1)%3,(front+2)%3];
+  let h=`<div class="bg"></div><div class="floor"></div>
+  <div class="top"><span class="chip"><b>รอบ 2</b> · ภัย <span class="star">★★★</span></span><span class="chip light">🕯<span class="lb"><i></i></span></span><span class="sp"></span><div class="ib on">A</div><div class="ib">»</div><div class="ib">☰</div></div>
+  <div class="order">${['tiger','wgorilla','jay','boxer','ben','hunter'].map((id,i)=>`<i class="${i%2?'e':''}${i===0?' now':''}" style="background-image:url(${A}${id}_A.png);background-position:50% 8%;${i%2?'transform:scaleX(-1)':''}"></i>`).join('')}<span>ถัดไป ›</span></div>`;
+  const f=foes[front];
+  h+=`<div class="tban"><div class="r1"><span class="rk">แถว ${f.rk}</span><h3>${f.n}</h3><span class="hpn">${f.hp[0]}/${f.hp[1]}</span></div>
+   <div class="hp"><b style="width:${f.hp[0]/f.hp[1]*100+8}%"></b><i style="width:${f.hp[0]/f.hp[1]*100}%"></i></div>
+   <div class="r2"><span>ผ้า</span><div class="pips">${Array.from({length:f.cl[1]},(_,i)=>`<i class="${i<f.cl[0]?'f':''}"></i>`).join('')}</div><div class="tags"><span class="tag" style="color:#d42a2a;border-color:#6d1515">ติดเลือด 2</span><span class="tag" style="color:#a99bd8;border-color:#4b3f78">หมายหัว</span></div></div></div>`;
+  h+=`<div class="ring">`+order.map((i,p)=>`<div class="en p${p}"><div class="shadow"></div><img src="${A}${foes[i].id}_${i===0?'A1':'A'}.png"><span class="badge">${foes[i].rk}</span>${p===0?'<div class="ret"></div>':''}</div>`).join('')+`</div>
+  <div class="arrow l">‹</div><div class="arrow r">›</div><div class="swipe">ปัดซ้าย-ขวา หรือแตะศัตรูด้านหลัง เพื่อหมุนเป้า</div>`;
+  return h;
+}
+function skills(){
+  const s=[['👊','หมัดตรง',''],['🔥','ศอกกลับ','on'],['🦵','เตะก้านคอ','off','2'],['💢','คำรามข่ม','']];
+  return `<div class="skills">${s.map(x=>`<div class="sk ${x[2]}"><span class="ic">${x[0]}</span>${x[1]}${x[3]?`<span class="cd">⟳${x[3]}</span>`:''}</div>`).join('')}<div class="sk more"><span class="ic">⋯</span>ของ/ถอย</div></div>
+  <div class="skinfo"><b>ศอกกลับ</b> · ใช้จากแถว 1-2 · ตีแถว 1-2 · ดาเมจ 6-9 · ฉีกผ้า 40%</div>`;
+}
+function cards(vb){
+  return `<div class="cards ${vb?'vB':''}">`+heroes.map((h,i)=>{
+    const a=i===act, px=`${A}${h.id}_${h.k}.png`;
+    const art=vb?`<div class="art paint" style="background-image:url(${A}${h.paint})"></div>`:`<div class="art pxa" style="background-image:url(${px})"></div>`;
+    return `<div class="card ${a?'act':''}">${a?'<div class="turn">ตาของเขา</div>':''}<div class="fr">${art}<div class="shade"></div><span class="rank">${3-i}</span><span class="role">${h.role}</span>
+      <div class="st">${h.st.map(s=>`<i style="color:${s[1]};border-color:${s[1]}">${s[0][0]}</i>`).join('')}</div>
+      <div class="info"><div class="nm">${h.n}<small>Lv${h.lv}</small></div><div class="hp"><i style="width:${h.hp[0]/h.hp[1]*100}%"></i><s>${h.hp[0]}</s></div><div class="fd"><i style="width:${h.f}%"></i></div>
+      <div class="row2"><div class="pips">${[0,1].map(k=>`<i class="${k<(h.k==='A'?2:1)?'f':''}"></i>`).join('')}</div><small class="dim" style="font-size:10px;color:#8a7fb8">หลง ${h.f}</small></div></div></div>
+      ${a&&!vb?`<div class="under"></div><div class="pop" style="background-image:url(${px})"></div>`:''}</div>`;}).join('')+`</div>`;
+}
+let H='';
+if(V==='A'||V==='B') H=stage(0)+skills()+cards(V==='B');
+if(V==='C') H=stage(T)+skills()+cards(false)+`<div class="lab">${['1) เลือกสกิล → เป้าอยู่ตรงกลาง','2) ปัดซ้าย → แท่นหมุน คนแถว 2 เข้ามาหน้าสุด','3) ปัดต่อ → แถว 3 ศอกกลับตีไม่ถึง: วงเป้าเป็นสีเทา กดไม่ได้'][T]}</div>`+(T===2?`<style>.ret{border-color:#777;box-shadow:none}.en.p0{filter:brightness(.6) grayscale(.5)}.en.p0::after{content:'ตีไม่ถึง';position:absolute;left:50%;bottom:30%;transform:translateX(-50%);font:400 16px var(--hd);color:#fff;background:#000c;padding:2px 10px;border:1px solid #777}</style>`:'');
+if(V==='R') H=`<div class="res"><div class="bg"></div><div class="grid"></div><div class="hero"></div>
+ <div class="bub">“รอดมาได้อีกห้อง... ยืนพิงผมไว้ก่อนก็ได้นะ”<br><small style="color:#8b857a">— เบน (MVP)</small></div>
+ <div class="clr">ชนะ!</div>
+ <div class="pan"><h3>โรงหลอมเหงื่อ · ห้อง 3<span class="star">★★★</span></h3>
+  <div class="box"><div class="xp"><b class="bone">เบน Lv5</b><div class="b"><i></i></div><span style="color:#ffd88a">+12 XP</span></div><div class="xp" style="margin-top:4px"><b class="bone">ไทเกอร์ Lv4</b><div class="b"><i style="width:40%"></i></div><span style="color:#ffd88a">+12 XP</span></div></div>
+  <div class="box">ของที่ได้<div class="loot"><div>🪙<small style="position:absolute;bottom:1px">+86</small></div><div>🕯<small style="position:absolute;bottom:1px">x1</small></div><div>🧵<small style="position:absolute;bottom:1px">x2</small></div></div></div>
+  <div class="btns"><div>กลับค่าย</div><div class="red">ห้องถัดไป ›</div></div></div></div>`;
+document.getElementById('app').innerHTML=H;
+</script></body></html>
