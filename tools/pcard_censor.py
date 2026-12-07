@@ -37,27 +37,31 @@ def run(hid, cell=14, seed=7):
     d = ImageDraw.Draw(img)
     # pubic hair on the skin: a triangle on the lower belly, fine curved strokes, denser near the base
     bodyA = a[..., 3]
-    for _ in range(1300):
-        t = random.random() ** .55; y = cy - 92 + t * 68; half = 8 + t * 46; x = cx + random.gauss(0, half * .5)
+    mcy, mry = cy - 14, ry + 14   # the mosaic grows upward so the hair is only felt through the block colours
+    for _ in range(420):
+        t = random.random() ** .55; y = cy - 72 + t * 50; half = 8 + t * 36; x = cx + random.gauss(0, half * .45)
+        if ((x - cx) / rx) ** 2 + ((y - mcy) / mry) ** 2 > .8: continue
         if bodyA[int(min(max(y, 0), H - 1)), int(min(max(x, 0), W - 1))] < 200: continue
         L = random.uniform(3, 6); ang = random.uniform(.3, 2.8)
-        d.line([(x, y), (x + L * np.cos(ang), y + L * np.sin(ang))], fill=(74, 46, 32, random.randint(70, 150)), width=1)
+        d.line([(x, y), (x + L * np.cos(ang), y + L * np.sin(ang))], fill=(74, 46, 32, random.randint(60, 120)), width=1)
     # the shaft shape under the mosaic: hairy base, balls, shaft hanging down, head
     sh = Image.new('RGBA', img.size, (0, 0, 0, 0)); s = ImageDraw.Draw(sh)
     s.ellipse([cx - 40, cy - 54, cx + 40, cy - 14], fill=(118, 80, 58, 255))                                 # hairy base (mean colour of skin and hair)
     for _ in range(500):
-        x = cx + random.gauss(0, 20); y = cy - 34 + random.gauss(0, 9); L = random.uniform(3, 6); ang = random.uniform(0, 6.28)
+        x = cx + random.gauss(0, 15); y = cy - 34 + random.gauss(0, 9); L = random.uniform(3, 6); ang = random.uniform(0, 6.28)
         s.line([(x, y), (x + L * np.cos(ang), y + L * np.sin(ang))], fill=(52, 34, 26, 255), width=2)
     s.ellipse([cx - 30, cy - 8, cx - 2, cy + 22], fill=(186, 128, 98, 255)); s.ellipse([cx + 2, cy - 8, cx + 30, cy + 22], fill=(180, 122, 92, 255))   # balls
     s.rounded_rectangle([cx - 11, cy - 22, cx + 11, cy + 38], radius=10, fill=(214, 152, 118, 255))     # shaft
     s.ellipse([cx - 12, cy + 26, cx + 12, cy + 48], fill=(196, 112, 100, 255))                          # head
+    clip = Image.new('L', img.size, 0); ImageDraw.Draw(clip).ellipse([cx - rx + 6, mcy - mry + 6, cx + rx - 6, mcy + mry - 6], fill=255)   # nothing drawn may leave the mosaic
+    sh.putalpha(Image.fromarray(np.minimum(np.asarray(sh.getchannel('A')), np.asarray(clip))))
     img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(1.1)))
     # stepped-ellipse mosaic: each block is the mean colour of the body under it
     ar = np.asarray(img).astype(float); res = ar.copy(); gx0 = cx - (rx // cell + 1) * cell
-    for gy in range(cy - ry - cell, cy + ry + cell, cell):
+    for gy in range(mcy - mry - cell, mcy + mry + cell, cell):
         for gx in range(gx0, cx + rx + cell, cell):
             mx, my = gx + cell / 2, gy + cell / 2
-            if ((mx - cx) / rx) ** 2 + ((my - cy) / ry) ** 2 > 1: continue
+            if ((mx - cx) / rx) ** 2 + ((my - mcy) / mry) ** 2 > 1: continue
             sl = (slice(gy, gy + cell), slice(gx, gx + cell)); al = bodyA[sl] > 100
             if al.mean() < .5 and ((sh.getchannel('A').crop((gx, gy, gx + cell, gy + cell))).getbbox() is None): continue
             use = al if al.sum() > 4 else np.ones_like(al)
