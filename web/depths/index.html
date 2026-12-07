@@ -633,7 +633,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle .u.e.act .mk{opacity:1;border-color:var(--bone);box-shadow:0 0 14px #ece6d655}
 #battle .u.e.tg .mk{opacity:1;animation:pulse .7s infinite alternate}
 #battle .u.e.tg::before,#battle .u.e.act::after{display:none}
-#battle .u.lunge.e{transform:translateY(34px) scale(1.06)}
+#battle .u.lunge.e{transform:translate(var(--lx,0px),34px) scale(1.06)}   /* leans toward the card he is hitting */
 /* hero cards */
 #battle .side.h{position:absolute;left:6px;right:6px;bottom:14px;top:auto;height:214px;display:flex;flex-direction:row-reverse;gap:6px;align-items:flex-end;z-index:9}   /* over the skill row: the active man's head breaks out over the hint line */
 #battle .u.h{flex:1 1 0;min-width:0;width:auto;margin:0;height:196px;display:block;translate:0 0;transition:height .3s,translate .3s,transform .3s,opacity .3s,filter .3s}
@@ -689,6 +689,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle .ci-band{height:44%}
 #battle .ci-img{left:-6%;width:82%}
 #battle .ci-n{right:4%;top:auto;bottom:7%;transform:skewX(10deg);font-size:30px;text-align:right;z-index:3}
+/* a hit makes the whole card shake and its frame flash red */
+@keyframes cardk{0%{translate:0 0}15%{translate:-6px 0}35%{translate:5px 0}55%{translate:-4px 0}75%{translate:2px 0}100%{translate:0 0}}
+@keyframes cardf{0%{border-color:#ff3b3b;box-shadow:inset 0 0 22px #ff2a2acc,0 0 14px #ff2a2a99}100%{}}
+#battle .u.h.hit{animation:cardk .3s ease-out}
+#battle .u.h.hit .cfr{animation:cardf .45s ease-out}
 #battle .u.h .flt{font-size:20px;z-index:8}#battle .u.h .flt.big{font-size:24px}#battle .u.h .flt.s{font-size:12px}   /* fit the card width */
 #battle .u.h .body.pcb{width:128%;left:-14%;top:-2px;aspect-ratio:auto;height:auto}
 #battle .u.h .body.pcb .flip{display:block}
@@ -3425,7 +3430,13 @@ function setSprite(u) {
   if (CAST[u.id]) { const ft = el.querySelector('.ft'); if (ft) { ft.innerHTML = spriteInner(u.id, key); jigBind(u.uid, el, u.id); } return; }
   el.querySelectorAll('.spb img').forEach(i => i.src = art(u.id, key));
 }
+/* hero cards that change rank slide to their new slot (FLIP) instead of jumping */
 function renderUnits() {
+  const hs = [...document.querySelectorAll('#hSide .u.h')], was = new Map(hs.map(e => [e, e.getBoundingClientRect().left]));
+  renderUnits0();
+  hs.forEach(e => { const dx = was.get(e) - e.getBoundingClientRect().left; if (Math.abs(dx) > 4 && !e.classList.contains('lunge')) e.animate([{ translate: dx + 'px 0' }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.3,.8,.3,1)' }); });
+}
+function renderUnits0() {
   ['h', 'e'].forEach(side => {
     const al = line(side);
     B.units.filter(u => u.side === side).forEach(u => {
@@ -3803,7 +3814,9 @@ async function useSkill(u, sk, t) {
   const targets = sk.tgt === 'allies' ? alive(u.side) : sk.aoe ? validTargets(u, sk) : sk.hit2 ? hit2(t) : [t];
   const st = $('#bStage');
   [u, ...targets].forEach(x => unitEl(x) && unitEl(x).classList.add('fo')); st.classList.add('focus');
-  unitEl(u).classList.add('lunge');
+  { const ue = unitEl(u), te = u.side === 'e' && targets[0] && unitEl(targets[0]);   // an enemy leans toward the card he is about to hit
+    if (te) { const a = ue.getBoundingClientRect(), b = te.getBoundingClientRect(), k = $('#bStage').getBoundingClientRect().width / $('#bStage').offsetWidth || 1; ue.style.setProperty('--lx', clamp(((b.left + b.width / 2) - (a.left + a.width / 2)) / k * .4, -80, 80) + 'px'); }
+    ue.classList.add('lunge'); }
   log(`<span class="w">${u.name}</span> — <b>${sk.n}</b>`);
   if (sk.sig || sk.cd || (u.boss && sk.dmg > 0)) await chargeUp(u, sk);
   await sleep(320);
@@ -3820,7 +3833,7 @@ async function useSkill(u, sk, t) {
   if (sk.shuffle) { const hs = B.units.filter(x => x.side === 'h' && !x.dead), idx = hs.map(h => B.units.indexOf(h)); shuffle(hs); idx.forEach((ix, k) => B.units[ix] = hs[k]); floater(t, 'สลับ', '#a99bd8', 's'); }
   renderUnits();
   await sleep(B.crit ? 900 : 520);
-  if (unitEl(u)) unitEl(u).classList.remove('lunge');
+  if (unitEl(u)) { unitEl(u).classList.remove('lunge'); unitEl(u).style.removeProperty('--lx'); }
   document.querySelectorAll('#battle .u.fo').forEach(e => e.classList.remove('fo')); st.classList.remove('focus'); zoomTo(null);
   await sleep(200);
 }
