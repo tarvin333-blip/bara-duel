@@ -684,6 +684,12 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle.logopen .logp{display:flex}
 #battle .logp .lg{overflow-y:auto;font-size:12px;max-height:100%}
 #battle .logp .lg>div{padding:2px 0;border-bottom:1px solid #ffffff10}
+#battle .u.h .body.pcb{width:128%;left:-14%;top:-2px;aspect-ratio:auto;height:auto}
+#battle .u.h .body.pcb .flip{display:block}
+#battle .u.h .pc{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 5px #000a)}
+#battle .u.h.act:has(.pcb) .bw{inset:-76px -8px 0 -8px;clip-path:none;-webkit-mask:linear-gradient(#000 calc(100% - 46px),transparent calc(100% - 4px));mask:linear-gradient(#000 calc(100% - 46px),transparent calc(100% - 4px))}   /* mask clips to its own box, so the box itself is made taller to let the head break out */
+#battle .u.h.act .body.pcb{width:156px;left:-9px;top:38px}
+#battle .u.h.act:has(.pcb)::after{display:none}   /* the pop-out itself shows whose turn it is */
 </style>
 </head>
 <body>
@@ -3360,6 +3366,10 @@ function battle(boss) {
     })();
   });
 }
+/* painted hero cards (generated full-body art, cut out) replace the pixel sprite on the battle card */
+const PCARD = { tiger: 1 };
+const pcKey = k => ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
+const pcSrc = (id, k) => `../art/pcard/${id}_${pcKey(k)}.webp`;
 const unitEl = u => document.getElementById('U' + u.uid);
 function buildBattleDOM() {
   JIG.clear();
@@ -3367,9 +3377,9 @@ function buildBattleDOM() {
     const box = side === 'h' ? $('#hSide') : $('#eSide'); box.innerHTML = '';
     B.units.filter(u => u.side === side).forEach(u => {
       const d = document.createElement('div'); d.className = 'u ' + side; d.id = 'U' + u.uid;
-      const spr = spriteHTML(u.id, sprKey(u.cloth, u.clothMax)), bars = '<div class="bars"><div class="hp"><b></b><i></i><s></s></div><div class="fd"><i></i></div></div>';
+      const pc = side === 'h' && PCARD[u.id], spr = pc ? `<img class="pc" src="${pcSrc(u.id, sprKey(u.cloth, u.clothMax))}" alt="">` : spriteHTML(u.id, sprKey(u.cloth, u.clothMax)), bars = '<div class="bars"><div class="hp"><b></b><i></i><s></s></div><div class="fd"><i></i></div></div>';
       d.innerHTML = side === 'h'
-        ? `<div class="cfr"></div><div class="mk"></div><div class="bw"><div class="body"><div class="flip">${spr}</div></div></div><span class="cl"></span><i class="crk"></i><i class="crl"></i><div class="st"></div>
+        ? `<div class="cfr"></div><div class="mk"></div><div class="bw"><div class="body${pc ? ' pcb' : ''}"><div class="flip">${spr}</div></div></div><span class="cl"></span><i class="crk"></i><i class="crl"></i><div class="st"></div>
           <div class="cinfo"><div class="nm"><b></b><small></small></div>${bars}<div class="row2"><span class="cp"></span><small class="fdn"></small></div></div>`
         : `<div class="mk"></div><div class="st"></div><div class="body"><div class="flip">${spr}</div></div><span class="cl"></span>${bars}`;
       d.onclick = () => onUnitTap(u);
@@ -3383,6 +3393,7 @@ function buildBattleDOM() {
 function setSprite(u) {
   const key = u.dd && u.cloth <= 0 && !u.dead && CAST[u.id] && CAST[u.id].down ? 'D' : sprKey(u.cloth, u.clothMax); if (u._key === key) return; u._key = key;
   const el = unitEl(u); if (!el) return;
+  if (u.side === 'h' && PCARD[u.id]) { const im = el.querySelector('img.pc'); if (im) im.src = pcSrc(u.id, key); return; }
   if (CAST[u.id]) { const ft = el.querySelector('.ft'); if (ft) { ft.innerHTML = spriteInner(u.id, key); jigBind(u.uid, el, u.id); } return; }
   el.querySelectorAll('.spb img').forEach(i => i.src = art(u.id, key));
 }
