@@ -637,6 +637,24 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes hmglow{50%{filter:drop-shadow(0 0 14px #ff3b1aaa)}}
 #town .btn[disabled]{opacity:.38}
 .hm-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hm-pick .btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px}.hm-pick .por{width:56px;height:56px;border:1px solid #6a4e2a}.hm-pick span{color:#ff8fb8;font-size:11px}
+.hm-gauge{position:absolute;left:10px;top:calc(130px + env(safe-area-inset-top,0px));z-index:4;width:34px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.hm-gauge b{font-family:var(--hd);font-weight:400;font-size:10px;color:var(--bone);text-shadow:0 1px 0 #000;white-space:nowrap}
+.hm-gauge .tube{position:relative;width:16px;height:300px;border:1px solid #8a6a3a;background:#0008;border-radius:8px;overflow:hidden}
+.hm-gauge .tube i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#8f1d1d,#ff8fb8);transition:height .15s}
+.hm-gauge .tube s{position:absolute;left:0;right:0;height:1px;background:#ffffff66}
+.hm-gauge em{font-style:normal;font-size:11px;color:#f2d48a;text-shadow:0 1px 0 #000}
+.hm-gauge.hot .tube{animation:hmhot .5s ease-in-out infinite alternate}@keyframes hmhot{to{box-shadow:0 0 10px #ff8fb8}}
+.hm-gauge.heart b{color:#ff8fb8}
+.hm-bub{position:absolute;left:38%;top:24%;z-index:5;max-width:56%;padding:7px 11px;background:#0c0a09ee;border:1px solid var(--bone);font-size:14px;color:var(--ink);opacity:0;transform:translateY(6px);transition:all .25s;pointer-events:none;box-shadow:0 4px 14px #000a}.hm-bub.on{opacity:1;transform:none}
+.hm-hint{position:absolute;left:0;right:0;bottom:calc(238px + env(safe-area-inset-bottom,0px));text-align:center;z-index:4;font-size:11px;color:#c9a9a0;text-shadow:0 1px 0 #000;pointer-events:none}
+.tapfx{position:absolute;z-index:6;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px solid #ff8fb8;border-radius:50%;pointer-events:none;animation:tapfx .4s ease-out forwards}@keyframes tapfx{from{transform:scale(.3);opacity:1}to{transform:scale(1);opacity:0}}
+.hm-dim{position:absolute;inset:0;z-index:8;background:#000a;overflow:hidden;pointer-events:auto}
+.hm-band{position:absolute;left:-4%;right:-4%;top:calc(50% - 150px);height:300px;overflow:hidden;border-block:2px solid #ff8fb8;background:#000}
+.hm-band img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;transform-origin:50% 30%}
+.hm-band b{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-family:var(--hd);font-weight:400;font-size:40px;color:#fff3df;text-shadow:0 0 14px #8f1d1d,0 3px 0 #000}
+.hm-band.v{left:27%;right:27%;top:0;height:100%;border-block:0;border-inline:2px solid #ff8fb8}.hm-band.v b{font-size:30px;bottom:90px}
+.hm-steam{position:absolute;width:128px;height:128px;background:url(../art/vfx/steam.png) 0 0/1300% 100% no-repeat;filter:blur(2px);pointer-events:none;z-index:2}
+.hm-vig{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 35%,#ff3b8a88)}
 /* ===================== PORTRAIT BATTLE (steps 1-2) ===================== */
 #pillar{position:fixed;inset:-40px;z-index:0;background:#000 center/cover no-repeat;filter:blur(18px) brightness(.3) saturate(.8)}
 #app{z-index:1;box-shadow:0 0 70px #000}
@@ -791,6 +809,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
     <div class="hm-top"><span class="chip t-chip">สัปดาห์ <b id="tWeek">1</b></span><span class="chip t-chip" id="tGoldC"></span><span class="sp"></span><span id="tTools"></span></div>
     <button class="hm-chip" id="hmChip"><i class="por" id="hmPor"></i><span><b id="hmName"></b><span id="hmHearts"></span><em>แตะเพื่อเปลี่ยนคน ⇄</em></span></button>
     <div class="hm-r" id="tBldR"><button class="btn tile" id="bQuest"><i class="medal"></i><div><b>เควส</b> <b id="qN"></b></div></button></div>
+    <div class="hm-gauge" id="hmG"><b>เกจเสื้อ</b><div class="tube"><i id="hmGF"></i><s style="bottom:25%"></s><s style="bottom:50%"></s><s style="bottom:75%"></s></div><em id="hmGN"></em></div>
+    <div class="hm-bub" id="hmBub"></div><div class="hm-hint" id="hmHint">แตะตัวเขาเพื่อเติมเกจ · ไม่มีผลกับชุดในดันเจี้ยน</div>
     <div class="hm-bot"><div class="hm-bars" id="tBldB"></div><div class="hm-go" id="tBldC"></div></div>
   </section>
 
@@ -1434,7 +1454,7 @@ const HOME = {   // [file, posY%, posX%]; stage 0 first. Only files that already
   tiger: ['tiger_A', 'tiger_A1', 'tiger_B', 'tiger_C'].map(f => ['pcard/' + f + '.webp', 70, 50, 'contain']),   // his new painted set: cut-outs that sit on the dark backdrop
   jay: [['jay_a1'], ['jay_a3'], ['jay_b4'], ['jay_a5'], ['jay_a7']].map(x => [x[0], 0, 50]),
   dave: [['dave_s1'], ['dave_s2'], ['dave_s3'], ['dave_s4'], ['dave_s5'], ['dave_s6']].map(x => [x[0], 0, 50]),
-  ming: [['ming_2', 0, 50], ['ming_3', 0, 50], ['ming_5', 0, 50], ['ming_6', 0, 50], ['ming_8', 0, 35]],
+  ming: [['ming_2', 0, 50], ['ming_3', 0, 50], ['ming_5', 0, 50], ['ming_6', 0, 50], ['ming_8', 0, 52]],
   singh: [['singh_3'], ['singh_4'], ['singh_5'], ['singh_6'], ['singh_7']].map(x => [x[0], 0, 50]),
 };
 const HM = { stage: 0 };   // cosmetic state of this visit only; nothing here is saved
@@ -1450,7 +1470,8 @@ function renderHome() {
   const h = homeHero(); HM.uid = h && h.uid; HM.stage = 0;
   $('#hmChip').style.display = h ? '' : 'none'; $('#hmPic').style.display = h ? '' : 'none';
   if (!h) return;
-  homeShow(h, 0);
+  HT.g = 0; HT.top = false; HT.warned = false; HT.taps = 0; HT.busy = false; homeShow(h, 0); hmSoft(); hmGauge(0);
+  const hn = S.hmHint || 0; $('#hmHint').style.display = hn < 3 ? '' : 'none'; if (hn < 3) { S.hmHint = hn + 1; save(); }
   $('#hmPor').style.cssText = portrait(h.id, h.cloth, h.clothMax, 38); $('#hmName').textContent = h.name;
   $('#hmHearts').textContent = ' ' + '♥'.repeat(Math.max(1, Math.min(5, Math.ceil((h.love || 0) / 2)))) + '♡'.repeat(5 - Math.max(1, Math.min(5, Math.ceil((h.love || 0) / 2))));
 }
@@ -1463,6 +1484,91 @@ function pickHome() {
   modal(`<h3>ใครอยู่หน้าบ้าน</h3><div class="body"><div class="hm-pick">${hs.map(h => `<button class="btn" data-u="${h.uid}"><i class="por" style="${portrait(h.id, h.cloth, h.clothMax, 56)}"></i><b>${h.name}</b><span>${'♥'.repeat(Math.min(5, Math.ceil((h.love || 0) / 2)))}</span></button>`).join('')}</div></div><div class="row"><button class="btn" data-close>ปิด</button></div>`,
     b => b.querySelectorAll('[data-u]').forEach(x => x.onclick = () => { S.homeHero = x.dataset.u; save(); closeModal(); renderHome(); }));
 }
+/* ---- tap-strip toy: cosmetic only, nothing here is saved or touches h.cloth / fade / bonds ---- */
+const HOME_T = {
+  ben: { st: ['เฮ้ๆ มือไวนะเรา', 'เสื้อตัวในด้วยเหรอ... ก็ได้', 'กดแรงแบบนี้ เดี๋ยวกระดุมเม็ดสุดท้ายก็ขาดหรอก', '...พอใจรึยัง? ยังจะกดอีกเหรอ', 'ถ้าลุงต้นเดินมาเห็น ผมไม่ช่วยนะ'], top: 'มานั่งตรงนี้สิ... ผมไม่กัดหรอก ถ้าไม่ขอ', tap: ['จั๊กจี้นะ', 'ตรงนั้นมันเนื้อล้วนๆ กดไปก็ไม่ยุบหรอก', 'ชอบกล้ามท้องเหรอ? ดูไปเถอะ ฟรี'] },
+  tiger: { st: ['อยากเห็นของจริงก็บอกตรงๆ', 'เดี๋ยวๆ ผ้าพันมือยังไม่ได้แกะเลย', 'แพ้แล้วต้องยอมนี่ใช่ไหม... งั้นคราวนี้ผมยอม'], top: 'ต่อยกับผมสักยกไหม... บนเตียงก็ได้', tap: ['หมัดผมหนักกว่านี้อีกนะ', 'เฮ้ย! อย่าจิ้มพุงสิ', 'ฮ่า แรงแค่นี้เองเหรอ'] },
+  jay: { st: ['อ... อย่าแอบมองข้างหลังสิ', 'ผมแค่... ร้อนเฉยๆ', 'ไม่ต้องหันไปไหนก็ได้... ผมไม่ว่า', 'แค่คุณคนเดียวนะ ที่ได้เห็นแบบนี้'], top: 'ยิงโดนแล้วล่ะ... ตรงนี้', tap: ['...', 'มือคุณอุ่นดี', 'อย่าจ้องนานสิ ผมเล็งไม่ถูก'] },
+  dave: { st: ['ใจเย็นๆ หนุ่มน้อย', 'ร้อนจริงคืนนี้ ขอปลดกระดุมหน่อยแล้วกัน', 'เข็มขัดนี่ใส่มาสามสิบปี ไม่เคยมีใครแกะได้', 'อายุขนาดนี้ยังมีคนอยากดูอีกเหรอ', 'เอาล่ะ... นายอยากเห็นนายอำเภอแบบไหนอีก'], top: 'คืนนี้ไม่ต้องเฝ้ายาม มากอดตาแก่คนนี้แทน', tap: ['ฮึ่ม', 'มือหนักดีนี่', 'อย่าดึงหนวดลุง'] },
+  ming: { st: ['ลงเดิมพันเท่าไหร่ ถึงกล้ามาแตะผม', 'ไพ่ใบนี้... คุณชนะ', 'เดิมพันสูงขึ้นแล้วนะ', 'ทุ่มหมดหน้าตักแล้ว ไม่มีอะไรเหลือให้ซ่อนแล้ว'], top: 'เจ้ามือแพ้ราบคาบ... มาเก็บรางวัลสิ', tap: ['อย่าแตะหนวด', 'มือเบาเหมือนนักต้มตุ๋นเลยนะ', 'ฮึ ใจร้อนจริง'] },
+  singh: { st: ['เจ้าหน้าที่กำลังปฏิบัติหน้าที่นะ', 'ก็ได้ ตรวจค้นร่างกายกันหน่อย', 'เสื้อชุดนี้มันคับไปจริงๆ', 'อย่าบอกใครในค่ายนะ ว่าลุงยอม'], top: 'เข้ามาในอ้อมแขนลุง... ปลอดภัยที่สุดแล้ว', tap: ['ฮ่าๆ ท้องลุงนุ่มใช่ไหม', 'ระวังหาง', 'เด็กดื้อ'] },
+};
+const HT = { g: 0, last: 0, busy: false, soft: null, nextBark: 11, taps: 0, top: false, warned: false, down: 0, mv: 0 };
+const hmHero = () => S.roster.find(h => h.uid === HM.uid);
+const hmAvail = h => Math.min(HOME[h.id].length, 2 + (h.show || 0));
+function hmDraw(c, im, W, H) {   // the <img>'s object-fit / object-position, drawn by hand so the soft body can warp it
+  const iw = im.naturalWidth, ih = im.naturalHeight, ct = im.style.objectFit === 'contain', k = ct ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih);
+  const [px, py] = (im.style.objectPosition || '50% 0').split(' ').map(parseFloat);
+  c.drawImage(im, (W - iw * k) * px / 100, (H - ih * k) * py / 100, iw * k, ih * k);
+}
+function hmSoft() {
+  if (HT.soft) { HT.soft.stop(); HT.soft = null; }
+  const im = $('#hmImg'), pic = $('#hmPic');
+  const go = () => { const W = pic.clientWidth, H = pic.clientHeight; if (!W || !im.naturalWidth) return;
+    const sb = softBody(pic, W, H, c => hmDraw(c, im, W, H), null, .045, true); im.style.visibility = 'hidden'; HT.soft = { tap: sb.tap, stop: () => { sb.stop(); im.style.visibility = ''; } }; };
+  if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true });
+}
+function hmSay(t, ms = 2500) {
+  const b = $('#hmBub'); b.textContent = t; b.classList.add('on'); clearTimeout(HT.bt); HT.bt = setTimeout(() => b.classList.remove('on'), ms);
+}
+function hmGauge(v) {
+  HT.g = clamp(v, 0, 100); const h = hmHero(); if (!h) return;
+  $('#hmGF').style.height = HT.g + '%'; $('#hmG').classList.toggle('hot', HT.g > 75); $('#hmG').classList.toggle('heart', HT.stage >= HOME[h.id].length - 1 && hmAvail(h) >= HOME[h.id].length);
+  $('#hmGN').textContent = `${HM.stage + 1}/${HOME[h.id].length}`;
+}
+function hmReset(fade) {
+  const h = hmHero(); if (!h || (!HM.stage && !HT.g && !HT.top)) return;
+  HM.stage = 0; HT.top = false; HT.warned = false; hmGauge(0);
+  if (fade) { if (HT.soft) { HT.soft.stop(); HT.soft = null; } homeShow(h, 0); $('#hmImg').animate([{ opacity: 0 }, { opacity: 1 }], 400); hmSoft(); }
+}
+function hmRing(x, y) {
+  const r = document.createElement('i'); r.className = 'tapfx'; r.style.left = x + 'px'; r.style.top = y + 'px'; $('#town').appendChild(r); setTimeout(() => r.remove(), 420);
+}
+function hmSteam(host, n = 4) {
+  for (let k = 0; k < n; k++) { const d = document.createElement('i'); d.className = 'hm-steam'; d.style.left = (10 + Math.random() * 70) + '%'; d.style.top = (20 + Math.random() * 50) + '%'; host.appendChild(d);
+    d.animate([{ backgroundPosition: '0% 0', opacity: 0 }, { opacity: .9, offset: .2 }, { backgroundPosition: '100% 0', opacity: 0 }], { duration: 1300, delay: k * 180, easing: 'steps(12)', fill: 'backwards' }).onfinish = () => d.remove(); }
+}
+async function hmStrip() {   // the gauge is full: a cut-in shows the next picture, then the painting swaps
+  const h = hmHero(), L = HOME[h.id], next = L[HM.stage + 1], alt = chance(.25); HT.busy = true; sfx('tear');
+  const [f, py, px, fit] = next, src = f.includes('/') ? `../art/${f}` : `../art/paint/${f}.webp`, dim = document.createElement('div'); dim.className = 'hm-dim'; $('#town').appendChild(dim);
+  await artImg(src);
+  const band = document.createElement('div'); band.className = 'hm-band' + (alt ? ' v' : ''); band.innerHTML = `<img src="${src}" alt=""><b>เสื้อหลุด!</b>`; dim.appendChild(band);
+  const im = band.querySelector('img'), dur = alt ? 650 : 900;
+  band.animate(alt ? [{ transform: 'translateX(-120%) skewX(-10deg)' }, { transform: 'translateX(0) skewX(-10deg)' }] : [{ transform: 'translateX(-110%) skewY(-8deg)' }, { transform: 'translateX(0) skewY(-8deg)' }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
+  im.animate([{ transform: 'scale(1.5) translateY(6%)' }, { transform: 'scale(1.7) translateY(-4%)' }], { duration: dur + 300, easing: 'ease-in-out', fill: 'forwards' });
+  hmSteam(dim, 5); await sleep(dur);
+  const out = band.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); await sleep(180);
+  if (HT.soft) { HT.soft.stop(); HT.soft = null; }
+  HM.stage++; homeShow(h, HM.stage); $('#hmImg').animate([{ opacity: 0 }, { opacity: 1 }], 250); hmSoft(); dim.remove();
+  hmGauge(0); HT.taps = 0; hmSay((HOME_T[h.id].st || [])[HM.stage - 1] || '...'); HT.busy = false;
+}
+async function hmTop() {   // last stage reached and the heart meter is full
+  const h = hmHero(); HT.busy = true; HT.top = true; sfx('coin');
+  const v = document.createElement('div'); v.className = 'hm-vig'; $('#town').appendChild(v);
+  v.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: .1, offset: .5 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 1500 }).onfinish = () => v.remove();
+  hmSteam($('#town'), 5); await sleep(700); hmSay(HOME_T[h.id].top, 3600); await sleep(900); HT.busy = false;
+}
+function hmTap(e) {
+  const h = hmHero(); if (!h || HT.busy || (e.target.closest && e.target.closest('button'))) return;
+  const r = $('#town').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; HT.last = performance.now();
+  hmRing(x, y); if (HT.soft) HT.soft.tap(x, y); if (HT.taps % 2 === 0) sfx('ui'); HT.taps++;
+  const N = HOME[h.id].length, av = hmAvail(h), stuck = HM.stage >= av - 1 && av < N;
+  if (HT.top) { if (HT.taps % 5 === 0) hmSay(pick(HOME_T[h.id].tap)); return; }
+  if (stuck) { hmGauge(Math.min(90, HT.g + 7)); if (HT.g >= 90 && !HT.warned) { HT.warned = true; hmSay('ยังไม่สนิทพอ... ไปนั่งข้างกองไฟกับเขาก่อนสิ', 3200); } return; }
+  hmGauge(HT.g + 7);
+  if (HT.taps >= HT.nextBark && HT.g < 100) { HT.taps = 0; HT.nextBark = 9 + Math.floor(Math.random() * 6); hmSay(pick(HOME_T[h.id].tap)); }
+  if (HT.g >= 100) (HM.stage >= N - 1 ? hmTop() : hmStrip());
+}
+(() => { const pic = $('#hmPic');
+  pic.addEventListener('pointerdown', e => { HT.down = 1; HT.mv = performance.now(); hmTap(e); });
+  pic.addEventListener('pointermove', e => { if (!HT.down || HT.busy || HT.top) return; const n = performance.now(); if (n - HT.mv < 80) return; HT.mv = n; HT.last = n;
+    const h = hmHero(); if (!h) return; const N = HOME[h.id].length, av = hmAvail(h), stuck = HM.stage >= av - 1 && av < N; hmGauge(stuck ? Math.min(90, HT.g + 2) : HT.g + 2);
+    if (HT.g >= 100 && !stuck) (HM.stage >= N - 1 ? hmTop() : hmStrip()); });
+  addEventListener('pointerup', () => HT.down = 0);
+  setInterval(() => { if ($('#app').dataset.scr !== 'town' || HT.busy) return; const n = performance.now();
+    if (HM.stage && n - HT.last > 25000) hmReset(true);
+    else if (!HT.top && HT.g > 0 && n - HT.last > 1200) hmGauge(HT.g - .3); }, 100);
+})();
 function renderTown() {
   show('town');
   const prog = S.prog || 0, f = S.flags || {};
@@ -4105,12 +4211,12 @@ function ateMash(u, part, ms = 1700, label = 'กดรัวๆ!') {
 /* soft-body flesh for the tap zoom. A canvas copy of the zoomed picture is drawn in 9 px cells; each cell corner moves by
    the sum of the taps' damped waves: d = A * falloff(dist) * e^(-t/tau) * sin(w * (t - dist/v)), mostly downward (weight),
    with a small outward bulge. Only cells near live taps are warped, so phones keep up. */
-function softBody(host, W, H, drawBase, live, amp = .05) {
+function softBody(host, W, H, drawBase, live, amp = .05, smooth = !!live) {
   const cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.className = 'az-cv'; host.appendChild(cv);
   const ctx = cv.getContext('2d'), off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height;
   const oc = off.getContext('2d');
-  const base = () => { oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, off.width, off.height); oc.imageSmoothingEnabled = !!live; oc.setTransform(dpr, 0, 0, dpr, 0, 0); drawBase(oc); };
+  const base = () => { oc.setTransform(1, 0, 0, 1, 0, 0); oc.clearRect(0, 0, off.width, off.height); oc.imageSmoothingEnabled = smooth; oc.setTransform(dpr, 0, 0, dpr, 0, 0); drawBase(oc); };
   // sizes follow the short side: a tall portrait panel must not turn one tap into a whole-picture wobble (and 4x the cells)
   const L = Math.min(W, H), A = L * amp, SIG = L * .2, TAU = .42, WV = 2 * Math.PI * 3, V = L * 1.6, taps = [], CELL = 9;
   let raf = 0, dead = false, lastK = live ? live() : 0;
@@ -4124,7 +4230,7 @@ function softBody(host, W, H, drawBase, live, amp = .05) {
     raf = 0; if (dead) return;
     for (let k = taps.length - 1; k >= 0; k--) if ((now - taps[k].t) / 1000 > TAU * 7) taps.splice(k, 1);
     if (live && live() !== lastK) { lastK = live(); base(); }   // the camera may still be gliding over the painting: redraw only when it moved
-    ctx.imageSmoothingEnabled = !!live; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(off, 0, 0);
+    ctx.imageSmoothingEnabled = smooth; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(off, 0, 0);
     if (taps.length) {
       const R = SIG * 2.6;
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
