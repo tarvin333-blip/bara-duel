@@ -608,6 +608,35 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .rsl-p{position:relative;flex:none;max-height:56%;overflow:auto;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0c0a09ee,#0a0507);border-top:1px solid #e8c27a55;display:flex;flex-direction:column;gap:8px}
 .rsl-p .sm-grid{grid-template-columns:1fr}
 .rsl-p .btn{min-height:46px;font-size:16px}
+/* ===================== PORTRAIT HOME (step 7a) ===================== */
+#town{background:#0a0507}
+#town .bg,#town .top,#town .tmain{display:none}
+.hm-pic{position:absolute;inset:0;background:#120a08}.hm-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block;animation:hmin .6s ease-out}
+@keyframes hmin{from{opacity:0}to{opacity:1}}
+.hm-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000d,transparent 16%,transparent 62%,#000c 82%,#000),radial-gradient(ellipse 90% 80% at 50% 45%,transparent 55%,#0009)}
+.hm-top{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 4px;background:none}
+.hm-top .sp{flex:1}
+.hm-chip{position:absolute;left:10px;top:calc(52px + env(safe-area-inset-top,0px));z-index:4;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;background:#0c0a09d9;border:1px solid #8a6a3a;color:var(--ink);text-align:left}
+.hm-chip .por{width:38px;height:38px;flex:none;border:1px solid #6a4e2a}
+.hm-chip b{display:block;font-family:var(--hd);font-weight:400;font-size:14px;color:var(--bone)}.hm-chip #hmHearts{color:#ff8fb8;font-size:12px;letter-spacing:1px}
+.hm-chip em{display:block;font-style:normal;font-size:10px;color:#9a8f7a}
+.hm-r{position:absolute;right:10px;top:calc(52px + env(safe-area-inset-top,0px));z-index:4;display:flex;flex-direction:column;gap:8px}
+.hm-r .btn.tile,#town .hm-r #bQuest{max-width:none!important;width:58px;min-height:58px;height:58px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(#24170dee,#0e0805ee);border:1px solid #8a6a3a;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));position:relative}
+.hm-r .medal,.hm-bot .medal{display:grid;place-items:center;width:26px;height:26px;background:none;border:0;box-shadow:none}
+.hm-r .tile b{font-size:10px;white-space:nowrap;letter-spacing:-.02em}.hm-r .tile span{display:none}
+#bQuest.hot::after{content:'';position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:#d42a2a;box-shadow:0 0 6px #d42a2a}
+#bQuest div{display:flex;align-items:center;gap:2px;font-size:10px}
+.hm-bot{position:absolute;left:0;right:0;bottom:0;height:230px;z-index:4;pointer-events:none}
+.hm-bars{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:46px;gap:8px 106px;padding:0 8px;pointer-events:auto}
+.hm-bars .btn.tile{max-width:none!important;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:3px;min-height:46px;height:46px;width:100%;padding:0 16px;background:linear-gradient(90deg,#24170df0,#0e0805f0);border:1px solid #8a6a3a;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 100%,14px 100%)}
+.hm-bars .btn.tile:nth-child(2n){flex-direction:row-reverse;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.hm-bars .tile b{font-size:11px;white-space:nowrap;letter-spacing:-.03em}.hm-bars .tile>div{min-width:0}.hm-bars .medal{width:18px;height:18px;flex:none}.hm-bars .medal .ic{width:17px;height:17px}.hm-bars .tile span{display:none}
+.hm-go{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);pointer-events:auto}
+.hm-go .btn.go{width:124px;height:112px;min-height:112px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;background:radial-gradient(#7a1a12,#2a0606 75%);border:2px solid #d4553a;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);animation:hmglow 2.6s ease-in-out infinite}
+.hm-go .go b{font-size:16px;color:#fff3df}.hm-go .go span{display:block;font-size:10px;color:#e8c0b0}.hm-go .go .medal{width:30px;height:30px}.hm-go .go .ic{width:26px;height:26px}
+@keyframes hmglow{50%{filter:drop-shadow(0 0 14px #ff3b1aaa)}}
+#town .btn[disabled]{opacity:.38}
+.hm-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hm-pick .btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px}.hm-pick .por{width:56px;height:56px;border:1px solid #6a4e2a}.hm-pick span{color:#ff8fb8;font-size:11px}
 /* ===================== PORTRAIT BATTLE (steps 1-2) ===================== */
 #pillar{position:fixed;inset:-40px;z-index:0;background:#000 center/cover no-repeat;filter:blur(18px) brightness(.3) saturate(.8)}
 #app{z-index:1;box-shadow:0 0 70px #000}
@@ -758,21 +787,11 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
   </section>
 
   <section id="town" class="scr">
-    <div class="bg"></div>
-    <div class="top">
-      <h2 class="t-title">ค่ายลุงต้น</h2><span class="sp"></span>
-      <span class="chip t-chip">สัปดาห์ <b id="tWeek">1</b></span>
-      <span class="chip t-chip" id="tGoldC"></span><button class="btn t-chip q-btn" id="bQuest">เควส <b id="qN"></b></button><span id="tTools"></span>
-    </div>
-    <div class="tmain">
-      <div class="bld scroll" id="tBld"></div>
-      <div class="rpanel frame">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
-          <h3 style="font-size:14px">ทีมในค่าย <span class="dim" id="tCount"></span></h3><span class="dim" style="font-size:11px">แตะเพื่อดูรายละเอียด</span>
-        </div>
-        <div class="rgrid scroll" id="tRoster" style="flex:1;min-height:0"></div>
-      </div>
-    </div>
+    <div class="hm-pic" id="hmPic"><img id="hmImg" alt=""></div><div class="hm-sh"></div>
+    <div class="hm-top"><span class="chip t-chip">สัปดาห์ <b id="tWeek">1</b></span><span class="chip t-chip" id="tGoldC"></span><span class="sp"></span><span id="tTools"></span></div>
+    <button class="hm-chip" id="hmChip"><i class="por" id="hmPor"></i><span><b id="hmName"></b><span id="hmHearts"></span><em>แตะเพื่อเปลี่ยนคน ⇄</em></span></button>
+    <div class="hm-r" id="tBldR"><button class="btn tile" id="bQuest"><i class="medal"></i><div><b>เควส</b> <b id="qN"></b></div></button></div>
+    <div class="hm-bot"><div class="hm-bars" id="tBldB"></div><div class="hm-go" id="tBldC"></div></div>
   </section>
 
   <section id="explore" class="scr">
@@ -1393,6 +1412,7 @@ async function townStory() {
 /* ========================= TOWN ========================= */
 const BLD = [
   { id: 'bEmbark', ic: 'swords', n: 'ออกสำรวจ', d: 'เลือก 3 คน ลงสู่ใต้หอ', go: true },
+  { id: 'bTeam', ic: 'banner', n: 'ทีม', d: 'ทุกคนในค่าย' },
   { id: 'bShop', ic: 'pouch', n: 'ร้านเสบียง', d: 'ซื้อของเก็บไว้ในค่าย' },
   { id: 'bOnsen', hint: 'มีไอน้ำลอยมาจากหลังค่าย...', ic: 'steam', n: 'ออนเซ็น', d: 'คลายความหลงลืม · พัก 1 รอบ', req: 1 },
   { id: 'bTailor', hint: 'ห้องของลุงต้นยังลงกลอนอยู่', ic: 'needle', n: 'ร้านตัดเสื้อ', d: 'ซ่อมเสื้อผ้า · ผ้าเหนียว', req: 1 },
@@ -1403,17 +1423,52 @@ const BLD = [
   { id: 'bHelp', ic: 'book', n: 'วิธีเล่น', d: 'กฎของหอ' },
   { id: 'bMenu', ic: 'menu', n: 'เมนู', d: 'สุสาน · เต็มจอ · ลบเซฟ' },
 ];
-$('#tBld').innerHTML = BLD.filter(b => !['bHelp', 'bMenu'].includes(b.id)).map(b => `<button class="btn ${b.go ? 'go' : 'tile'}" id="${b.id}"><i class="medal">${I(b.ic)}</i><div><b>${b.n}</b><span>${b.d}</span></div></button>`).join('');
+const HM_GRP = { bShop: 'R', bGate: 'R', bGallery: 'R', bOnsen: 'R', bTeam: 'B', bBonds: 'B', bGym: 'B', bTailor: 'B', bEmbark: 'C' }, HM_ORD = ['bTeam', 'bBonds', 'bGym', 'bTailor'];
+BLD.filter(b => HM_GRP[b.id]).sort((a, b) => HM_ORD.indexOf(a.id) - HM_ORD.indexOf(b.id)).forEach(b => $('#tBld' + HM_GRP[b.id]).insertAdjacentHTML('beforeend', `<button class="btn ${b.go ? 'go' : 'tile'}" id="${b.id}"><i class="medal">${I(b.ic)}</i><div><b>${b.n}</b><span>${b.d}</span></div></button>`));
+$('#bQuest .medal').innerHTML = I('ask');
 $('#tTools').innerHTML = BLD.filter(b => ['bHelp', 'bMenu'].includes(b.id)).map(b => `<button class="btn t-tool" id="${b.id}" title="${b.n}">${I(b.ic)}<em>${b.n}</em><span hidden></span></button>`).join('');
 const UNL = { bOnsen: f => f.tigerHome, bTailor: f => f.tailor, bGym: f => f.gate, bGate: f => f.gate, bBonds: f => f.bonds, bGallery: f => f.bonds };
+/* ---- home screen: a full-screen painting of the home hero, tiles at the thumb ---- */
+const HOME = {   // [file, posY%, posX%]; stage 0 first. Only files that already carry mosaic + SECRET when the crotch is bare
+  ben: [['ben_s1'], ['ben_s3'], ['ben_s4'], ['ben_s5'], ['ben_s6'], ['ben_s7']].map(x => [x[0], 0, 50]),
+  tiger: ['tiger_A', 'tiger_A1', 'tiger_B', 'tiger_C'].map(f => ['pcard/' + f + '.webp', 70, 50, 'contain']),   // his new painted set: cut-outs that sit on the dark backdrop
+  jay: [['jay_a1'], ['jay_a3'], ['jay_b4'], ['jay_a5'], ['jay_a7']].map(x => [x[0], 0, 50]),
+  dave: [['dave_s1'], ['dave_s2'], ['dave_s3'], ['dave_s4'], ['dave_s5'], ['dave_s6']].map(x => [x[0], 0, 50]),
+  ming: [['ming_2', 0, 50], ['ming_3', 0, 50], ['ming_5', 0, 50], ['ming_6', 0, 50], ['ming_8', 0, 35]],
+  singh: [['singh_3'], ['singh_4'], ['singh_5'], ['singh_6'], ['singh_7']].map(x => [x[0], 0, 50]),
+};
+const HM = { stage: 0 };   // cosmetic state of this visit only; nothing here is saved
+function homeHero() {
+  const hs = S.roster.filter(h => HOME[h.id]); if (!hs.length) return null;
+  return hs.find(h => h.uid === S.homeHero) || hs.slice().sort((a, b) => (b.love || 0) - (a.love || 0))[0];
+}
+function homeShow(h, st) {
+  const L = HOME[h.id], [f, py, px, fit] = L[Math.min(st, L.length - 1)], im = $('#hmImg');
+  im.style.objectFit = fit || 'cover'; im.style.objectPosition = `${px}% ${py}%`; im.src = f.includes('/') ? `../art/${f}` : `../art/paint/${f}.webp`;
+}
+function renderHome() {
+  const h = homeHero(); HM.uid = h && h.uid; HM.stage = 0;
+  $('#hmChip').style.display = h ? '' : 'none'; $('#hmPic').style.display = h ? '' : 'none';
+  if (!h) return;
+  homeShow(h, 0);
+  $('#hmPor').style.cssText = portrait(h.id, h.cloth, h.clothMax, 38); $('#hmName').textContent = h.name;
+  $('#hmHearts').textContent = ' ' + '♥'.repeat(Math.max(1, Math.min(5, Math.ceil((h.love || 0) / 2)))) + '♡'.repeat(5 - Math.max(1, Math.min(5, Math.ceil((h.love || 0) / 2))));
+}
+function openTeam() {
+  modal(`<h3>ทีมในค่าย <span class="dim" style="font-size:12px">(${S.roster.length}/${ROSTER_MAX}) · แตะเพื่อดูรายละเอียด</span></h3><div class="body"><div class="rgrid" id="tRoster">${S.roster.map(h => heroCard(h)).join('') || '<p class="dim">ไม่มีใครเหลือในค่าย... รับคนใหม่ที่ประตูมิติ</p>'}</div></div><div class="row"><button class="btn" data-close>ปิด</button></div>`,
+    b => b.querySelectorAll('.hcard').forEach(el => el.onclick = () => heroSheet(S.roster.find(h => h.uid === el.dataset.u))));
+}
+function pickHome() {
+  const hs = S.roster.filter(h => HOME[h.id]);
+  modal(`<h3>ใครอยู่หน้าบ้าน</h3><div class="body"><div class="hm-pick">${hs.map(h => `<button class="btn" data-u="${h.uid}"><i class="por" style="${portrait(h.id, h.cloth, h.clothMax, 56)}"></i><b>${h.name}</b><span>${'♥'.repeat(Math.min(5, Math.ceil((h.love || 0) / 2)))}</span></button>`).join('')}</div></div><div class="row"><button class="btn" data-close>ปิด</button></div>`,
+    b => b.querySelectorAll('[data-u]').forEach(x => x.onclick = () => { S.homeHero = x.dataset.u; save(); closeModal(); renderHome(); }));
+}
 function renderTown() {
   show('town');
   const prog = S.prog || 0, f = S.flags || {};
   BLD.forEach(b => { const el = $('#' + b.id), lock = UNL[b.id] && !UNL[b.id](f) && !(b.id === 'bGate' && !S.roster.length); el.disabled = lock; el.querySelector('span').textContent = lock ? b.hint : b.d; });
   $('#tWeek').textContent = S.week; $('#tGoldC').innerHTML = gold(S.gold); questBadge();
-  $('#tCount').textContent = `(${S.roster.length}/${ROSTER_MAX})`;
-  $('#tRoster').innerHTML = S.roster.map(h => heroCard(h)).join('') || '<p class="dim">ไม่มีใครเหลือในค่าย... รับคนใหม่ที่ประตูมิติ</p>';
-  $('#tRoster').querySelectorAll('.hcard').forEach(el => el.onclick = () => heroSheet(S.roster.find(h => h.uid === el.dataset.u)));
+  renderHome();
   S.seenHelp = true;
   if (!prog) tipLater('town0');
   if (S.pendingStory) { S.pendingStory = false; townStory(); }
@@ -1482,6 +1537,7 @@ function openQuests() {
     }));
 }
 $('#bQuest').onclick = openQuests;
+$('#bTeam').onclick = openTeam; $('#hmChip').onclick = pickHome;
 const cardK = id => { const f = FOOT[id] || [4, 176]; return clamp(166 / (f[1] - f[0]), 1, 1.28).toFixed(3); };   // small-canvas sprites (Dave) are enlarged so every card figure is about the same height
 function heroCard(h, extra = '') {
   const busy = h.busy === S.week; seeSpr(h.id, sprKey(h.cloth, h.clothMax));
