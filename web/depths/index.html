@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Trirong:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-/* Monochrome + blood. Landscape-first: on a portrait phone the whole app is rotated 90°. */
+/* Monochrome + blood. Portrait-first; wide screens show the app pillarboxed over a blurred copy of the scene. */
 :root{
   --bg:#050505; --p1:#0f0f0f; --p2:#161616; --line:#2c2a27; --line2:#4a4640;
   --ink:#d9d3c5; --bone:#ece6d6; --dim:#8b857a; --mute:#57534c;
@@ -587,9 +587,106 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes qhot{50%{box-shadow:0 0 14px #e8c27a88}}
 .qrow{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);background:#0008;border-left:3px solid #555}
 .qrow.ok{border-left-color:#e8c27a;background:linear-gradient(90deg,#e8c27a1a,transparent 60%)}.qrow .qt{flex:1;font-size:13px;line-height:1.4}.qrow .btn{flex:none;min-width:84px}
+
+/* ===================== PORTRAIT BATTLE (steps 1-2) ===================== */
+#pillar{position:fixed;inset:-40px;z-index:0;background:#000 center/cover no-repeat;filter:blur(18px) brightness(.3) saturate(.8)}
+#app{z-index:1;box-shadow:0 0 70px #000}
+#battle.on{display:block}
+#battle .stage{position:absolute;inset:0;flex:none}
+#battle .stage .bgl.paint{background-position:50% 40%}
+#battle .stage .floor{height:30%}
+#battle .hud{display:contents}
+#battle .hp-panel{display:none}
+#battle .stopbar{top:12px;left:10px;right:10px;z-index:9}
+#battle .stopbar .chip{background:#000c;border:1px solid var(--line2);padding:4px 8px;font-size:12px;color:var(--bone);white-space:nowrap}
+#battle .ib{pointer-events:auto;width:36px;height:36px;display:grid;place-items:center;background:linear-gradient(#1b1917,#0b0908);border:1px solid var(--line2);color:var(--bone);font:600 15px var(--bd);box-shadow:inset 0 0 10px #ffffff0d;cursor:pointer}
+#battle .order{position:absolute;left:0;top:44px;background:none;border:0;padding:0}
+#battle .order i{width:26px;height:26px}#battle .order i.now{width:32px;height:32px}
+#battle .tban{position:absolute;left:50%;top:98px;width:min(300px,calc(100% - 24px));transform:translateX(-50%);z-index:9;background:linear-gradient(90deg,#000e,#120303e6);border:1px solid #6d1515;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);padding:5px 10px 7px;pointer-events:none}
+.tban .r1{display:flex;align-items:baseline;gap:6px}
+.tban h3{font:400 15px var(--hd);color:var(--bone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tban .rk{font:700 10px var(--bd);color:#000;background:var(--bone);padding:0 4px;flex:none}
+.tban .hpn{margin-left:auto;font:700 12px var(--bd);color:var(--bone);flex:none}
+.tban .hp{position:relative;height:9px;background:#3a3430;outline:1px solid #000;margin-top:4px}
+.tban .hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ff5a4a,#c01818);transition:width .35s}
+.tban .hp b{position:absolute;inset:0 auto 0 0;background:#ffe08a;transition:width .9s .25s}
+.tban .r2{display:flex;gap:8px;margin-top:4px;font-size:11px;color:var(--dim);align-items:center;min-height:16px}
+.tban .pips{display:flex;gap:2px}.tban .pips i{width:12px;height:6px;border:1px solid var(--bone);transform:skewX(-20deg)}.tban .pips i.f{background:var(--bone)}
+.tban .tags{display:flex;gap:4px;margin-left:auto}.tban .tag{font-size:10px;padding:0 4px;border:1px solid}
+.tban .tag.r{color:#e44;border-color:#6d1515}.tban .tag.p{color:#a99bd8;border-color:#4b3f78}
+/* enemy turntable */
+#battle .side.e{position:absolute;left:0;right:0;top:170px;bottom:352px;display:block;z-index:3}
+#battle .u.e{position:absolute;left:50%;bottom:0;width:var(--enW);margin:0;translate:-50% 0;scale:1;transform-origin:50% 100%;z-index:3;
+  transition:translate .5s cubic-bezier(.3,.8,.3,1),scale .5s cubic-bezier(.3,.8,.3,1),filter .5s,opacity .3s,transform .3s}
+#battle .u.e[data-p="0"]{z-index:3;pointer-events:none}
+#battle .u.e[data-p="0"] .body::after{content:"";position:absolute;left:20%;right:20%;top:0;bottom:0;pointer-events:auto}
+#battle .u.e[data-p="1"]{translate:calc(-50% - var(--enW) * .56) -42px;scale:.6;filter:brightness(.45) blur(.5px);z-index:1}
+#battle .u.e[data-p="2"]{translate:calc(-50% + var(--enW) * .56) -42px;scale:.6;filter:brightness(.45) blur(.5px);z-index:1}
+#battle .u.e[data-p="3"],#battle .u.e[data-p="4"]{translate:-50% -84px;scale:.45;filter:brightness(.35);z-index:0}
+#battle .u.e.big{width:calc(var(--enW) * 1.3)}#battle .u.e.big .body{width:100%}
+#battle .u.e[data-p="0"] .bars{display:none}
+#battle .u.e .bars{width:62%}
+#battle .u.e .mk{left:0;right:0;bottom:-16px;height:34px;border:2px solid var(--blood2);background:none!important;box-shadow:0 0 14px #d42a2a99,inset 0 0 14px #d42a2a66}
+#battle .u.e.act .mk{opacity:1;border-color:var(--bone);box-shadow:0 0 14px #ece6d655}
+#battle .u.e.tg .mk{opacity:1;animation:pulse .7s infinite alternate}
+#battle .u.e.tg::before,#battle .u.e.act::after{display:none}
+#battle .u.lunge.e{transform:translateY(34px) scale(1.06)}
+.stage.focus .u.e[data-p="0"]{filter:none}
+/* hero cards */
+#battle .side.h{position:absolute;left:6px;right:6px;bottom:14px;top:auto;height:214px;display:flex;flex-direction:row-reverse;gap:6px;align-items:flex-end;z-index:7}
+#battle .u.h{flex:1 1 0;min-width:0;width:auto;margin:0;height:196px;display:block;translate:0 0;transition:height .3s,translate .3s,transform .3s,opacity .3s,filter .3s}
+#battle .u.h.act{height:214px;translate:0 -6px;z-index:20!important}
+#battle .u.h .cfr{position:absolute;inset:0;background:#0c0b0a;border:1px solid var(--line2);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+#battle .u.h.act .cfr{border-color:var(--bone);box-shadow:inset 0 0 0 1px #000}
+#battle .u.h.act::before{content:"";position:absolute;inset:-3px;border:1px solid var(--blood2);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);box-shadow:0 0 18px #d42a2a88;pointer-events:none;border-top-color:var(--blood2);top:-3px;left:-3px;width:auto;height:auto;transform:none;animation:none;margin:0}
+#battle .u.h .bw{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+#battle .u.h.act .bw{overflow:visible;clip-path:inset(-60px -10px 0 -10px);-webkit-mask:linear-gradient(#000 78%,transparent 99%);mask:linear-gradient(#000 78%,transparent 99%)}
+#battle .u.h .body{position:absolute;width:210%;left:-55%;top:-8px;aspect-ratio:128/180;transition:top .3s}
+#battle .u.h.act .body{top:-34px}
+#battle .u.h .cinfo{position:absolute;left:6px;right:6px;bottom:6px;z-index:5}
+#battle .u.h .cinfo::before{content:"";position:absolute;left:-6px;right:-6px;bottom:-6px;top:-34px;background:linear-gradient(transparent,#000e 48%);z-index:-1;pointer-events:none}
+#battle .u.h .nm{display:flex;align-items:baseline;justify-content:space-between;font:400 14px var(--hd);color:var(--bone);text-shadow:0 1px 3px #000;white-space:nowrap}
+#battle .u.h .nm b{font-weight:400;overflow:hidden;text-overflow:ellipsis}
+#battle .u.h .nm small{font:11px var(--bd);color:var(--dim);flex:none}
+#battle .u.h .bars{width:100%;margin:2px 0 0}
+#battle .u.h .hp{height:10px;box-shadow:none}
+#battle .u.h .fd{height:4px;margin-top:3px}
+#battle .u.h .row2{display:flex;justify-content:space-between;align-items:center;margin-top:3px}
+#battle .u.h .cp{display:flex;gap:2px}#battle .u.h .cp i{width:11px;height:5px;border:1px solid var(--bone);transform:skewX(-20deg)}#battle .u.h .cp i.f{background:var(--bone)}
+#battle .u.h .fdn{font-size:10px;color:var(--fade)}
+#battle .u.h .crk{position:absolute;top:0;left:0;z-index:6;font:700 11px var(--bd);font-style:normal;color:#000;background:var(--bone);padding:1px 6px}
+#battle .u.h .crl{position:absolute;top:2px;right:5px;z-index:6;font:10px var(--bd);font-style:normal;color:var(--bone);text-shadow:0 1px 2px #000,0 0 3px #000}
+#battle .u.h .st{top:22px;right:4px;left:auto;flex-direction:column;align-items:flex-end;gap:2px;z-index:6;justify-content:flex-start}
+#battle .u.h .st .ic{width:16px;height:16px;background:#000b;padding:1px}
+#battle .u.h .mk{display:none}
+#battle .u.h.act::after{content:"ตาของเขา";position:absolute;top:-9px;left:50%;width:auto;height:auto;border:1px solid var(--blood2);background:var(--blood);color:#fff;font:400 11px var(--hd);padding:1px 8px;white-space:nowrap;transform:translateX(-50%);z-index:30}
+#battle .u.h.tga::before{display:none}
+#battle .u.h.tga .cfr{border-color:var(--heal);box-shadow:0 0 14px #7fae8a99}
+#battle .u.h.dd .cfr{filter:grayscale(.8) brightness(.6)}
+#battle .u.lunge.h{transform:translateY(-30px) scale(1.05)}
+#battle .u.h .bub{bottom:calc(100% + 4px)}
+/* skills */
+#battle .skp{position:absolute;left:8px;right:8px;bottom:264px;height:64px;padding:0;border:0;outline:0;background:none;box-shadow:none;z-index:8;display:block;overflow:visible}
+#battle .tiles{height:64px;gap:5px}
+#battle .tile{max-width:none;min-height:0}
+#battle .tile em{font-size:10.5px}
+#battle .tile .ic{width:24px;height:24px}
+#battle .tile.sm{flex:.62}
+#battle .tile.more b{font-size:20px;line-height:1;color:var(--bone)}
+#battle .tile.on{border-color:var(--blood2);background:linear-gradient(#4a0c0c,#170404);box-shadow:0 0 12px #d42a2a66}
+#battle .skinfo{position:absolute;left:0;right:0;top:100%;margin-top:4px;height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+#battle .bmore{display:none;position:absolute;right:8px;bottom:334px;width:150px;flex-direction:column;gap:5px;z-index:40;padding:6px;background:#0b0a09f2;border:1px solid var(--line2)}
+#battle .bmore.on{display:flex}
+#battle .bmore .btn{width:100%;min-height:38px}
+/* history drawer */
+#battle .logp{position:absolute;left:8px;right:8px;top:56px;max-height:46%;z-index:35;display:none;padding:8px 10px;background:#0b0a09f5}
+#battle.logopen .logp{display:flex}
+#battle .logp .lg{overflow-y:auto;font-size:12px;max-height:100%}
+#battle .logp .lg>div{padding:2px 0;border-bottom:1px solid #ffffff10}
 </style>
 </head>
 <body>
+<div id="pillar"></div>
 <div id="app">
 
   <section id="title" class="scr on">
@@ -642,16 +739,18 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
   <section id="battle" class="scr">
     <div class="stage" id="bStage">
       <div class="bgl" id="bBg"></div><div class="floor"></div><div class="shade"></div>
-      <div class="stopbar"><span class="chip" id="bRound">รอบ 1</span><span class="sp"></span><div class="order" id="bOrder"></div><span class="sp"></span><span class="light chip"><span id="bLightI"></span><div class="lb" style="width:70px"><i id="bLight"></i></div></span></div>
-      <div class="side h" id="hSide"></div>
+      <div class="stopbar"><span class="chip" id="bRound">รอบ 1</span><span class="light chip"><span id="bLightI"></span><div class="lb" style="width:58px"><i id="bLight"></i></div></span><span class="sp"></span><button class="ib" id="bMenuBtn" aria-label="ประวัติ">☰</button><div class="order" id="bOrder"></div></div>
+      <div class="tban" id="bBan"></div>
       <div class="side e" id="eSide"></div>
+      <div class="side h" id="hSide"></div>
       <div id="bFxBack"></div><div id="bFx"></div>
       <div class="redflash" id="rflash"></div>
     </div>
     <div class="hud">
       <div class="frame hp-panel" id="hPanel"></div>
       <div class="frame skp"><div class="tiles" id="bTiles"></div><div class="skinfo" id="skinfo"></div></div>
-      <div class="frame logp"><div class="lg" id="blog"></div><div class="act"><button class="btn" id="bItem"></button><button class="btn" id="bFlee"></button></div></div>
+      <div class="frame logp"><div class="lg" id="blog"></div></div>
+      <div class="bmore" id="bMore"><button class="btn" data-x="move"></button><button class="btn" data-x="pass"></button><button class="btn" id="bItem"></button><button class="btn" id="bFlee"></button></div>
     </div>
   </section>
 
@@ -797,20 +896,19 @@ function musicForScreen() {
   music(id === 'battle' ? 'battle' : id === 'explore' ? 'dungeon' : 'camp');
 }
 
-/* ---------------- layout: landscape always ---------------- */
+/* ---------------- layout: portrait, pillarboxed on wide screens ---------------- */
 function fit() {
-  const w = innerWidth, h = innerHeight, rot = h > w, app = $('#app');
-  const W = rot ? h : w, H = rot ? w : h;
-  const cw = Math.min(W, 1100), ch = Math.min(H, 640);
+  const w = innerWidth, h = innerHeight, app = $('#app');
+  const ch = Math.min(h, 1000), cw = Math.min(w, 480, Math.round(ch * .62));
   app.style.width = cw + 'px'; app.style.height = ch + 'px';
-  if (rot) app.style.transform = `translate(${w - (H - ch) / 2}px,${(W - cw) / 2}px) rotate(90deg)`;
-  else app.style.transform = `translate(${(W - cw) / 2}px,${(H - ch) / 2}px)`;
-  const hud = ch < 400 ? 112 : 128, stageH = ch - hud;
-  const uw = Math.floor(Math.min((cw / 2 - 20) / 2.6, (stageH * .74 - 30) * 128 / 180));
-  app.style.setProperty('--hud', hud + 'px'); app.style.setProperty('--uw', uw + 'px');
+  app.style.transform = `translate(${Math.round((w - cw) / 2)}px,${Math.round((h - ch) / 2)}px)`;
+  const ringH = Math.max(150, ch - 170 - 352), enW = Math.floor(Math.min(cw * .58, ringH * 128 / 180 * .96));
+  const st = app.style;
+  st.setProperty('--W', cw + 'px'); st.setProperty('--H', ch + 'px'); st.setProperty('--hud', '0px');
+  st.setProperty('--uw', Math.floor(cw * .26) + 'px'); st.setProperty('--enW', enW + 'px'); st.setProperty('--ringH', ringH + 'px');
 }
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); fit();
-function goFull() { try { const d = document.documentElement; if (!d.requestFullscreen || document.fullscreenElement) return; d.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}).finally(() => setTimeout(fit, 300)); } catch (e) {} }
+function goFull() { try { const d = document.documentElement; if (!d.requestFullscreen || document.fullscreenElement) return; d.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait')).catch(() => {}).finally(() => setTimeout(fit, 300)); } catch (e) {} }
 
 /* ---------------- classes & skills (3 ranks) ---------------- */
 const CLS = {
@@ -1109,7 +1207,8 @@ function rollRecruits() {
 }
 
 /* ---------------- UI helpers ---------------- */
-function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); $('#app').dataset.scr = id; musicForScreen(); }
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); $('#app').dataset.scr = id; musicForScreen(); pillar(id); }
+function pillar(id) { const el = $('#pillar'); if (!el) return; const b = id === 'battle' ? $('#bBg') : id === 'explore' ? $('#xBg') : null; const bi = b && b.style.backgroundImage; el.style.backgroundImage = bi || 'url(../art/bg/camp.png)'; }
 function modal(html, onBind) {
   const m = $('#modal'), b = m.querySelector('.box'); b.innerHTML = html; m.classList.add('on');
   b.querySelectorAll('[data-close]').forEach(x => x.onclick = closeModal);
@@ -2723,7 +2822,7 @@ function vfxInit() {
   VF.cx.imageSmoothingEnabled = false; VF.floor.imageSmoothingEnabled = false;
   if (!VF.run) { VF.run = true; requestAnimationFrame(vfxLoop); }
 }
-const vp = u => { const p = anchorOf(u, 'chest'); return { x: p.x / PX, y: p.y / PX, w: (unitEl(u) ? unitEl(u).offsetWidth : 100) / PX }; };
+const vp = u => { const p = anchorOf(u, 'chest'); return { x: p.x / PX, y: p.y / PX, w: p.bw / .72 / PX }; };
 const floorY = () => VF.h * .95 - 2;
 function add(p) { p.age = 0; VF.parts.push(p); return p; }
 function pal(c, t) { return c[Math.min(c.length - 1, Math.floor(t * c.length))]; }
@@ -2813,8 +2912,10 @@ Object.keys(VFXM).forEach(k => { const im = new Image(); im.src = `../art/vfx/${
 function anchorOf(u, part = 'chest') {
   const el = unitEl(u), body = el && el.querySelector('.body'), st = $('#bStage');
   if (!body) return { x: 0, y: 0, bw: 100, bh: 150 };
-  let x0 = 0, y0 = 0, n = body; while (n && n !== st) { x0 += n.offsetLeft; y0 += n.offsetTop; n = n.offsetParent; }
-  const bw = body.offsetWidth, bh = body.offsetHeight, rg = regOf(u.id, u._key || 'A') || {}, [top, bot] = FOOT[u.id] || [4, 176];
+  // measured from the live rect so slot scaling, lunges and the camera zoom of the stage are all included
+  const sr = st.getBoundingClientRect(), br = body.getBoundingClientRect(), ks = sr.width / st.offsetWidth || 1;
+  const x0 = (br.left - sr.left) / ks, y0 = (br.top - sr.top) / ks;
+  const bw = br.width / ks, bh = br.height / ks, rg = regOf(u.id, u._key || 'A') || {}, [top, bot] = FOOT[u.id] || [4, 176];
   const sc = clamp(166 / (bot - top), 1, 1.28), ox = bw / 2, oy = bot / 180 * bh, ty = (179 - bot) / 180 * bh;
   const pt = (sx, sy) => { let x = ox + (sx / 128 * bw - ox) * sc, y = oy + ty + (sy / 180 * bh - oy) * sc; if (u.side === 'e') x = bw - x; return { x: x0 + x, y: y0 + y }; };
   const c = part === 'head' ? (rg.head || [64, top + 16]) : part === 'crotch' ? (rg.crotch || [64, top + (bot - top) * .56]) : part === 'feet' ? [64, bot] : part === 'top' ? [64, top]
@@ -3265,8 +3366,11 @@ function buildBattleDOM() {
     const box = side === 'h' ? $('#hSide') : $('#eSide'); box.innerHTML = '';
     B.units.filter(u => u.side === side).forEach(u => {
       const d = document.createElement('div'); d.className = 'u ' + side; d.id = 'U' + u.uid;
-      d.innerHTML = `<div class="mk"></div><div class="st"></div><div class="body"><div class="flip">${spriteHTML(u.id, sprKey(u.cloth, u.clothMax))}</div></div><span class="cl"></span>
-        <div class="bars"><div class="hp"><b></b><i></i><s></s></div><div class="fd"><i></i></div></div>`;
+      const spr = spriteHTML(u.id, sprKey(u.cloth, u.clothMax)), bars = '<div class="bars"><div class="hp"><b></b><i></i><s></s></div><div class="fd"><i></i></div></div>';
+      d.innerHTML = side === 'h'
+        ? `<div class="cfr"></div><div class="mk"></div><div class="bw"><div class="body"><div class="flip">${spr}</div></div></div><span class="cl"></span><i class="crk"></i><i class="crl"></i><div class="st"></div>
+          <div class="cinfo"><div class="nm"><b></b><small></small></div>${bars}<div class="row2"><span class="cp"></span><small class="fdn"></small></div></div>`
+        : `<div class="mk"></div><div class="st"></div><div class="body"><div class="flip">${spr}</div></div><span class="cl"></span>${bars}`;
       d.onclick = () => onUnitTap(u);
       box.appendChild(d); jigBind(u.uid, d, u.id); u._key = sprKey(u.cloth, u.clothMax);
     });
@@ -3286,14 +3390,20 @@ function renderUnits() {
     const al = line(side);
     B.units.filter(u => u.side === side).forEach(u => {
       const el = unitEl(u); if (!el) return;
-      if (!u.dead) { el.style.order = al.indexOf(u); el.style.zIndex = 10 + al.indexOf(u); }   // back ranks drawn over: their guns, bows and axes point forward across the man in front
+      if (!u.dead) { el.style.order = al.indexOf(u); if (side === 'h') el.style.zIndex = 10 + al.indexOf(u); }   // back ranks drawn over: their guns, bows and axes point forward across the man in front
       el.classList.toggle('corpse', !!u.corpse); if (u.corpse && !el.querySelector('.grave')) el.querySelector('.body').insertAdjacentHTML('beforebegin', '<div class="grave"></div>'); el.classList.toggle('big', sizeOf(u) > 1);
       el.classList.toggle('dd', !!u.dd);
       el.classList.toggle('act', B.active === u);
       setSprite(u); seeSpr(u.id, u._key);
       const w = (u.hp / u.hpMax * 100) + '%';
       el.querySelector('.hp i').style.width = w; el.querySelector('.hp b').style.width = w; el.querySelector('.hp s').textContent = Math.max(0, Math.ceil(u.hp));
-      if (side === 'h') el.querySelector('.fd i').style.width = (u.ref.fade / 2) + '%';
+      if (side === 'h') {
+        el.querySelector('.fd i').style.width = (u.ref.fade / 2) + '%';
+        el.querySelector('.nm b').textContent = u.name; el.querySelector('.nm small').textContent = 'Lv' + u.ref.lvl;
+        el.querySelector('.crk').textContent = al.indexOf(u) + 1; el.querySelector('.crl').textContent = (CLS[u.tribe] || {}).n || '';
+        el.querySelector('.cp').innerHTML = Array.from({ length: u.clothMax }, (_, i) => `<i class="${i < u.cloth ? 'f' : ''}"></i>`).join('');
+        el.querySelector('.fdn').textContent = 'หลง ' + Math.round(u.ref.fade);
+      }
       el.querySelector('.cl').textContent = 'BARE'; el.querySelector('.cl').style.display = u.cloth ? 'none' : '';
       const fx = [];
       if (!u.cloth && !u.corpse) fx.push(I('flex'));
@@ -3304,11 +3414,22 @@ function renderUnits() {
       el.querySelector('.st').innerHTML = fx.join('');
     });
   });
+  { const ring = line('e'), f = frontE(), fi = Math.max(0, ring.indexOf(f)); ring.forEach((u, i) => { const el = unitEl(u); if (el) el.dataset.p = (i - fi + ring.length) % ring.length; }); renderBanner(); }
   $('#bRound').textContent = 'รอบ ' + B.round + (B.stars ? ' · ภัย ' + '★'.repeat(B.stars) : '');
   const q = (B.order || []).slice(B.oi || 0).filter(u => !u.dead && !u.corpse);
   $('#bOrder').innerHTML = q.map((u, i) => `<i class="${u.side}${i === 0 ? ' now' : ''}" style="${portrait(u.id, u.cloth, u.clothMax, 26)}${u.side === 'e' ? ';transform:scaleX(-1)' : ''}"></i>`).join('') + '<span class="dim" style="font-size:10px;margin-left:4px">ถัดไป ›</span>';
   $('#bLightI').innerHTML = I('torch'); $('#bLight').style.width = RUN.light + '%';
   renderHPanel();
+}
+const frontE = () => { const l = alive('e'); let f = l.find(x => x.uid === B.front); if (!f) { f = l[0]; if (f) B.front = f.uid; } return f; };
+function setFront(u) { if (!u || u.side !== 'e' || u.corpse || u.dead || B.front === u.uid) return; B.front = u.uid; renderUnits(); }
+function renderBanner() {
+  const el = $('#bBan'), f = frontE(); if (!f) { el.style.display = 'none'; return; } el.style.display = '';
+  const tags = [], bl = hasFx(f, 'bleed'); if (bl) tags.push(['ติดเลือด ' + bl.t, 'r']); if (hasFx(f, 'mark')) tags.push(['หมายหัว', 'p']); if (hasFx(f, 'stun')) tags.push(['มึน', 'p']); if (f.thrall || f.remember) tags.push(['ถูกสะกด', 'p']); if (f.captain) tags.push(['หัวหน้า', 'r']);
+  const w = Math.max(0, f.hp / f.hpMax * 100);
+  el.innerHTML = `<div class="r1"><span class="rk">แถว ${rankOf(f)}</span><h3>${f.name}</h3><span class="hpn">${Math.max(0, Math.ceil(f.hp))}/${f.hpMax}</span></div>
+    <div class="hp"><b style="width:${w}%"></b><i style="width:${w}%"></i></div>
+    <div class="r2"><span>ผ้า</span><span class="pips">${Array.from({ length: f.clothMax }, (_, i) => `<i class="${i < f.cloth ? 'f' : ''}"></i>`).join('') || '<em>-</em>'}</span><span class="tags">${tags.map(t => `<span class="tag ${t[1]}">${t[0]}</span>`).join('')}</span></div>`;
 }
 function renderHPanel() {
   const u = B.focusH && !B.focusH.dead ? B.focusH : alive('h')[0]; if (!u) return;
@@ -3356,10 +3477,13 @@ function bark(u, kind, force) {
 function floater(u, txt, color, cls = '') {
   const el = unitEl(u); if (!el) return;
   const f = document.createElement('div'); f.className = 'flt ' + cls; f.textContent = txt; if (color) f.style.color = color;
-  f.style.top = (22 + el.querySelectorAll('.flt').length * 13) + '%';
+  f.style.top = u.side === 'h' ? (6 + el.querySelectorAll('.flt').length * 15) + 'px' : (22 + el.querySelectorAll('.flt').length * 13) + '%';
   el.appendChild(f); setTimeout(() => f.remove(), 1300);
 }
-function log(html) { B.logs.push(html); if (B.logs.length > 4) B.logs.shift(); $('#blog').innerHTML = B.logs.map((l, i) => `<div style="opacity:${.4 + .6 * (i + 1) / B.logs.length}">${l}</div>`).join(''); }
+function log(html) { B.logs.push(html); if (B.logs.length > 30) B.logs.shift(); const lg = $('#blog'); lg.innerHTML = B.logs.map(l => `<div>${l}</div>`).join(''); lg.scrollTop = lg.scrollHeight; }
+let LOGT = 0;
+function openLog(ms) { const b = $('#battle'); b.classList.add('logopen'); clearTimeout(LOGT); if (ms) LOGT = setTimeout(() => b.classList.remove('logopen'), ms); }
+$('#bMenuBtn').onclick = () => { const b = $('#battle'); clearTimeout(LOGT); b.classList.toggle('logopen'); $('#blog').scrollTop = 1e6; };
 function blood(u, n, big) {
   if (window.SPEED === 0 || !VF.cx || !unitEl(u)) return;
   const T = vp(u), dir = u.side === 'h' ? -1 : 1;
@@ -3464,14 +3588,9 @@ function combo(heroAtk, u) {
 function redFlash() { const f = $('#rflash'); f.style.opacity = 1; setTimeout(() => f.style.opacity = 0, 160); }
 function zoomTo(u, k = 1.12, part) {
   const st = $('#bStage'); if (!u || !unitEl(u)) { st.style.transform = ''; return; }
-  const sr = st.getBoundingClientRect();
-  let r = unitEl(u).getBoundingClientRect();
-  if (part) { const A = anchorOf(u, part), rot0 = innerHeight > innerWidth, sx = rot0 ? sr.height / st.offsetWidth : sr.width / st.offsetWidth;
-    const px = sr.left + A.x * sx, py = sr.top + A.y * sx; r = rot0 ? { left: sr.right - A.y * sx, right: sr.right - A.y * sx, top: sr.top + A.x * sx, bottom: sr.top + A.x * sx } : { left: px, right: px, top: py, bottom: py }; }
-  // the app may be rotated, so measure in the stage's own axes
-  const rot = innerHeight > innerWidth;
-  const cx = rot ? ((r.top + r.bottom) / 2 - sr.top) / sr.height : ((r.left + r.right) / 2 - sr.left) / sr.width;
-  const cy = rot ? 1 - ((r.left + r.right) / 2 - sr.left) / sr.width : ((r.top + r.bottom) / 2 - sr.top) / sr.height;
+  const sr = st.getBoundingClientRect(); let r = unitEl(u).getBoundingClientRect();
+  if (part) { const A = anchorOf(u, part); r = { left: sr.left + A.x, right: sr.left + A.x, top: sr.top + A.y, bottom: sr.top + A.y }; }
+  const cx = ((r.left + r.right) / 2 - sr.left) / sr.width, cy = ((r.top + r.bottom) / 2 - sr.top) / sr.height;
   st.style.transformOrigin = `${(cx * 100).toFixed(1)}% ${(cy * 100).toFixed(1)}%`; st.style.transform = `scale(${k})`;
 }
 
@@ -3501,7 +3620,7 @@ async function finishBattle(res) {
   if (!RUN.spar) { show('explore'); $('#xParty').dataset.sig = ''; } B.resolve(res);
 }
 async function takeTurn(u) {
-  B.active = u; if (u.side === 'h') B.focusH = u; renderUnits();
+  B.active = u; if (u.side === 'h') { B.focusH = u; const l = alive('e'); if (l[0]) B.front = l[0].uid; } else B.front = u.uid; renderUnits();
   const bl = hasFx(u, 'bleed');
   if (bl) { await sleep(250); blood(u, 4); dealRaw(u, bl.v + (u.side === 'e' ? rel('bleedUp') : 0), true); if (u.dead || checkEnd()) return; }
   if (u.side === 'h') {
@@ -3536,17 +3655,21 @@ const canUse = (u, sk) => !cdOf(u, sk) && occ(u).some(r => sk.use.includes(r)) &
 function drawSkills() {
   const { u, skill } = PI || {}, src = u || (B && B.focusH), sk = src ? src.sk : [];
   $('#bTiles').innerHTML = sk.map((s, i) => `<div class="tile ${skill === s ? 'on' : ''} ${!u || !canUse(u, s) ? 'off' : ''}" data-i="${i}">${I(s.ic)}<em>${s.n}</em>${u && cdOf(u, s) ? `<span class="cdb">${cdOf(u, s)}</span>` : ''}</div>`).join('')
-    + `<div class="tile sm gap ${PI && PI.mode === 'move' ? 'on' : ''} ${u ? '' : 'off'}" data-x="move">${I('move')}<em>สลับแถว</em></div><div class="tile sm ${u ? '' : 'off'}" data-x="pass">${I('pass')}<em>ผ่าน</em></div>`;
+    + `<div class="tile sm more ${u ? '' : 'off'}" data-more="1"><b>⋯</b><em>ของ/ถอย</em></div>`;
   $('#bTiles').querySelectorAll('[data-i]').forEach(b => b.onclick = () => selectSkill(u.sk[+b.dataset.i]));
-  $('#bTiles').querySelectorAll('[data-x]').forEach(b => b.onclick = () => extraAct(b.dataset.x));
+  $('#bTiles').querySelector('[data-more]').onclick = () => $('#bMore').classList.toggle('on');
+  $('#bMore').classList.remove('on');
+  const mv = $('#bMore [data-x=move]'), ps = $('#bMore [data-x=pass]'); mv.innerHTML = `${I('move')} สลับแถว`; ps.innerHTML = `${I('pass')} ผ่าน`;
+  mv.classList.toggle('hi', !!(PI && PI.mode === 'move')); mv.disabled = ps.disabled = !u;
+  $('#bMore').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { $('#bMore').classList.remove('on'); extraAct(b.dataset.x); });
   $('#bItem').innerHTML = `${I('pouch')} ของ`; $('#bFlee').innerHTML = `${I('flee')} หนี`;
   $('#bItem').disabled = !u; $('#bFlee').disabled = !u || !!(B && B.boss);
   const auto = skill && (skill.tgt === 'self' || skill.tgt === 'allies' || skill.aoe);
   $('#skinfo').innerHTML = skill ? `<b>${skill.n}</b>${pips(skill.use, skill.tgt)} ${Array.isArray(skill.tgt) && skill.dmg ? `<span class="red-t">ดาเมจ ${Math.round(u.dmin * skill.dmg)}-${Math.round(u.dmax * skill.dmg)}</span>` : ''}${skill.cd ? ` <span class="dim">· พัก ${skill.cd} เทิร์นหลังใช้</span>` : ''}<br>${skill.d}${auto ? ' · <span class="bone">แตะท่าซ้ำเพื่อใช้</span>' : ''}`
-    : u ? '<span class="o">เลือกท่า แล้วแตะเป้าหมาย · แตะตัวละครเพื่อดูข้อมูล</span>' : '<span class="o">ศัตรูกำลังเคลื่อนไหว...</span>';
+    : u ? '<span class="o">เลือกท่า แล้วแตะเป้า · แตะศัตรูด้านหลังเพื่อหมุนมาข้างหน้า</span>' : '<span class="o">ศัตรูกำลังเคลื่อนไหว...</span>';
   markTargets();
 }
-$('#bItem').onclick = () => extraAct('item'); $('#bFlee').onclick = () => extraAct('flee');
+$('#bItem').onclick = () => { $('#bMore').classList.remove('on'); extraAct('item'); }; $('#bFlee').onclick = () => { $('#bMore').classList.remove('on'); extraAct('flee'); };
 function markTargets() {
   document.querySelectorAll('#battle .u').forEach(e => e.classList.remove('tg', 'tga'));
   if (!PI || !PI.skill) return;
@@ -3593,6 +3716,7 @@ function fxDesc(u) {
   return out;
 }
 function onUnitTap(t) {
+  if (t.side === 'e' && !t.corpse && B.front !== t.uid) { sfx('ui'); return setFront(t); }
   if (PI && PI.skill) {
     const ok = PI.mode === 'move' ? moveTargets(PI.u).includes(t) : validTargets(PI.u, PI.skill).includes(t);
     const auto = !PI.mode && (PI.skill.tgt === 'self' || PI.skill.tgt === 'allies' || PI.skill.aoe);
@@ -3600,6 +3724,7 @@ function onUnitTap(t) {
   }
   if (t.side === 'h') { B.focusH = t; renderHPanel(); }
   log(`<span class="w">${t.name}</span> แถว ${rankOf(t)} · HP ${t.hp}/${t.hpMax} · กัน ${Math.round(protOf(t) * 100)}% · หลบ ${t.dodge + fxSum(t, 'dodge')}${t.side === 'e' ? ' · <span class="o">' + t.sk.map(s => s.n).join(', ') + '</span>' : ''}`);
+  openLog(4000);
   const fd = fxDesc(t); if (fd.length) { B.logs = B.logs.slice(-1); $('#blog').innerHTML = B.logs.map(l => `<div>${l}</div>`).join('') + `<div class="fxl">${fd.join('<br>')}</div>`; }
 }
 async function commit(t) {

@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const N = +(process.argv[2] || 40);
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 900, height: 420 } });
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.addInitScript(() => {
     try { localStorage.setItem('bd_tutOff', '1'); localStorage.removeItem('baraDepths1'); } catch (e) {}
     const stub = { finished: Promise.resolve(), cancel() {}, set onfinish(f) {} };
