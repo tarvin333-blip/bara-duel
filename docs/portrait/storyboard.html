@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สตอรี่บอร์ดฉากต่อสู้</title>
+<meta name="claude:search" content="A storyboard of a portrait phone battle scene: each sequence (hit, crit, cloth tear, finishing blow, hero tear, result) is drawn as a strip of small phone frames with timings, what the player sees and does. It also has a flowchart of one blow and proposals for making cloth damage matter to gameplay. Dark, game-style design sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&family=Kanit:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  game designer's wall: storyboard sheet pinned in a dark studio
+   IDEA   film storyboard: numbered phone frames in strips, timings under each
+   PICTURE the flowchart of one blow, then frames sketched as phone screens
+   COLOUR night violet ground, bone ink, ember red for "now", jade for "proposed", pink for flesh moments
+   TYPE   Kanit for heads, Sarabun for text
+   LAYOUT title + flowchart first screen; strips below scroll sideways on phones */
+:root{color-scheme:dark;--bg:#16121c;--pn:#211b29;--ln:#3a3045;--ink:#ece4d6;--mu:#a99eb2;--now:#e2553f;--new:#3fbf94;--pk:#ff7fb0;--gd:#e8c46a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,Sarabun,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:26px;margin-bottom:6px}h3{font-size:18px}
+.band{padding:clamp(24px,4vw,52px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{max-width:68ch;color:var(--mu);margin:10px 0 0}
+.lead b{color:var(--ink)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:start}
+.facts{display:grid;gap:10px;margin-top:18px}
+.fact{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 14px}
+.fact b{font-family:Kanit;font-size:15px}
+.fact.n b{color:var(--now)}.fact.p b{color:var(--new)}
+figure{margin:0;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px}
+figcaption{color:var(--mu);font-size:14px;margin-top:8px}
+.flow{overflow-x:auto}.flow svg{display:block;min-width:620px;width:100%;height:auto}
+.flow text{font-family:Sarabun;fill:var(--ink);font-size:13px}
+.seq{border-top:1px solid var(--ln)}
+.sh{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:12px}
+.sh .tm{font-family:Kanit;color:var(--gd);white-space:nowrap}
+.tag{font-size:13px;border-radius:99px;padding:1px 10px;font-weight:600;white-space:nowrap}
+.tag.n{background:color-mix(in srgb,var(--now) 22%,transparent);color:#ffb3a5}
+.tag.p{background:color-mix(in srgb,var(--new) 22%,transparent);color:#a6f0d6}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.fr{flex:0 0 176px;scroll-snap-align:start;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.fr.hot{border-color:color-mix(in srgb,var(--pk) 60%,var(--ln))}
+.fr .no{font-family:Kanit;font-size:13px;color:var(--mu);display:flex;justify-content:space-between}
+.fr .no i{font-style:normal;color:var(--gd);white-space:nowrap}
+.fr svg{width:100%;height:auto;border-radius:8px;background:#0d0a12}
+.fr p{margin:0;font-size:14px;line-height:1.45}
+.fr .do{color:var(--pk);font-size:13px}
+.now{margin-top:10px;background:color-mix(in srgb,var(--now) 10%,var(--pn));border-left:3px solid var(--now);border-radius:6px;padding:8px 12px;font-size:14px;color:#f1d3cc;max-width:90ch}
+.now b{color:var(--now)}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.tier{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.tier h3{margin-bottom:4px}.tier .t{color:var(--gd);font-family:Kanit;font-size:14px}
+.tier p{margin:6px 0 0;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.opt{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.opt h3{color:var(--pk);margin-bottom:6px}
+.opt ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.opt li{margin:4px 0}
+.opt .why{font-size:14px;color:var(--mu);margin-top:8px}
+.foot{color:var(--mu);font-size:14px}
+@media(max-width:820px){.top,.tiers,.opts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.fr.hot svg .pulse{animation:pl 1.6s ease-in-out infinite}}
+@keyframes pl{50%{opacity:.35}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap top">
+  <div>
+    <h1>ฉากต่อสู้ในหนึ่งตี: อะไรเกิดก่อน-หลัง</h1>
+    <p class="lead">สตอรี่บอร์ดของจอแนวตั้ง แต่ละแถบคือหนึ่งเหตุการณ์ กรอบเรียงตามเวลา ใต้กรอบบอกว่า<b>เห็นอะไร</b> <b>ผู้เล่นทำอะไร</b> และ<b>นานเท่าไร</b> แถบสีแดงคือสิ่งที่เกมทำอยู่ตอนนี้ ภาพสเก็ตช์คือที่เสนอ</p>
+    <div class="facts">
+      <div class="fact n"><b>ตอนนี้</b> ผ้าขาดทุกครั้งเด้งหน้าต่างใหญ่ ตีตาย 1 ตัวใช้เวลาราว 6-8 วินาที ผู้เล่นต้องกดหลายรอบ และภาพกระโดดข้ามจอ (การ์ด → แผงซูม → reveal → กลับสนาม)</div>
+      <div class="fact n"><b>ผลในเกมตอนนี้</b> ผ้า 1 ชั้นให้เกราะ 7% ฮีโร่เปลือยตีแรงขึ้น 25% และมีอาการอาย ทั้งหมดซ่อนในตัวเลข ผู้เล่นมองไม่เห็นว่ามันสำคัญ</div>
+      <div class="fact p"><b>ที่เสนอ</b> แบ่งเป็น 3 ขนาด: ใหญ่ กลาง เล็ก ภาพเปลือยใหญ่ๆ เก็บไว้ให้ช่วงที่มีความหมาย ช่วงอื่นเล่นบนสนามโดยไม่หยุดเกม และให้ผ้ามีผลที่เห็นชัด (ดูท้ายหน้า)</div>
+    </div>
+  </div>
+  <figure class="flow">
+    <svg viewBox="0 0 760 430" role="img" aria-label="ผังหนึ่งตี: เลือกสกิล ตี ปัดป้องหรือไม่ ผ้าขาดหรือไม่ ขนาดของฉาก และถึงตายหรือไม่">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a99eb2"/></marker></defs>
+      <g stroke="#a99eb2" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+        <path d="M120 40H168"/><path d="M290 40H338"/><path d="M400 62V96"/>
+        <path d="M460 120H520"/><path d="M400 144V180"/>
+        <path d="M400 228V262"/><path d="M340 204H250V262"/>
+        <path d="M460 204H600V262"/>
+        <path d="M400 310V346"/><path d="M460 370H540"/><path d="M340 370H262"/>
+      </g>
+      <g font-size="12" fill="#a99eb2"><text x="478" y="112">ปัดได้</text><text x="408" y="168">โดน</text><text x="270" y="196">ไม่ขาด</text><text x="480" y="196">ขาด 1 ชั้น</text><text x="408" y="252">ชั้นสุดท้าย</text><text x="476" y="362">ตาย</text><text x="276" y="362">ยังยืน</text></g>
+      <g>
+        <rect x="10" y="18" width="110" height="44" rx="10" fill="#2b2336" stroke="#3a3045"/><text x="65" y="45" text-anchor="middle">เลือกสกิล+เป้า</text>
+        <rect x="170" y="18" width="120" height="44" rx="10" fill="#2b2336" stroke="#3a3045"/><text x="230" y="45" text-anchor="middle">พุ่งเข้าตี 0.5 วิ</text>
+        <rect x="340" y="18" width="120" height="44" rx="10" fill="#2b2336" stroke="#3a3045"/><text x="400" y="45" text-anchor="middle">ทอยเต๋า/คริ?</text>
+        <path d="M400 98L460 120L400 142L340 120Z" fill="#2b2336" stroke="#e8c46a"/><text x="400" y="125" text-anchor="middle">ปัดป้อง?</text>
+        <rect x="522" y="100" width="150" height="40" rx="10" fill="#2b2336" stroke="#3a3045"/><text x="597" y="125" text-anchor="middle">เสียงเหล็ก จบ</text>
+        <path d="M400 182L460 204L400 226L340 204Z" fill="#2b2336" stroke="#e8c46a"/><text x="400" y="209" text-anchor="middle">ผ้าขาด?</text>
+        <rect x="170" y="264" width="160" height="46" rx="10" fill="#2b2336" stroke="#3a3045"/><text x="250" y="292" text-anchor="middle">เลขดาเมจ+สั่น 0.4 วิ</text>
+        <rect x="520" y="264" width="170" height="46" rx="10" fill="#1d3a31" stroke="#3fbf94"/><text x="605" y="285" text-anchor="middle">ขนาด เล็ก/กลาง</text><text x="605" y="301" text-anchor="middle" font-size="12" fill="#a6f0d6">เล่นบนสนาม ไม่หยุดเกม</text>
+        <rect x="320" y="264" width="160" height="46" rx="10" fill="#3a1d2c" stroke="#ff7fb0"/><text x="400" y="285" text-anchor="middle">ขนาดใหญ่: เปลือย</text><text x="400" y="301" text-anchor="middle" font-size="12" fill="#ffc2da">ลอกบนภาพเดียว</text>
+        <path d="M400 348L460 370L400 392L340 370Z" fill="#2b2336" stroke="#e8c46a"/><text x="400" y="375" text-anchor="middle">ตาย?</text>
+        <rect x="542" y="348" width="200" height="44" rx="10" fill="#2b2336" stroke="#3a3045"/><text x="642" y="368" text-anchor="middle">ยืนเปลือย 1 จังหวะ</text><text x="642" y="384" text-anchor="middle" font-size="12" fill="#a99eb2">แล้วยอมแพ้/วิญญาณ</text>
+        <rect x="100" y="348" width="160" height="44" rx="10" fill="#2b2336" stroke="#3a3045"/><text x="180" y="375" text-anchor="middle">สู้ต่อแบบเปลือย</text>
+      </g>
+    </svg>
+    <figcaption>ผังของหนึ่งตี กล่องเขียวเล่นบนสนาม กล่องชมพูเท่านั้นที่หยุดเกมเพื่อโชว์ภาพใหญ่</figcaption>
+  </figure>
+</div></section>
+
+<section class="band seq"><div class="wrap">
+  <h2>สามขนาดของฉากผ้าขาด</h2>
+  <p class="lead">ตอนนี้ผ้าขาดทุกครั้งเด้งฉากใหญ่เท่ากันหมด เลยรกและช้า ที่เสนอคือให้ขนาดตามความหมายของจังหวะ</p>
+  <div class="tiers">
+    <div class="tier"><h3>ใหญ่</h3><div class="t">2.5-3 วิ · หยุดเกม · แตะเพื่อไปต่อ</div><p>ศัตรูเปลือยหมดครั้งแรกของแต่ละชนิดในรอบเดินดัน และฮีโร่ถูกแก้ผ้าชั้นสุดท้าย ลอกผ้าบนภาพเดียวแบบต่อเนื่อง แล้วจบด้วยประโยคเดียว</p></div>
+    <div class="tier"><h3>กลาง</h3><div class="t">1.2 วิ · ไม่ต้องกด</div><p>ผ้าขาดครั้งแรกของการต่อสู้ กล้องซูมเข้าไปที่ตัวบนสนาม เศษผ้าปลิว ภาพเปลี่ยนเป็นชุดใหม่ แล้วซูมออก</p></div>
+    <div class="tier"><h3>เล็ก</h3><div class="t">0.4 วิ</div><p>ครั้งอื่นๆ ทั้งหมด แสงแวบ เศษผ้า 3-4 ชิ้น ภาพเปลี่ยน และไอคอนผ้าบนแถบเลือดลดลง 1 ชั้น</p></div>
+  </div>
+</div></section>
+
+<div id="seqs"></div>
+
+<section class="band seq"><div class="wrap">
+  <h2>ทำให้ผ้ามีผลกับเกมจริงๆ</h2>
+  <p class="lead">เกมส่วนใหญ่ทำแก้ผ้าเป็นแค่ของแถมนอกเกม ที่นี่เราให้มันเป็น<b>ทรัพยากรที่ต้องตัดสินใจ</b>ได้ ข้างล่างคือ 3 แนว จะเลือกแนวเดียวหรือผสมกันก็ได้ ทุกแนวต้องเห็นผลบนจอ ไม่ซ่อนในตัวเลข</p>
+  <div class="opts">
+    <div class="opt"><h3>ก · จับเป็น แทนฆ่า</h3>
+      <ul><li>ศัตรูที่เปลือยหมดและเลือดต่ำกว่า 30% ขึ้นปุ่ม <b>"จับตัว"</b> บนการ์ดเป้า</li>
+      <li>จับได้ = ได้ทาส (ระบบ thrall มีอยู่แล้ว), ของ หรือความลับของหอคอย แต่ใช้เทิร์นนั้นทั้งเทิร์น</li>
+      <li>ถ้าตีตายก่อนเปลือย ได้แค่ทอง</li></ul>
+      <div class="why">ผู้เล่นต้องเลือกสกิลที่ฉีกผ้า แทนสกิลที่ดาเมจสูงสุด การแก้ผ้ากลายเป็นเป้าหมาย</div></div>
+    <div class="opt"><h3>ข · มาตรวัด "ฮึก"</h3>
+      <ul><li>ผ้าทุกชั้นที่ขาด (ทั้งฝั่งเราและศัตรู) เติมมาตรวัด ฮึก ของทีม</li>
+      <li>ฮึกเต็ม = ปลดท่าคู่ของคู่รัก (ต่อจากระบบ DUO) ใช้ภาพ cut-in ใหญ่</li>
+      <li>ฮีโร่เปลือยเติมฮึกให้ทีมมากกว่า แต่โดนตีแรงขึ้น</li></ul>
+      <div class="why">ยอมให้ฮีโร่ตัวเองโดนแก้ผ้าก็มีประโยชน์ เกิดความเสี่ยงที่คุ้ม</div></div>
+    <div class="opt"><h3>ค · ผ้าคือเกราะที่มองเห็น</h3>
+      <ul><li>ไอคอนผ้าเป็นช่องบนแถบเลือด ทุกชั้นกันดาเมจก้อนแรกได้ส่วนหนึ่ง</li>
+      <li>ศัตรูเปลือย: เกราะหาย แต่ "คลั่ง" ตีแรงขึ้น 1 เทิร์น</li>
+      <li>ช่างตัดเสื้อซ่อมผ้าได้ที่ค่าย ผ้าที่ขาดคืนมาไม่ฟรี</li></ul>
+      <div class="why">ง่ายที่สุด ใช้ของที่มีอยู่แล้วแต่ทำให้เห็น เหมาะกับการเริ่มก่อน</div></div>
+  </div>
+  <p class="foot" style="margin-top:22px">ตัวเลขเวลาในหน้านี้วัดจากโค้ดปัจจุบันโดยประมาณ (reveal 1.8-2.3 วิ, ยืนเปลือยก่อนล้ม 0.65 วิ, แผงซูมกดรัว 1.7 วิ) ภาพในกรอบเป็นสเก็ตช์ ไม่ใช่ภาพจริงในเกม</p>
+</div></section>
+
+<script>
+{
+const S = {
+  pick: `<rect x="8" y="10" width="74" height="7" rx="2" fill="#3a3045"/><g class="en"></g><rect x="8" y="118" width="22" height="30" rx="3" fill="#2b2336" stroke="#3a3045"/><rect x="34" y="112" width="22" height="36" rx="3" fill="#2b2336" stroke="#e8c46a"/><rect x="60" y="118" width="22" height="30" rx="3" fill="#2b2336" stroke="#3a3045"/><g fill="#3fbf94"><rect x="10" y="100" width="16" height="10" rx="2"/><rect x="30" y="100" width="16" height="10" rx="2" fill="#e8c46a"/><rect x="50" y="100" width="16" height="10" rx="2"/></g>`,
+  lunge: `<rect x="34" y="78" width="22" height="36" rx="3" fill="#2b2336" stroke="#e8c46a"/><path d="M45 74L45 60" stroke="#e8c46a" stroke-width="2"/><path d="M40 64L45 56L50 64" fill="#e8c46a"/>`,
+  hit: `<text x="58" y="40" font-size="13" font-weight="800" fill="#ffb347" font-family="Kanit">-24</text><path d="M30 46l6-4M58 52l6 3M36 64l-6 2" stroke="#fff" stroke-width="1.5"/>`,
+  crit: `<rect x="0" y="44" width="90" height="56" fill="#3a1d2c"/><path d="M0 44L90 52V100L0 92Z" fill="#5c2a40"/><circle cx="58" cy="66" r="10" fill="#d9a07a"/><rect x="48" y="76" width="20" height="24" rx="5" fill="#d9a07a"/><text x="6" y="58" font-size="10" fill="#fff" font-family="Kanit">CRIT!</text>`,
+  parry: `<circle cx="45" cy="60" r="18" fill="none" stroke="#e8c46a" stroke-width="2.5"/><path d="M33 48L57 72M57 48L33 72" stroke="#fff" stroke-width="1.5"/>`,
+  shards: `<g fill="#c9b7a2"><path d="M24 50l5-3 2 5z"/><path d="M64 46l5 2-3 4z"/><path d="M20 70l4 4-5 1z"/><path d="M68 66l3 5-5-1z"/></g><circle class="pulse" cx="45" cy="62" r="22" fill="#fff" opacity=".18"/>`,
+  zoomin: `<rect x="2" y="20" width="86" height="96" rx="4" fill="none" stroke="#3fbf94" stroke-dasharray="4 3"/>`,
+  big: `<rect x="0" y="0" width="90" height="160" fill="#1b1220"/><ellipse cx="45" cy="160" rx="60" ry="40" fill="#3a1d2c"/><circle cx="45" cy="38" r="13" fill="#d9a07a"/><path d="M26 56Q45 48 64 56L68 112H22Z" fill="#d9a07a"/><path d="M30 112H60L58 150H50L45 126L40 150H32Z" fill="#c48d68"/><rect x="40" y="104" width="10" height="12" fill="#8a6a55"/><rect x="38" y="104" width="14" height="4" fill="#111"/>`,
+  peel: `<path class="pulse" d="M22 70Q45 62 68 72L66 92Q45 86 24 94Z" fill="#7a3b2c" opacity=".85"/>`,
+  line: `<rect x="6" y="128" width="78" height="22" rx="6" fill="#000" opacity=".7"/><text x="45" y="143" font-size="8" text-anchor="middle" fill="#ffc2da">"มองนานไปแล้วนะ..."</text>`,
+  ghost: `<path class="pulse" d="M33 70Q45 40 57 70V96l-4-4-4 4-4-4-4 4-4-4-4 4Z" fill="#cfe9ff" opacity=".5"/>`,
+  kneel: `<circle cx="45" cy="58" r="9" fill="#d9a07a"/><path d="M33 70Q45 64 57 70L60 96H30Z" fill="#d9a07a"/><text x="45" y="112" font-size="9" text-anchor="middle" fill="#ff7fb0" font-family="Kanit">ยอมแพ้</text>`,
+  catchbtn: `<rect x="22" y="100" width="46" height="12" rx="6" fill="#ff7fb0"/><text x="45" y="109" font-size="8" text-anchor="middle" fill="#16121c" font-family="Kanit">จับตัว</text>`,
+  herohit: `<rect x="34" y="112" width="22" height="36" rx="3" fill="#3a1d2c" stroke="#e2553f"/><path d="M40 108l10 8M50 108l-10 8" stroke="#e2553f" stroke-width="2"/>`,
+  gauge: `<rect x="6" y="22" width="5" height="70" rx="2" fill="#3a3045"/><rect class="pulse" x="6" y="52" width="5" height="40" rx="2" fill="#ff7fb0"/>`,
+  result: `<rect x="0" y="0" width="90" height="96" fill="#2b2336"/><circle cx="45" cy="40" r="14" fill="#d9a07a"/><path d="M24 60Q45 52 66 60L70 96H20Z" fill="#d9a07a"/><text x="45" y="112" font-size="14" text-anchor="middle" fill="#e8c46a" font-family="Kanit">ชนะ!</text><rect x="10" y="120" width="70" height="5" rx="2" fill="#3fbf94"/><rect x="10" y="130" width="50" height="5" rx="2" fill="#3fbf94"/><rect x="10" y="140" width="62" height="5" rx="2" fill="#3fbf94"/>`
+};
+const EN = (dress, x = 45) => `<circle cx="${x}" cy="40" r="9" fill="#9b8574"/><path d="M${x-12} 52Q${x} 46 ${x+12} 52L${x+14} 90H${x-14}Z" fill="#9b8574"/>` + (dress ? `<path d="M${x-12} 54Q${x} 48 ${x+12} 54L${x+13} 76H${x-13}Z" fill="#4c5d7a"/>` : '') + (dress > 1 ? `<rect x="${x-13}" y="76" width="26" height="14" fill="#2d2a3d"/>` : '');
+const svg = parts => `<svg viewBox="0 0 90 160" aria-hidden="true">${parts}</svg>`;
+const F = (sc, t, see, act, hot) => ({ sc, t, see, act, hot });
+const SEQ = [
+  { name: 'ตีธรรมดา', time: 'รวม ~1.2 วิ', tags: [], frames: [
+    F(S.pick + EN(2), '—', 'การ์ดฮีโร่ที่ถึงตาเด้งขึ้น ศัตรูตัวที่ตีไม่ถึงเป็นสีเทา', 'แตะสกิล แล้วแตะเป้า'),
+    F(EN(2) + S.lunge, '0.5 วิ', 'การ์ดพุ่งขึ้นไปหาศัตรู', ''),
+    F(EN(2) + S.hit, '0.4 วิ', 'ศัตรูสั่น เลขดาเมจเด้ง แถบเลือดลด แถบเหลืองไล่ตาม', ''),
+    F(S.pick + EN(2), '0.3 วิ', 'กลับที่เดิม ตาถัดไป', '')],
+    now: 'ตอนนี้ใกล้เคียงแบบนี้แล้ว ดีอยู่ เก็บไว้' },
+  { name: 'คริติคอล', time: 'รวม ~2 วิ', tags: ['p'], frames: [
+    F(EN(2) + S.lunge, '0.5 วิ', 'พุ่งเข้าไป', ''),
+    F(S.crit, '0.9 วิ', 'แถบ cut-in เฉียงพาดจอ ภาพวาดฮีโร่ ครั้งแรกของการต่อสู้เท่านั้น', '', 1),
+    F(EN(2) + S.hit, '0.4 วิ', 'ตัวเลขใหญ่ จอสั่นแรงกว่าปกติ', '')],
+    now: 'ตอนนี้ cut-in คริขึ้นครั้งเดียวต่อการต่อสู้แล้ว ใช้ได้ <b>แต่</b> ถ้าคริแล้วผ้าขาดด้วย จะมีภาพใหญ่ 2-3 ฉากต่อกัน: เสนอให้ cut-in คริ "รวม" กับฉากผ้าขาด เป็นฉากเดียว' },
+  { name: 'ผ้าศัตรูขาด (ขนาดเล็ก/กลาง)', time: '0.4 / 1.2 วิ', tags: ['p'], frames: [
+    F(EN(2) + S.hit, '0.3 วิ', 'โดนตี', ''),
+    F(EN(2) + S.shards + S.zoomin, '0.4 วิ', 'แสงแวบ เศษผ้าปลิวจากตัวบนสนาม (กลาง: กล้องซูมเข้า)', ''),
+    F(EN(1), '0.5 วิ', 'ภาพเปลี่ยนเป็นชุดที่ขาด ไอคอนผ้าลด 1 ชั้น ซูมออก', '')],
+    now: '<b>ตอนนี้</b> ทุกครั้งเปิดแผงซูมเฉียงให้กดรัว (1.7 วิ) แล้วตามด้วยหน้า reveal เต็มจอ (1.8 วิ) ต้องกดปิด = ผ้าขาดครั้งเดียวกิน ~4 วิ และภาพกระโดดข้าม 3 ที่' },
+  { name: 'ศัตรูเปลือยหมด (ขนาดใหญ่)', time: 'รวม ~3 วิ', tags: ['p'], frames: [
+    F(EN(1) + S.hit, '0.3 วิ', 'ตีโดนผ้าชั้นสุดท้าย', ''),
+    F(S.big + `<path d="M22 70Q45 62 68 72L66 112H24Z" fill="#2d2a3d"/>`, '0.3 วิ', 'จอมืดลง ภาพวาดของเขาเต็มจอ ยังใส่ผ้าชิ้นสุดท้าย', '', 1),
+    F(S.big + S.peel, '0.8 วิ', 'ผ้าค่อยๆ ลอกออก<b>บนภาพเดียวกัน</b> ไม่ตัดไปภาพอื่น', 'แตะ/ลากเพื่อดึงผ้า (ถ้าไม่แตะ หลุดเองใน 0.8 วิ)', 1),
+    F(S.big + S.line, '1.2 วิ', 'ภาพเต็มตัว กล้องค่อยๆ ดันเข้า ประโยคเดียวจากเขา เสียงหัวใจ', 'แตะเพื่อไปต่อ', 1),
+    F(EN(0), '0.3 วิ', 'กลับสนาม เขายืนเปลือย สู้ต่อ', '')],
+    now: '<b>ตอนนี้</b> ใช้ 2 ภาพ (แผงซูม pixel แล้ว reveal) และภาพก่อน/หลังไม่ใช่ท่าเดียวกัน เลยดูไม่ต่อเนื่อง ต้องมีภาพวาด 4 ขั้นท่าเดียวกันของศัตรูแต่ละชนิดก่อน (ข้อ A ที่คุยไว้)' },
+  { name: 'ตีตาย', time: 'รวม ~1.8 วิ (+3 ถ้าเปลือยครั้งแรก)', tags: ['p'], frames: [
+    F(EN(1) + S.hit, '0.3 วิ', 'ตีถึงตาย ยังมีผ้าอยู่', ''),
+    F(S.big + S.peel, 'ขนาดใหญ่', 'ถ้าเป็นครั้งแรกของชนิดนี้: เล่นฉากเปลือยข้างบน ถ้าไม่ใช่: แค่เศษผ้าบนสนาม', '', 1),
+    F(EN(0) + S.kneel.replace('cy="58"', 'cy="200"'), '0.6 วิ', 'เขายืนเปลือยกลางสนาม 1 จังหวะ กล้องค้างที่เขา', ''),
+    F(S.kneel, '0.5 วิ', 'ทรุดลงคุกเข่า (แนว ก: ขึ้นปุ่มจับตัวแทน)', ''),
+    F(S.ghost, '0.4 วิ', 'ร่างจาง วิญญาณลอยขึ้น', '')],
+    now: 'ตอนนี้ลำดับถูกแล้ว (เปลือยก่อน แล้วค่อยเป็นวิญญาณ) แต่ถ้ารวมแผงซูม+reveal ตีตาย 1 ตัวกิน 6-8 วิ' },
+  { name: 'ฮีโร่โดนแก้ผ้า', time: '0.4 วิ / ~3 วิ ชั้นสุดท้าย', tags: ['p'], frames: [
+    F(EN(2, 45) + S.herohit, '0.3 วิ', 'ศัตรูโน้มเข้าหาการ์ด การ์ดสั่น ขอบแดง', ''),
+    F(S.pick.replace('#e8c46a"/><g', '#e2553f"/><g') + S.shards.replace(/62/g, '128'), '0.4 วิ', 'ชั้นแรก: เศษผ้าจากการ์ด ภาพบนการ์ดเปลี่ยน', ''),
+    F(S.big + S.peel + S.gauge, '1.5 วิ', 'ชั้นสุดท้าย: ภาพวาดเต็มจอ ผ้าถูกกระชากบนภาพเดียว (แนว ข: มาตรวัดฮึกพุ่ง)', 'แตะรัวเพื่อดิ้น ถ้าดิ้นพ้น ผ้ายังอยู่', 1),
+    F(S.big + S.line.replace('มองนานไปแล้วนะ...', 'เฮ้ย คืนมานะ!'), '1.2 วิ', 'ภาพเต็มตัว ประโยคของฮีโร่เอง', 'แตะเพื่อไปต่อ', 1)],
+    now: '<b>ตอนนี้</b> ทุกชั้นเปิด cut-in ฉีกผ้า + แผงดิ้น + reveal = 3 หน้าต่างต่อชั้น' },
+  { name: 'จบการต่อสู้', time: '~2 วิ แล้วรอแตะ', tags: [], frames: [
+    F(EN(0) + S.ghost, '0.6 วิ', 'ศัตรูตัวสุดท้ายจางหาย', ''),
+    F(S.result, '—', 'ภาพวาด MVP ครึ่งบน ชนะ! ทอง แถบ XP (แนว ก: แสดงคนที่จับได้)', 'แตะ "กลับค่าย" หรือเดินต่อ')],
+    now: 'หน้าผลลัพธ์ตอนนี้ดีแล้ว เก็บไว้' }
+];
+document.getElementById('seqs').innerHTML = SEQ.map((q, i) => `<section class="band seq"><div class="wrap">
+  <div class="sh"><h2>${i + 1}. ${q.name}</h2><span class="tm">${q.time}</span>${q.tags.map(t => `<span class="tag ${t}">${t === 'p' ? 'เสนอเปลี่ยน' : ''}</span>`).join('')}</div>
+  <div class="strip">${q.frames.map((f, j) => `<div class="fr${f.hot ? ' hot' : ''}"><div class="no"><span>${i + 1}.${j + 1}</span><i>${f.t}</i></div>${svg(f.sc)}<p>${f.see}</p>${f.act ? `<p class="do">ผู้เล่น: ${f.act}</p>` : ''}</div>`).join('')}</div>
+  <div class="now">${q.now}</div></div></section>`).join('');
+}
+</script>
+</body>
+</html>
