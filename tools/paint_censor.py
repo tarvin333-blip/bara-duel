@@ -22,7 +22,14 @@ def run(nm):
     # his skin: the median of warm, lit pixels around the base
     ys, xs = np.mgrid[max(0, by - 70):by - 10, max(0, bx - 40):bx + 40]; pick = ar[ys, xs].reshape(-1, 3)
     pick = pick[(pick[:, 0] > 150) & (pick[:, 0] - pick[:, 2] > 50)]; skin = np.median(pick, 0) if len(pick) > 20 else np.array([214, 150, 118])
-    shaftC, headC, hairC = skin * [.84, .66, .62], skin * [.74, .50, .47], skin * [.55, .5, .5]   # deeper, redder; head darker, not pink
+    # the local skin under and around the organ, light included: a normalised blur over warm skin pixels only, so the organ
+    # takes the colour and the light of the belly it lies on (a fixed tint jumped out of the picture and looked fake)
+    from PIL import ImageFilter
+    sk = ((ar[..., 0] > 120) & (ar[..., 0] - ar[..., 2] > 40)).astype(float)
+    blur = lambda z: np.asarray(Image.fromarray(np.clip(z, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9))).astype(float)
+    num = np.stack([blur(ar[..., k] * sk) for k in range(3)], -1); den = blur(sk * 255)[..., None] / 255
+    field = np.where(den > .05, num / np.maximum(den, 1e-3), skin)
+    tint = np.array(c.get('tint', [.95, .88, .86])); htint = np.array(c.get('htint', [.9, .8, .78]))
     yy, xx = np.mgrid[0:H, 0:W].astype(float); dx, dy = xx - bx, yy - by
     al, ac = dx * ux + dy * uy, dx * px + dy * py            # along the shaft from the base, across it
     f = np.clip(al / L, 0, 1); half = g / 2 * (1 + .1 * np.sin(f * math.pi)) * (1 - .08 * f)
@@ -37,13 +44,13 @@ def run(nm):
             balls |= np.hypot(xx - cx_, yy - cy_) <= g * .62
     lt = c['light']   # which side the light comes from (+1 / -1 across the shaft)
     t = np.clip(ac / np.maximum(half, 1), -1, 1)
-    shade = .55 + .55 * np.sqrt(np.clip(1 - t * t, 0, 1)) + .18 * t * lt   # round: lit middle, dark edges, a brighter lit side
+    shade = .78 + .28 * np.sqrt(np.clip(1 - t * t, 0, 1)) + .08 * t * lt   # round but soft: lit middle, slightly darker edges
     col = np.zeros((H, W, 3)); mask = np.zeros((H, W), bool)
-    for m_, base_, sh_ in ((balls, skin * [.72, .56, .52], .9), (shaft, shaftC, None), (hair, hairC, 1.0)):
+    for m_, tn, sh_ in ((balls, tint * .9, .92), (shaft, tint, None), (hair, tint * .62, 1.0)):
         if not m_.any(): continue
-        col[m_] = base_ * (shade[m_][:, None] if sh_ is None else sh_); mask |= m_
-    hs = .6 + .55 * np.sqrt(np.clip(1 - (hd / hr) ** 2, 0, 1)) + .15 * lt * np.clip(((xx - hx) * px + (yy - hy) * py) / hr, -1, 1)
-    col[head] = headC * hs[head][:, None]; mask |= head
+        col[m_] = field[m_] * tn * (shade[m_][:, None] if sh_ is None else sh_); mask |= m_
+    hs = .8 + .26 * np.sqrt(np.clip(1 - (hd / hr) ** 2, 0, 1)) + .06 * lt * np.clip(((xx - hx) * px + (yy - hy) * py) / hr, -1, 1)
+    col[head] = field[head] * htint * hs[head][:, None]; mask |= head
     out = ar.copy(); out[mask] = col[mask]
     # mosaic only where the organ is: a cell becomes a block when the organ covers a third of it, and takes the organ's mean colour
     cell = c['cell']; res = ar.copy()
