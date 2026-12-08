@@ -843,7 +843,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .cdtest .cd{cursor:pointer}
 
 /* card round loop (step 2: plain tiles; the real hand comes in step 3) */
-#battle .cbar{position:absolute;left:0;right:0;bottom:100%;margin-bottom:4px;height:28px;display:none;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+#battle .cbar{position:absolute;left:0;right:0;bottom:100%;margin-bottom:18px;height:28px;display:none;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
 #battle.cm .cbar{display:flex}
 #battle .cbar .sp{font-family:var(--hd);color:var(--bone);font-size:13px;padding:2px 8px;background:#000b;border:1px solid var(--line2)}
 #battle .cbar .sp b{color:#ffd88a;font-size:16px}
@@ -860,6 +860,24 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .spRoll span{font-family:var(--hd);font-size:22px;color:var(--bone);animation:spin .5s .5s both}
 @keyframes spdie{0%{transform:translateY(-200px) rotate(-300deg) scale(.5);opacity:0}60%{transform:translateY(0) rotate(12deg) scale(1.1);opacity:1}100%{transform:rotate(0) scale(1)}}
 @keyframes spin{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+
+/* hand of real cards (step 3) */
+#battle.cm .skp{height:92px}
+#battle.cm .tiles{height:92px;align-items:flex-end;gap:3px;overflow:visible}
+#battle.cm .bmore{bottom:362px}
+#bTiles .cd.hc{flex:1 1 0;width:auto;min-width:0;max-width:58px;height:88px;border-radius:6px;cursor:pointer;transition:transform .16s,filter .16s}
+#bTiles .cd.hc .win{left:3px;right:3px;top:15px;bottom:21px;border-radius:4px}
+#bTiles .cd.hc .fig{left:3px;right:3px;top:3px;bottom:19px}
+#bTiles .cd.hc .frm{border-width:2px;border-radius:6px}
+#bTiles .cd.hc .nm{left:3px;right:3px;bottom:3px;height:19px;padding:2px 2px 0;border-radius:4px}
+#bTiles .cd.hc .nm b{font-size:8.5px;text-align:center}
+#bTiles .cd.hc .nm i,#bTiles .cd.hc .who{display:none}
+#bTiles .cd.hc .gem{left:2px;top:2px;width:15px;height:15px;font-size:10px;line-height:11px;border-width:1.5px}
+#bTiles .cd.hc .stn{right:2px;top:2px;width:15px;height:15px;font-size:9px;line-height:11px;border-width:1.5px}
+#bTiles .cd.hc.on{transform:translateY(-14px) scale(1.12);z-index:3;filter:drop-shadow(0 0 7px #ff5a4acc)}
+#bTiles .cd.hc.off{filter:grayscale(.85) brightness(.5)}
+#bTiles .cd.hc .why{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 10px/1 var(--bd);color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
+#bTiles .cd.hc img[src$=".png"]{image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -4284,11 +4302,19 @@ function showIntents() {
     if (p.t && p.t.side === 'h' && p.sk && Array.isArray(p.sk.tgt) && unitEl(p.t)) unitEl(p.t).classList.add('itt');
   });
 }
+const cardArt = c => c.type === 'sup' ? `../art/${c.art}.webp` : PCARD[c.hid] ? pcSrc(c.hid, 'A') : art(c.hid, 'A');
+function flyCard(c, b) {   // the played card drops to the middle of the screen at full size, squashes, and the figure inside bounces
+  const host = $('#battle'), hb = host.getBoundingClientRect(), tmp = cardFace(c, cardArt(c));
+  tmp.style.cssText = `position:absolute;left:${b.left + b.width / 2 - 75 - hb.left}px;top:${b.bottom - 226 - hb.top}px;margin:0;z-index:5`; host.appendChild(tmp);
+  const p = cardPlayFx(tmp, host); p.then(() => tmp.remove(), () => tmp.remove()); return p;
+}
 async function playCard(c, t) {
   const cs = B.cs, u = cardActor(c); if (!u) return;
+  const hel = document.querySelector(`#bTiles [data-cid="${c.cid}"]`), hb = hel && hel.getBoundingClientRect(), fly = hb && window.SPEED !== 0 && !window.AUTO;
   cs.sp -= c.cost; cs.hand.splice(cs.hand.indexOf(c), 1); cs.disc.push(c);
   B.active = u; B.focusH = u; B.front = t && t.side === 'e' ? t.uid : B.front; renderUnits(); drawHand();
   log(`<span class="o">การ์ด</span> ${c.n} (${c.cost} SP)`);
+  if (fly) await Promise.race([flyCard(c, hb), sleep(1000)]);
   await useSkill(u, { ...c.sk, cd: 0 }, t);
   if (c.sk.spGain) cs.sp = Math.min(SP_MAX, cs.sp + c.sk.spGain);
   cs.last = { stance: c.stance, hu: c.hu }; B.active = null; pruneCards(); renderUnits(); drawHand(); showIntents();
@@ -4324,8 +4350,13 @@ function selectCard(c) {
 }
 function drawHand() {
   const cs = B.cs, live = !!(PI && PI.cards && !B.over), sel = PI && PI.card;
-  $('#bTiles').innerHTML = cs.hand.map((c, i) => `<div class="tile ch r${RAR.indexOf(c.rar || 'N')} ${sel === c ? 'on' : ''} ${live && !cardWhy(c) ? '' : 'off'}" data-i="${i}"><span class="cdb">${c.cost}</span>${I(c.ic)}<em>${c.n}</em><small>${STANCE[c.stance]} ${c.hid ? (BYID[c.hid] || {}).name || '' : 'เสริม'}</small></div>`).join('') || '<div class="dim" style="padding:8px">ไม่มีการ์ดในมือ</div>';
-  $('#bTiles').querySelectorAll('[data-i]').forEach(b => b.onclick = () => selectCard(cs.hand[+b.dataset.i]));
+  const tl = $('#bTiles'); tl.innerHTML = '';
+  cs.hand.forEach((c, i) => {
+    const ok = live && !cardWhy(c), el = cardFace(c, cardArt(c)); el.classList.add('hc'); if (sel === c) el.classList.add('on'); if (!ok) el.classList.add('off');
+    const w = live ? cardWhy(c) : ''; if (w && w !== 'SP') el.insertAdjacentHTML('beforeend', `<span class="why">${w}</span>`);
+    el.onclick = () => selectCard(c); tl.appendChild(el);
+  });
+  if (!cs.hand.length) tl.innerHTML = '<div class="dim" style="padding:8px">ไม่มีการ์ดในมือ</div>';
   const bar = $('#cBar'); bar.style.display = B.over ? 'none' : '';
   bar.innerHTML = `<span class="sp">SP <b>${cs.sp}</b>/${SP_MAX}</span><span class="dim">รอบ ${B.round} · กอง ${cs.pile.length}</span><button class="btn" id="cMore">⋯</button><button class="btn hi" id="cEnd">จบเทิร์น</button>`;
   $('#cEnd').disabled = !live; $('#cMore').disabled = !live;
