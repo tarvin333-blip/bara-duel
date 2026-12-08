@@ -1253,6 +1253,93 @@ function kit(h) {
   }
   return ks;
 }
+/* ---- CARDS (step 1: data layer; spec docs/cards_mock/SPEC.md) ----
+   Hero cards come from kit(h) (so gym tiers and paths apply), support cards from enemy stage drops.
+   stance: p=💪 พลัง, f=🔥 ร้อน, w=💦 อึด, c=❤️ เสน่ห์, a=⭐ any. Resolving a card is still useSkill(u, sk, t). */
+const STANCE = { p: '💪', f: '🔥', w: '💦', c: '❤️', a: '⭐' };
+const RAR = ['N', 'R', 'SR', 'UR'];
+const CCOUNTER = { // one class counter per tribe: played in the enemy phase (step 4 gives them their effects through `ctr`)
+  bear:  { n: 'รับแทน',  ic: 'shield', use: [1, 2, 3], tgt: 'ally', guard: 1, ctr: 'take',   d: 'รับการโจมตีที่เพื่อนกำลังโดนแทน' },
+  jock:  { n: 'สวนหมัด', ic: 'fist',   use: [1, 2],    tgt: [1, 2], dmg: .6, acc: 95, ctr: 'riposte', d: 'โดนตีแล้วสวนกลับ 60%' },
+  daddy: { n: 'ดึงตัว',  ic: 'hand',   use: [1, 2, 3], tgt: 'ally', ctr: 'pull',   d: 'ดึงเพื่อนที่โดนเล็งมาแทนที่ แล้วรับแทน' },
+  otter: { n: 'หลบฉาก', ic: 'swirl',  use: [1, 2, 3], tgt: 'self', buff: { dodge: 40, t: 1 }, ctr: 'dodge', d: 'หลบ +40 ต่อการโจมตีนี้' },
+};
+const isCounter = sk => !!(sk.ctr || sk.guard || (sk.buff && sk.buff.dodge));
+function cardStance(sk) {
+  if (sk.stance) return sk.stance;
+  if (sk.tear || sk.bleed) return 'f';
+  if (sk.guard || sk.heal || sk.move || sk.cure || (sk.buff && sk.buff.dodge) || sk.ctr === 'dodge' || sk.ctr === 'pull') return 'w';
+  if ((sk.stun || 0) >= .4 || sk.mark || sk.weak || sk.fade || sk.fadeHeal || sk.buff) return 'c';
+  return 'p';
+}
+function cardCost(sk) {
+  if (sk.cost != null) return sk.cost;
+  if (sk.ctr) return 1;
+  if (sk.tgt === 'allies' || (sk.dmg || 0) >= 1.4 || (sk.cd || 0) >= 3) return 3;
+  const big = (sk.stun || 0) >= .4 || (sk.tear || 0) >= 1 || sk.aoe || sk.bleed || sk.mark || sk.weak || sk.heal || sk.guard || sk.buff || sk.cure || sk.fadeHeal;
+  return big ? 2 : 1;
+}
+const isAtk = sk => Array.isArray(sk.tgt) && (sk.dmg || 0) >= .5 && !sk.aoe && !sk.ctr;
+function heroCards(h) {
+  const ks = kit(h).slice(), out = []; let atk = 0;
+  const add = (sk, i, n, extra) => {
+    const x = { ...sk, ...extra }; x.cost = cardCost(x); x.stance = cardStance(x); x.counter = isCounter(x);
+    for (let c = 0; c < n; c++) out.push({ cid: `${h.uid}:${i}:${c}`, type: 'hero', hu: h.uid, hid: h.id, n: x.n, ic: x.ic, sk: x, cost: x.cost, stance: x.stance, counter: x.counter, rar: 'N' });
+  };
+  ks.forEach((s, i) => add(s, i, isAtk(s) && atk++ < 2 ? 2 : 1));
+  const cc = CCOUNTER[h.tribe]; if (cc) add(cc, 9, 1);
+  return out;
+}
+/* support cards: every painted stage of a painted enemy is a card (A=N, A1=R, A2/A3/A4=SR, C=UR); any hero can play them, no rank rule */
+const SUPSTAGE = { A: 'N', A1: 'R', A2: 'SR', A3: 'SR', A4: 'SR', C: 'UR' };
+const SUPDEF = { // id: [enemy, stage, name, cost, stance, skill fields]
+  wchain_A:   ['wchain',  'A',  'ฟาดโซ่',          1, 'p', { dmg: .7 }],
+  wchain_A1:  ['wchain',  'A1', 'ล่ามโซ่',         2, 'c', { dmg: .5, stun: .45 }],
+  wchain_A2:  ['wchain',  'A2', 'โซ่รัดแน่น',      2, 'f', { dmg: .6, stun: .4, tear: 1 }],
+  wchain_C:   ['wchain',  'C',  'ผู้คุมยอมแพ้',    3, 'a', { dmg: 0, stun: .5, aoe: true, spGain: 2 }],
+  wneedle_A:  ['wneedle', 'A',  'เข็มเย็บผิว',      1, 'f', { dmg: .8, bleed: [2, 3] }],
+  wneedle_A1: ['wneedle', 'A1', 'เย็บแผล',          2, 'w', { heal: [3, 5], cure: true }],
+  wneedle_A2: ['wneedle', 'A2', 'เข็มสองมือ',      2, 'f', { dmg: .8, bleed: [2, 3], mark: 3 }],
+  wneedle_C:  ['wneedle', 'C',  'ผู้คุมเย็บทิ้ง',    3, 'a', { dmg: 0, heal: [4, 6], cure: true, aoe: true, spGain: 2 }],
+  wchub_A:    ['wchub',   'A',  'กระแทกพุง',        1, 'p', { dmg: .9, stun: .2 }],
+  wchub_A1:   ['wchub',   'A1', 'กอดอุ่น',          2, 'w', { heal: [4, 7] }],
+  wchub_A2:   ['wchub',   'A2', 'ตีกระบอง',         2, 'p', { dmg: 1.1, stun: .3 }],
+  wchub_A3:   ['wchub',   'A3', 'กระบองคาดอก',      2, 'w', { guard: 2 }],
+  wchub_A4:   ['wchub',   'A4', 'เทปกั้นเขต',        2, 'c', { dmg: .3, stun: .4, aoe: true }],
+  wchub_C:    ['wchub',   'C',  'ผู้คุมอ้วนยอมแพ้',  3, 'a', { dmg: 0, heal: [4, 6], aoe: true, spGain: 2 }],
+  wsumo_A:    ['wsumo',   'A',  'ตบซูโม่',          1, 'p', { dmg: .9, tear: .5 }],
+  wsumo_A1:   ['wsumo',   'A1', 'สะเทือนพื้น',      2, 'f', { dmg: .35, aoe: true, tear: .5 }],
+  wsumo_C:    ['wsumo',   'C',  'ซูโม่ยอมแพ้',      3, 'a', { dmg: .5, stun: .5, aoe: true, spGain: 2 }],
+};
+function supCard(id, n) {
+  const d = SUPDEF[id]; if (!d) return null;
+  const [en, st, nm, cost, stance, f] = d, rar = SUPSTAGE[st], k = [.7, .85, 1, 1.2][RAR.indexOf(rar)];
+  const sk = { n: nm, ic: 'rip', use: [1, 2, 3], tgt: f.heal || f.guard ? 'ally' : [1, 2, 3], acc: 92, ...f, cost, stance, sup: id };
+  if (f.aoe) { sk.tgt = f.heal ? 'allies' : [1, 2, 3]; }
+  if (sk.dmg) sk.dmg = +(sk.dmg * k).toFixed(2);
+  sk.counter = isCounter(sk);
+  return { cid: `sup:${id}:${n || 0}`, type: 'sup', hu: null, sup: id, n: nm, ic: 'rip', sk, cost, stance, counter: sk.counter, rar, art: `ecard/${en}_${st}` };
+}
+const SUP_MAX = 6; // support cards allowed in a deck
+function partyDeck() {
+  const heroes = (RUN && RUN.party ? RUN.party.map(u => S.roster.find(h => h.uid === u)).filter(Boolean) : S.roster.slice(0, 3));
+  const deck = []; heroes.forEach(h => deck.push(...heroCards(h)));
+  const have = Object.assign({}, S.coll || {}), used = {};
+  (S.deck && S.deck.sup || []).slice(0, SUP_MAX).forEach(id => { if ((have[id] || 0) > (used[id] || 0)) { const c = supCard(id, used[id] || 0); if (c) { deck.push(c); used[id] = (used[id] || 0) + 1; } } });
+  return deck;
+}
+function shuffleA(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mkCardState(deck) { return { pile: shuffleA(deck.slice()), hand: [], disc: [], sp: 0, chain: 0, last: null }; }
+const HAND_MAX = 7;
+function drawCards(cs, n) { // returns { drawn, burnt }; empty pile reshuffles the discard
+  const r = { drawn: [], burnt: [] };
+  for (let i = 0; i < n; i++) {
+    if (!cs.pile.length && cs.disc.length) { cs.pile = shuffleA(cs.disc); cs.disc = []; }
+    const c = cs.pile.pop(); if (!c) break;
+    if (cs.hand.length >= HAND_MAX) { cs.disc.push(c); r.burnt.push(c); } else { cs.hand.push(c); r.drawn.push(c); }
+  }
+  return r;
+}
 const EN = {
   wchain:   { hp: 22, spd: 3, dmg: [4, 7], dodge: 5, prot: .15, role: 'f', sk: [{ n: 'ฟาดโซ่', tgt: [1, 2], dmg: 1 }, { n: 'ล่ามโซ่', tgt: [1, 2, 3], dmg: .5, stun: .45 }] },
   wneedle:  { hp: 14, spd: 7, dmg: [3, 5], dodge: 15, prot: .05, role: 'b', sk: [{ n: 'เข็มเย็บผิว', tgt: [1, 2, 3], dmg: .8, bleed: [2, 3] }, { n: 'เย็บความทรงจำ', tgt: [1, 2, 3], dmg: .2, fade: 14 }] },
@@ -1306,7 +1393,7 @@ const ROSTER_MAX = 9;
 /* ---------------- save state ---------------- */
 let S = null;
 function save() { try { localStorage.setItem('baraDepths1', JSON.stringify(S)); } catch (e) {} }
-function norm(s) { if (s.roster) { const keep = ['ben', 'tiger', 'jay', 'dave', 'ming', 'singh']; const out = s.roster.filter(h => !keep.includes(h.id)); if (out.length) { s.bench = (s.bench || []).concat(out); s.roster = s.roster.filter(h => keep.includes(h.id)); } }   /* six-hero game: other recruits are shelved in s.bench, not deleted */ s.seen = s.seen || { spr: {}, cg: [] }; if (!s.flags) s.flags = { tiger: 1, tigerHome: 1, dave: 1, jayArrow: 1, jay: 1, tailor: 1, gate: 1, bonds: 1, fs1: 1, fs2: 1, jayStage: 3 }; s.seenI = s.seenI || []; s.arts = s.arts || {}; s.artEq = (s.artEq || []).filter(id => s.arts[id]); s.pity = s.pity || 0; if (s.prog == null) { s.prog = 3; s.tips = { town0: 1, embark: 1, explore: 1, battle: 1, skill: 1, unlock1: 1, unlock2: 1, unlock3: 1, story1: 1, story2: 1, story3: 1 }; } s.roster = s.roster.filter(h => BYID[h.id]); if (!s.roster.length) s.roster = [mkHero(BYID.ben)]; s.roster.forEach(h => { h.love = h.love || 0; h.bond = h.bond || {}; h.lvl = Math.min(XP_LV.length - 1, lvOf(h.xp || 0)); }); return s; }
+function norm(s) { if (s.roster) { const keep = ['ben', 'tiger', 'jay', 'dave', 'ming', 'singh']; const out = s.roster.filter(h => !keep.includes(h.id)); if (out.length) { s.bench = (s.bench || []).concat(out); s.roster = s.roster.filter(h => keep.includes(h.id)); } }   /* six-hero game: other recruits are shelved in s.bench, not deleted */ s.seen = s.seen || { spr: {}, cg: [] }; if (!s.flags) s.flags = { tiger: 1, tigerHome: 1, dave: 1, jayArrow: 1, jay: 1, tailor: 1, gate: 1, bonds: 1, fs1: 1, fs2: 1, jayStage: 3 }; s.seenI = s.seenI || []; s.arts = s.arts || {}; s.artEq = (s.artEq || []).filter(id => s.arts[id]); s.pity = s.pity || 0; s.deck = s.deck || { sup: [] }; s.coll = s.coll || {}; if (s.prog == null) { s.prog = 3; s.tips = { town0: 1, embark: 1, explore: 1, battle: 1, skill: 1, unlock1: 1, unlock2: 1, unlock3: 1, story1: 1, story2: 1, story3: 1 }; } s.roster = s.roster.filter(h => BYID[h.id]); if (!s.roster.length) s.roster = [mkHero(BYID.ben)]; s.roster.forEach(h => { h.love = h.love || 0; h.bond = h.bond || {}; h.lvl = Math.min(XP_LV.length - 1, lvOf(h.xp || 0)); }); return s; }
 function load() { try { const s = JSON.parse(localStorage.getItem('baraDepths1')); return s && s.v === 1 ? norm(s) : null; } catch (e) { return null; } }
 function mkHero(d) {
   const max = CAST[d.id] ? 3 : clamp(d.outfit, 1, 2);
@@ -1322,7 +1409,7 @@ function hStats(h) {
 }
 function newGame() {
   S = { v: 1, gold: 500, week: 1, roster: [mkHero(BYID.ben)], recruits: [], items: {},
-    tailor: 0, unlocked: 1, beaten: [], dead: [], arts: {}, artEq: [], pity: 0, freed: 0, seenHelp: false, seen: { spr: {}, cg: [] }, prog: 0, tips: {}, flags: {} };
+    tailor: 0, unlocked: 1, beaten: [], dead: [], arts: {}, artEq: [], pity: 0, freed: 0, seenHelp: false, seen: { spr: {}, cg: [] }, prog: 0, tips: {}, flags: {}, deck: { sup: [] }, coll: {} };
   rollRecruits(); save();
 }
 /* The game is built around six heroes. Everyone else in the files is an enemy, a shopkeeper or a face for another game:
