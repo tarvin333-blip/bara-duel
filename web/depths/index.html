@@ -2121,7 +2121,7 @@ function preloadRun(area, party) {
   const jobs = [], seen = new Set(), img = src => { if (seen.has(src) || RUN_WARM[src]) return; seen.add(src); jobs.push(artImg(src).then(() => { RUN_WARM[src] = 1; })); };
   party.forEach(h => { const A = ARTS[h.id] || {};
     ['crit', 'tear', 'tear2'].forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && img(x)));
-    if (PCARD[h.id]) ['A', 'A1', 'B', 'S4'].forEach(k => img(pcSrc(h.id, k))); });
+    if (PCARD[h.id]) ['S1', 'S2', 'S3', 'S4'].forEach(k => img(pcSrc(h.id, k))); });
   Object.keys(VFXM).forEach(k => img(`../art/vfx/${k}.png`));
   img(`../art/bg/battle_${area.id}.webp`);
   if (!DICE_WARM) jobs.push(warmDice());
@@ -3640,9 +3640,9 @@ function battle(boss) {
   });
 }
 /* painted hero cards (generated full-body art, cut out) replace the pixel sprite on the battle card */
-const PCARD = { tiger: 'C', ben: 'C' };   // value: the file of the bare stage (C = briefs painted out, mosaic + SECRET)
-const pcKey = k => ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
-const pcSrc = (id, k) => { const st = pcKey(k); return `../art/pcard/${id}_${st === 'B' && typeof PCARD[id] === 'string' ? PCARD[id] : st}.webp`; };
+const PCARD = { tiger: 'C', ben: 'C', dave: 4 };   // 'C': the file of the bare stage (briefs painted out, mosaic + SECRET); 4: four painted stages A, A1, A2, C (one per cloth layer)
+const pcKey = (k, id) => PCARD[id] === 4 ? ({ A: 'A', A1: 'A1', B: 'C', D: 'C', S1: 'A', S2: 'A1', S3: 'A2', S4: 'C' }[k] || 'A') : ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
+const pcSrc = (id, k) => { const st = pcKey(k, id); return `../art/pcard/${id}_${st === 'B' && typeof PCARD[id] === 'string' ? PCARD[id] : st}.webp`; };
 const unitEl = u => document.getElementById('U' + u.uid);
 function buildBattleDOM() {
   JIG.clear();
@@ -3664,7 +3664,9 @@ function buildBattleDOM() {
   B.focusH = alive('h')[0]; renderUnits(); log('<span class="o">ศัตรูโผล่ออกมาจากความมืด...</span>'); drawSkills();
 }
 function setSprite(u) {
-  const key = u.dd && u.cloth <= 0 && !u.dead && CAST[u.id] && CAST[u.id].down ? 'D' : sprKey(u.cloth, u.clothMax); if (u._key === key) return; u._key = key;
+  let key = u.dd && u.cloth <= 0 && !u.dead && CAST[u.id] && CAST[u.id].down ? 'D' : sprKey(u.cloth, u.clothMax);
+  if (key === 'A1' && u.side === 'h' && PCARD[u.id] === 4 && u.hp < u.hpMax * .5) key = 'S3';   // a four-stage painted card: the torn outfit falls further apart below half HP
+  if (u._key === key) return; u._key = key;
   const el = unitEl(u); if (!el) return;
   if (u.side === 'h' && PCARD[u.id]) { const im = el.querySelector('img.pc'); if (im) im.src = pcSrc(u.id, key); return; }
   if (CAST[u.id]) { const ft = el.querySelector('.ft'); if (ft) { ft.innerHTML = spriteInner(u.id, key); jigBind(u.uid, el, u.id); } return; }
