@@ -24,6 +24,19 @@ CFG = {
         'bulge': {'A2': (578, 835, 52, 56), 'B': (522, 752, 46, 46)},
         'W': 560,
     },
+    # chubby warden: ChatGPT drew A/A1/A2 from the briefs base (same pose, no alignment needed); B and C are the
+    # base with the nightstick drawn in code (tucked into the briefs / standing in front of the mosaic, its end
+    # clamped between his thighs): ChatGPT refuses those
+    'wchub': {
+        'T': {},
+        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('B', 'base_briefs'), ('C', 'base_briefs')],
+        'bare': dict(box=(250, 690, 800, 965), organ=dict(base=(528, 812), ang=-4, L=150, g=62, bend=.03, cell=36, balls=True, bo=.55, light=-1)),
+        'baton': {
+            'B': dict(top=(550, 662), bot=(516, 915), w=46, cloth=(280, 720, 780, 990), grip=118),
+            'C': dict(top=(590, 770), bot=(536, 1040), w=46, cloth=(0, 0, 1, 1), grip=118, behind=965),
+        },
+        'W': 560,
+    },
     # needle warden: the briefs base was drawn in another pose, so the outfit stage is the reference and there is
     # no B stage; sources are real transparent PNGs (their own alpha is used). Stages 1 and 2 ride so low that the
     # root shows above the cloth: 'peek' draws it and mosaics it, then puts the cloth back on top.
@@ -392,9 +405,20 @@ def run(id_):
         if key == 'C' and 'bareown' in cf:
             im, own = bare_own(im, own, cf['bareown'])
         elif key == 'C':
+            pre = np.asarray(im).astype(int)
             im = bare(im, cf['bare'])
+            if own is not None:                                              # mosaic blocks over the gap between the thighs
+                own = np.where(np.abs(np.asarray(im).astype(int) - pre).max(2) > 0, np.maximum(own, (np.asarray(im).min(2) < 243).astype(float)), own)
         if key in cf.get('peek', {}):
             im = peek(im, cf['peek'][key])
+        if key in cf.get('baton', {}):
+            from baton import draw_baton
+            import baton as BT
+            bc = dict(cf['baton'][key])
+            if own is not None: bc['opaque'] = own > .5
+            im = draw_baton(im, bc)
+            if own is not None:                                              # the stick may hang over the background
+                own = np.where(BT.LAST_MASK, 1.0, own)
         if own is not None:
             c = np.asarray(im).astype(float); af = np.clip(own, .05, 1)[..., None]
             c = np.clip((c - (1 - af) * 255) / af, 0, 255)                  # un-matte the white we composited on

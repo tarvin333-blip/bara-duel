@@ -42,6 +42,9 @@ def whiten(rgb, mask, tone=(250, 244, 234)):
     return Image.fromarray(np.clip(a * (1 - k) + col * k, 0, 255).round().astype(np.uint8))
 
 
+LAST_MASK = None
+
+
 def draw_baton(rgb, c):
     a = np.asarray(rgb).astype(float)
     H, W = a.shape[:2]
@@ -117,4 +120,13 @@ def draw_baton(rgb, c):
             ys_ = np.nonzero(under[:, x] & stick[:, x])[0]
             if len(ys_) and vis[ys_.min() - 1, x]: lip[ys_.min():ys_.min() + 3, x] = True   # only where the rubber goes in
         out[lip] = out[lip] * .6 + 60
+    global LAST_MASK
+    LAST_MASK = vis
+    if 'behind' in c:   # below this row his thighs are in front of the stick: the end slips into the gap between them
+        th = (np.arange(H)[:, None] > c['behind']) & c['opaque'] & ~stick_bg(a)
+        out[th] = a[th]; LAST_MASK = vis & ~th
     return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8))
+
+
+def stick_bg(a):
+    return a.min(2) > 243          # white background of the composited source
