@@ -30,8 +30,8 @@ CFG = {
     'wchub': {
         'T': {},
         # A3: ChatGPT's picture of him holding the stick across the briefs (800 x 1225, other framing): 'fit' scales it
-        'fit': {'torn2_hold': (60, 60, 700, 1210)}, 'ref': 'A', 'nomatch': ('C',),
-        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('A3', 'torn2_hold'), ('C', 'base_briefs')],
+        'fit': {'torn2_hold': (60, 60, 700, 1210), 'torn2_tape': (60, 60, 700, 1210)}, 'ref': 'A', 'nomatch': ('C',),
+        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('A3', 'torn2_hold'), ('A4', 'torn2_tape'), ('C', 'base_briefs')],
         'bare': dict(box=(250, 690, 800, 965), organ=dict(base=(528, 812), ang=-4, L=150, g=62, bend=.03, cell=36, balls=True, bo=.55, light=-1)),
         'W': 560,
     },
