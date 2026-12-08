@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 CFG = {
   # ben_s5: open fly, waist ~200 px wide in a 264 px picture: big man, standing up out of the fly along his belly; balls stay in the jeans
-  'ben_s5': dict(base=(207, 432), ang=170, L=82, g=28, cell=6, balls=False, light=-1, bar=.5, font=11),
+  'ben_s5': dict(base=(207, 432), ang=170, L=82, g=28, cell=9, balls=False, light=-1, bar=.5, font=11),
 }
 def run(nm):
     c = CFG[nm]
