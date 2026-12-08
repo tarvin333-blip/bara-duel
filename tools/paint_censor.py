@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 CFG = {
   # ben_s5: open fly, waist ~200 px wide in a 264 px picture: big man, standing up out of the fly along his belly; balls stay in the jeans
-  'ben_s5': dict(base=(208, 392), ang=176, L=96, g=36, bend=.06, cell=10, balls=True, light=-1, bar=.5, font=11),
+  'ben_s5': dict(base=(208, 392), ang=176, L=96, g=30, bend=.06, cell=10, balls=True, light=-1, bar=.5, font=11),
 }
 def run(nm):
     c = CFG[nm]
@@ -29,7 +29,7 @@ def run(nm):
     blur = lambda z: np.asarray(Image.fromarray(np.clip(z, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9))).astype(float)
     num = np.stack([blur(ar[..., k] * sk) for k in range(3)], -1); den = blur(sk * 255)[..., None] / 255
     field = np.where(den > .05, num / np.maximum(den, 1e-3), skin)
-    tint = np.array(c.get('tint', [.95, .88, .86])); htint = np.array(c.get('htint', [.9, .8, .78]))
+    tint = np.array(c.get('tint', [.95, .88, .86])); htint = np.array(c.get('htint', [.94, .74, .76]))   # head: redder, a touch of purple, still from his skin
     yy, xx = np.mgrid[0:H, 0:W].astype(float); dx, dy = xx - bx, yy - by
     al, ac = dx * ux + dy * uy, dx * px + dy * py            # along the shaft from the base, across it
     f = np.clip(al / L, 0, 1); ac = ac - c.get('bend', 0) * L * f * f   # a slight curve, not a ruler
@@ -37,7 +37,7 @@ def run(nm):
     shaft = (al >= -2) & (al <= L - g * .45) & (np.abs(ac) <= half)
     fb = (L - g * .45) / L; hx, hy = bx + ux * (L - g * .45) + px * c.get('bend', 0) * L * fb * fb, by + uy * (L - g * .45) + py * c.get('bend', 0) * L * fb * fb; hr = g * .58
     hd = np.hypot(xx - hx, yy - hy); head = hd <= hr
-    hair = (np.hypot(dx, dy) <= g * .62) & (al < g * .12)    # a small tuft where it leaves the fly (a big one read as a dark box)
+    hair = (np.hypot(dx, dy) <= g * .45) & (al < g * .08)    # a small tuft where it leaves the fly (a big one read as a dark box)
     balls = np.zeros_like(shaft); bsh = np.ones((H, W))
     if c['balls']:
         for k in (-1, 1):
@@ -73,8 +73,15 @@ def run(nm):
             if mm.any():   # each block its own colour: a little light and warmth jitter, as a real mosaic over skin, hair and shade
                 j = rng.normal(0, .07); w = rng.normal(0, .03); blk[sl] = out[sl][mm].mean(0) * (1 + j) * np.array([1 + w, 1, 1 - w])
     from PIL import ImageFilter as IF
-    edge = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(IF.MaxFilter(3)).filter(IF.GaussianBlur(1.6))).astype(float)[..., None] / 255
-    res = ar * (1 - edge) + blk * edge
+    if c.get('soft'):   # round rim (the user's phone mock-up)
+        edge = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(IF.MaxFilter(3)).filter(IF.GaussianBlur(1.6))).astype(float)[..., None] / 255
+        res = ar * (1 - edge) + blk * edge
+    else:   # hard square steps, a narrow column of blocks along the shaft (the user's photo references): a cell is a block when the organ covers 30% of it
+        res = ar.copy()
+        for gy in range(y0 - cell, y1 + cell, cell):
+            for gx in range(x0 - cell, x1 + cell, cell):
+                sl = (slice(max(0, gy), gy + cell), slice(max(0, gx), gx + cell))
+                if mask[sl].mean() >= .3: res[sl] = blk[sl]
     img = Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(img)
     fo = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', c['font'])
     cx_, cy_ = bx + ux * L * c['bar'], by + uy * L * c['bar']; bw, bh = int(c['font'] * 5.8), int(c['font'] * 1.45)
