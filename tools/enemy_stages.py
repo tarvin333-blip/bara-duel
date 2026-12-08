@@ -38,7 +38,7 @@ CFG = {
     # sumo boss: front-facing base (more stages follow from ChatGPT)
     'wsumo': {
         'T': {}, 'ref': 'A', 'nomatch': ('C',),
-        'stages': [('A', 'dressed'), ('C', 'base_briefs')],
+        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('C', 'base_briefs')],
         'bare': dict(box=(360, 850, 720, 1070), organ=dict(base=(522, 990), ang=-3, L=200, g=84, bend=.03, cell=38, balls=True, bo=.55, light=-1)),
         'W': 560,
     },
