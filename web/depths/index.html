@@ -445,6 +445,22 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes atew{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.25)}}
 .ate-flash{position:absolute;inset:0;z-index:29;pointer-events:none;box-shadow:inset 0 0 0 4px #ff3b1a,inset 0 0 90px #ff1a1a88;animation:ateflash .7s ease-out forwards}
 @keyframes ateflash{0%,40%{opacity:1}100%{opacity:0}}
+.rv{position:absolute;inset:0;z-index:44;overflow:hidden;cursor:pointer;touch-action:manipulation;background:radial-gradient(ellipse 60% 55% at 50% 48%,#5a1428cc,#1a040acc 55%,#000e 100%);animation:rvin .18s ease-out}
+.rv.out{transition:opacity .28s;opacity:0}
+@keyframes rvin{from{opacity:0}}
+.rv-sp{position:absolute;left:50%;top:6%;width:120%;height:90%;transform:translateX(-50%);background:radial-gradient(ellipse 34% 46% at 50% 52%,#ffd6e455,#ff6a9a1a 60%,transparent 75%);pointer-events:none}
+.rv-fig{position:absolute;left:50%;top:7%;bottom:15%;width:94%;transform:translateX(-50%);display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.rv-fig img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 0 2px #ffd6e4) drop-shadow(0 0 14px #ff5a9a99) drop-shadow(0 18px 18px #000c);will-change:transform}
+.rv-fig img.px{image-rendering:pixelated;height:100%;width:auto}
+.rv.bare .rv-sp{animation:rvbeat 1.05s ease-in-out infinite}
+@keyframes rvbeat{0%,100%{opacity:.75}18%{opacity:1}32%{opacity:.8}46%{opacity:1}}
+.rv-l{position:absolute;left:0;right:0;top:3%;text-align:center;font:900 30px/1 var(--hd,serif);letter-spacing:.06em;color:#fff3df;text-shadow:0 3px 0 #000,0 0 18px #ff5a9a;pointer-events:none}
+.rv-say{position:absolute;left:8%;right:8%;bottom:5%;text-align:center;font-size:16px;color:#ffe3ec;background:linear-gradient(90deg,transparent,#000c 15%,#000c 85%,transparent);padding:9px 24px;text-shadow:0 2px 0 #000;pointer-events:none}
+.rv-say:empty{display:none}
+.rv-sh{position:absolute;left:50%;top:50%;width:46%;image-rendering:pixelated;pointer-events:none;animation:rvsh .9s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes rvsh{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.7);opacity:0}}
+.rv-st{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(closest-side,#fff7,#fff2 55%,transparent);filter:blur(9px);mix-blend-mode:screen;pointer-events:none;animation:rvst 2.2s ease-out forwards}
+@keyframes rvst{from{transform:translateY(0) scale(.5);opacity:0}25%{opacity:.85}to{transform:translateY(-130px) scale(1.5);opacity:0}}
 .az{position:absolute;inset:0;z-index:43;cursor:pointer;touch-action:manipulation;background:#0009}
 .az-box{position:absolute;left:0;right:0}
 .az-cv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
@@ -4180,7 +4196,8 @@ async function applySkill(u, sk, t0) {
   const tearP0 = crit ? 1 : sk.tear != null ? Math.max(sk.tear, .3) : (dmg ? Math.min(.6, .22 + dmg / t.hpMax * .9) : 0), tearP = t.side === 'h' ? tearP0 * .5 : tearP0 + (u.side === 'h' ? rel('tear') : 0), tough = t.side === "h" ? S.tailor * .12 : 0;
   // a killing blow on a man still dressed rips him bare first, so every fallen enemy is seen stripped (thralls excluded: bare frees them)
   const lethal = heroAtk && dmg && t.side === 'e' && !t.story && !t.thrall && t.cloth > 0 && dmg >= t.hp;
-  if (lethal) { while (t.cloth > 1 && !t.dead) await tearCloth(t, true); if (t.cloth > 0 && !t.dead) await tearCloth(t); }
+  if (lethal) { while (t.cloth > 1 && !t.dead) await tearCloth(t, true); if (t.cloth > 0 && !t.dead) await tearCloth(t);
+    if (!t.dead && !t.corpse && window.SPEED !== 0) { zoomTo(t, 1.22, 'crotch'); await sleep(650); } }   // he stands bare for a beat, then falls and his ghost rises
   else if (t.cloth > 0 && chance(tearP - (sk.tear === 1 ? 0 : tough))) await tearCloth(t);
   if (t.dead) { renderUnits(); return; }
   if (heroAtk && dmg && !t.corpse && t.hp > 0) {   // relic procs on our hits
@@ -4324,6 +4341,33 @@ function softPaint(el, src) {
 }
 /* mash cut-in: the spot to tap is blown up in a slanted panel; the panel's cut (flat, rising, falling, upright) depends on the man and the spot */
 const AZ_SH = { h: ['0,10 100,10 100,90 0,90', 50], du: ['0,60 100,4 100,52 0,100', 54], dd: ['0,4 100,52 100,100 0,52', 52], v: ['32,0 68,0 68,100 32,100', 50] };   // % of the panel box (portrait: 52% of the screen height, centred)
+/* after the tap-to-strip: the camera pulls back from the torn spot to the whole man, so his new state of dress is seen at once.
+   Starts close on the part that gave, flash + scraps flying off, springs out to the full figure, then creeps back in while he holds.
+   src: picture; o: { px (pixel sprite), mir, part ('crotch'|'chest'), oy (origin y 0..1 of the picture), bare, label, say, shards: [srcs] }
+   Tap to go on once it has opened. Skipped at speed 0 / auto. */
+const REV_T = ['อ... อย่ามองนะ!', 'เอาคืนมาเดี๋ยวนี้!', 'ไอ้บ้า... หนาวนะเว้ย', 'มองอะไรนักหนา!', 'ห... หอสั่งให้ข้าสู้นะ ไม่ใช่โชว์!', 'ชิ... ปิดไม่ทันแล้ว'];
+function reveal(src, o = {}) {
+  if (window.SPEED === 0 || window.AUTO || !B) return Promise.resolve();
+  return new Promise(res => {
+    const bt = $('#battle'), d = document.createElement('div'); d.className = 'rv' + (o.bare ? ' bare' : '');
+    const oy = o.oy != null ? o.oy : o.part === 'crotch' ? .6 : .36;
+    d.innerHTML = `<div class="rv-sp"></div><div class="rv-fig"><img class="${o.px ? 'px' : ''}" src="${src}" alt=""></div><b class="rv-l">${o.label || (o.bare ? 'หมดเปลือก!' : 'เสื้อขาด!')}</b><b class="rv-say">${o.say || ''}</b>`;
+    bt.appendChild(d);
+    const im = d.querySelector('.rv-fig img'), f = o.mir ? 'scaleX(-1) ' : '', fw = document.createElement('div'); fw.className = 'ci-flash'; d.appendChild(fw);
+    im.style.transformOrigin = `50% ${oy * 100}%`;
+    const HOLD = o.bare ? 2300 : 1800;
+    im.animate([{ transform: f + 'scale(2.6)', offset: 0 }, { transform: f + 'scale(.96)', offset: .2, easing: 'cubic-bezier(.3,1.5,.5,1)' }, { transform: f + 'scale(1)', offset: .3 }, { transform: f + 'scale(1.09)', offset: 1 }], { duration: HOLD, easing: 'ease-out', fill: 'forwards' });
+    (o.shards || []).forEach((sh, i) => { const g = document.createElement('img'); g.className = 'rv-sh'; g.src = sh; g.style.transform = `translate(-50%,-50%)${o.mir ? ' scaleX(-1)' : ''}`;
+      g.style.setProperty('--dx', (i % 2 ? 1 : -1) * R(90, 160) + 'px'); g.style.setProperty('--dy', R(-40, 140) + 'px'); g.style.setProperty('--rot', R(-60, 60) + 'deg'); d.appendChild(g); });
+    if (o.bare) [0, 450, 1000].forEach((ms, i) => setTimeout(() => { if (!d.isConnected) return; const st = document.createElement('i'); st.className = 'rv-st';
+      Object.assign(st.style, { left: 50 + (i - 1) * 12 + '%', top: (oy * 70 + 14) + '%' }); d.appendChild(st); }, ms));
+    sfx('tear'); setTimeout(() => d.isConnected && sfx(o.bare ? 'heart' : 'ui'), 380);
+    let open = false, end; setTimeout(() => open = true, 450);
+    const close = () => { if (!d.isConnected || d.classList.contains('out')) return; clearTimeout(end); d.classList.add('out'); setTimeout(() => { d.remove(); res(); }, 280); };
+    d.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (open) close(); };
+    end = setTimeout(close, HOLD);
+  });
+}
 function ateZoom(u, part, ms = 1700, label = 'กดรัวๆ!') {
   return new Promise(res => {
     const bt = $('#battle'), W = bt.clientWidth, H0 = bt.clientHeight, H = Math.round(H0 * .52), bt0 = Math.round((H0 - H) / 2);
@@ -4376,6 +4420,13 @@ async function tearCloth(t, quiet) {
   parts.forEach(p => { const im = document.createElement('img'); im.className = 'shard'; im.src = art(t.id, p);
     im.style.setProperty('--dx', R(-50, 50) + 'px'); im.style.setProperty('--rot', R(-30, 30) + 'deg'); flip.appendChild(im); setTimeout(() => im.remove(), 1000); });
   setSprite(t); sfxSprite('rip', t, { fitW: 1.15 });
+  if (tease || strug >= 0) {   // he was just tapped bare: pull back and show the whole man in what is left of his clothes
+    const pc = t.side === 'h' && PCARD[t.id], ft = FOOT[t.id] || [4, 176];
+    await reveal(pc ? pcSrc(t.id, t._key) : art(t.id, t._key), { px: !pc, mir: t.side === 'e', part, bare: !t.cloth,
+      oy: pc ? (part === 'crotch' ? .6 : .34) : (ft[0] + (ft[1] - ft[0]) * (part === 'crotch' ? .56 : .36)) / 180,
+      shards: pc ? [] : parts.map(p => art(t.id, p)),
+      say: t.side === 'e' ? pick(REV_T) : pick(((BARKS[t.id] || {})[t.cloth ? 'tear' : 'bare']) || RIP_T._) });
+  }
   if (window.SPEED !== 0) { zoomTo(t, 1.16, part); clearTimeout(B.zt); B.zt = setTimeout(() => { if (!B.active || B.active !== t) zoomTo(null); }, 950); }
   const rg = regOf(t.id, t._key || 'A') || {};
   kick(t.uid, 40, rg.butt ? 'butt' : t.cloth ? 'pec' : (rg.crotch ? 'crotch' : 'belly'));
@@ -5443,13 +5494,17 @@ async function tearRip(u, d, band, from, fl) {
   const fl2 = b2[3] && u.side === 'h' ? ' scaleX(-1)' : '';
   const fw = document.createElement('div'); fw.className = 'ci-flash'; d.appendChild(fw); setTimeout(() => fw.remove(), 450);
   sfx('tear'); img.getAnimations().forEach(x => x.cancel()); img.style.transform = `skewX(10deg)${fl2}`; seeCG(b2[0]);
-  camPath(img, b2, [[0, 'chest', 3.4], [.22, 'chest', 3.1], [.48, 'hip', 3], [.8, 'all', 1.25], [1, 'all', 1.25]], 1900);
+  camPath(img, b2, [[0, 'chest', 3.4], [.5, 'chest', 3.1], [1, 'hip', 3]], 900);
   nm.innerHTML = won ? 'แควก!<small>เดือดขึ้นมา · พลัง +20%</small>' : 'ขาด!';
   setTimeout(() => { if (nm.isConnected) nm.innerHTML = `<span style="font-size:.6em">${pick(RIP_T[u.id] || RIP_T._)}</span>${won ? '<small>พลัง +20%</small>' : ''}`; }, 900);
   band.animate([{ transform: 'translateX(-14px) skewX(-10deg)' }, { transform: 'translateX(12px) skewX(-10deg)' }, { transform: 'translateX(0) skewX(-10deg)' }], { duration: 260 });
   img.animate([{ transform: `skewX(10deg)${fl2} scale(1.12)` }, { transform: `skewX(10deg)${fl2} scale(1)` }], { duration: 500, easing: 'ease-out' });
   if (won) { u.fx.push({ k: 'buff', dmg: .2, t: 3 }); renderUnits(); }
-  await sleep(2100);
+  await sleep(950);
+  // pull back: the whole torn painting, full screen, before the band leaves
+  const say = nm.querySelector('span') ? nm.querySelector('span').textContent : pick(RIP_T[u.id] || RIP_T._);
+  const rv = reveal(b2[0], { mir: !!fl2, part: 'chest', oy: .45, label: won ? 'แควก! พลัง +20%' : 'เสื้อขาด!', say });
+  await sleep(200); band.style.opacity = 0; await rv;
   band.animate([{ transform: 'translateX(0) skewX(-10deg)' }, { transform: `translateX(${-from * 110}%) skewX(-10deg)` }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
   await sleep(300); d.remove();
 }
