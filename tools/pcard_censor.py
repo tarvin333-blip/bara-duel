@@ -69,8 +69,8 @@ def run(hid, cell=14, seed=7):
             use = al if al.sum() > 4 else np.ones_like(al)
             res[sl][..., :3] = ar[sl][..., :3][use].mean(0); res[sl][..., 3] = 255
     img = Image.fromarray(res.astype(np.uint8), 'RGBA')
-    d = ImageDraw.Draw(img); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 15)
-    bw, bh = 82, 22; bx, by = cx - bw // 2, cy + 4 - bh // 2
+    d = ImageDraw.Draw(img); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 10)
+    bw, bh = 56, 15; bx, by = cx - bw // 2, cy + 37 - bh // 2   # small, on the head (user 2026-12-08)
     d.rectangle([bx, by, bx + bw, by + bh], fill=(8, 6, 6, 245)); d.text((cx, by + bh / 2 + 1), 'SECRET', font=f, fill=(236, 226, 200, 255), anchor='mm')
     img.save(f"web/art/pcard/{cfg.get('out', hid + '_C')}.webp", quality=90, method=6); print(hid, 'ok')
     bg = Image.new('RGBA', img.size, (40, 28, 30, 255)); bg.alpha_composite(img); bg.crop((cx - 150, cy - 130, cx + 150, cy + 150)).convert('RGB').resize((600, 560)).save(f'/tmp/claude-0/s/587747025641/scratchpad/{hid}_cens.jpg')
