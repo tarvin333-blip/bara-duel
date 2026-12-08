@@ -16,6 +16,7 @@ import math
 import numpy as np
 from PIL import Image, ImageFilter
 import baton
+from paint_censor import organ_mosaic
 from baton import draw_baton
 
 SRC, OUT = 'art/src/wchub/torn2_grip.webp', 'art/src/wchub/torn2_tuck.webp'
@@ -29,8 +30,14 @@ HAND = [(584, 706), (590, 690), (600, 681), (617, 679), (640, 684), (656, 672), 
         (745, 660), (790, 640), (790, 738), (770, 749), (755, 760), (740, 768), (725, 778), (710, 788), (690, 798),
         (670, 806), (655, 811), (630, 809),
         (615, 806), (603, 795), (598, 770), (596, 745), (596, 722), (590, 716)]
+# his cock pushed up by the stick: ridge in the pouch (base -> top at the band), head over the band, 36 px cells (3.5%)
+POP = dict(ridge_base=(516, 876), ridge_top=(546, 786), g=46, band=783,
+           head=dict(base=(545, 806), ang=166, L=92, g=46, bend=.05, cell=26, balls=False, light=-1))
+SIDE = [(597, 832), (606, 828), (630, 818), (660, 805), (690, 792), (716, 780), (740, 772)]  # leg opening of the side panel (x, y)
+STRAP_TOP = lambda x: 783 - max(0, x - 594) * .16                   # just under the top of the band
+POUCH_EDGE = [(786, 612), (800, 612), (812, 609), (824, 604), (836, 597), (848, 590), (860, 584), (872, 576), (890, 563)]  # (y, x)
 STRAP = dict(left=[(436, 771), (420, 766), (400, 760), (370, 751), (340, 745), (312, 741)],   # band centre, outward
-             right=[(606, 788), (640, 784), (675, 778), (710, 771), (752, 764)], half=5)  # right side of the briefs
+             right=[(594, 786), (620, 785), (650, 781), (680, 776), (712, 770), (752, 764)], half=5)  # right side of the briefs
 PIVOT = (735, 730)                     # his wrist: the hand turns about it
 ANG = 28                               # degrees, clockwise: the fist tilts with the stick
 WRIST = (708, 750)                     # the turn ramps from full (x <= 708) to none (x >= 750): the wrist bends
@@ -218,6 +225,66 @@ def main():
     ca = np.asarray(canvas).astype(float); kk = ca[..., 3:] / 255
     out = out * (1 - kk) + ca[..., :3] * kk
     knobm = kk[..., 0] > .1
+    # the pouch's right side (hidden by the old stick): one smooth curve from the waistband down into the leg
+    # opening, instead of the straight cut + corner; cloth left of it, skin right of it, a soft dark outline on it
+    ey, ex = np.array(POUCH_EDGE, float).T
+    for y in range(int(ey[0]), int(ey[-1])):
+        e = np.interp(y, ey, ex)
+        row = out[y].copy()
+        dark = np.nonzero(row[575:650].max(1) < 105)[0]
+        old = 575 + dark[-1] if len(dark) else int(e)
+        for x in range(int(e) - 6, max(old, int(e)) + 3):
+            if x < e:                      # inside: the cloth a little way in, darker toward the rim
+                if row[x].max() > 105: out[y, x] = row[int(e) - 9] * (.8 + .2 * (e - x) / 6)
+            else:                          # outside: his skin from just past the old edge
+                src = min(W - 1, x + (max(old, int(e)) - int(e)) + 4)
+                out[y, x] = row[src]
+    # (user's red triangle) the briefs' right side is a black panel, not skin: from the band down to a leg-opening
+    # line that runs from the pouch edge up-right to the band at his hip
+    lx_, ly_ = np.array(SIDE, float).T
+    side = np.zeros((H, W), bool)
+    for x in range(int(lx_[0]), int(lx_[-1])):
+        side[int(STRAP_TOP(x)):int(np.interp(x, lx_, ly_)), x] = True
+    ref = out[795:815, 588:606].reshape(-1, 3); ref = ref[ref.max(1) < 105]
+    cb = np.median(ref, 0) if len(ref) else np.array([40, 38, 44])
+    lo = np.array([np.interp(x, lx_, ly_) for x in range(W)])[None, :]
+    up = np.array([STRAP_TOP(x) for x in range(W)])[None, :]
+    v = np.clip((yy - up) / np.maximum(lo - up, 1), 0, 1)
+    shp = .85 + .7 * np.exp(-((v - .35) / .22) ** 2) * np.clip((lx_[-1] - xx) / 60, .2, 1) - .3 * np.clip((v - .75) / .25, 0, 1)
+    pc_ = cb[None, None] * shp[..., None] + np.random.default_rng(5).normal(0, 2.2, (H, W))[..., None]
+    sk_ = np.clip(blur(side * 255., .8) / 255, 0, 1)[..., None]
+    out = out * (1 - sk_) + pc_ * sk_
+    sideline = np.zeros((H, W))
+    for x in range(int(lx_[0]), int(lx_[-1])):
+        y_ = np.interp(x, lx_, ly_); sideline[int(y_) - 1:int(y_) + 1, x] = 1
+    sideline = np.clip(blur(sideline * 255., .8) / 255 * 1.4, 0, 1)
+    sh2 = np.clip(blur(np.roll(side, 3, axis=0) * 255., 2.5) / 255 - side, 0, 1)
+    out = out * (1 - .55 * sideline[..., None]) * (1 - .25 * sh2[..., None])
+    cloth |= side
+    ol = np.zeros((H, W))
+    for y in range(int(ey[0]), int(ey[-1])):
+        e = np.interp(y, ey, ex)
+        if y < np.interp(e, lx_, ly_) - 2: continue   # the side panel carries on here: no outline
+        ol[y, int(e) - 1:int(e) + 1] = 1
+    ol = np.clip(blur(ol * 255., .8) / 255 * 1.4, 0, 1)
+    out = out * (1 - .55 * ol[..., None])
+    # (user's sketch) the stick shoved in pushes his cock up: its shaft shows as a ridge in the pouch beside the
+    # stick and the head pops out over the waistband, mosaicked like every bare crotch in the game
+    if POP:
+        bx_, by_ = POP['ridge_base']; tx_, ty_ = POP['ridge_top']; g_ = POP['g']
+        L_ = math.hypot(tx_ - bx_, ty_ - by_); vx, vy = (tx_ - bx_) / L_, (ty_ - by_) / L_
+        al_ = (xx - bx_) * vx + (yy - by_) * vy; ac_ = (xx - bx_) * -vy + (yy - by_) * vx
+        t_ = ac_ / (g_ / 2)
+        kk_ = np.clip(al_ / 14, 0, 1) * np.clip((L_ + 4 - al_) / 6, 0, 1) * (np.abs(t_) < 1.6)
+        lift = (62 * np.exp(-((t_ + .3) / .38) ** 2) - 30 * np.exp(-((t_ - .9) / .25) ** 2)) * kk_
+        cm_ = np.clip(blur((cloth & (yy > POP['band'] + 2)) * 255., 1.5) / 255, 0, 1)
+        lift = blur(lift + 128, 1.2) - 128
+        out += (lift * cm_)[..., None] * np.array([.95, .95, 1])
+        before = out.copy()
+        out = organ_mosaic(out, POP['head'])
+        keep = (yy >= POP['band']) | baton.LAST_MASK | knobm     # only above the band, behind the stick
+        out[keep] = before[keep]
+        popm = np.abs(out - before).max(2) > 0
     # the briefs' waistband on his right side, hidden under the hand before: from the pouch corner up to his hip,
     # over the stick (it is tucked under the band), under the hand and the suspender strap
     # it is not drawn: the painted band on his LEFT side is copied, mirrored, along a matching path on the right
@@ -233,7 +300,7 @@ def main():
             v = y - c_
             band[y, x] = np.clip(hw + .5 - abs(v), 0, 1)
             col[y, x] = bilinear(a, np.array(xl), np.array(yl + v))
-    fade = np.clip((Rx[-1] - xx) / 10, 0, 1)                # thins out where it wraps round his hip
+    fade = np.clip((Rx[-1] - xx) / 10, 0, 1) * np.clip((xx - Rx[0]) / 8, 0, 1)   # wraps round his hip / grows out of the pouch's own top edge
     allow = (xx < 740) | (warm & (a.max(2) > 110))        # behind the suspender strap past his hip
     band *= allow * fade
     shb = np.clip(blur(np.roll(band, 2, axis=0) * 255., 2) / 255 - band, 0, 1) * allow
@@ -248,7 +315,7 @@ def main():
     # the hand's own soft shadow on the belly under it
     sh = np.clip(blur(np.roll(kf, 5, axis=0) * 255., 4) / 255 - kf, 0, 1)[..., None]
     out = out * (1 - .28 * sh)
-    na = al.copy(); m_ = stick | beltm | knobm | strapm | stickvis; na[m_] = 1
+    na = al.copy(); m_ = stick | beltm | knobm | strapm | stickvis | (popm if POP else False); na[m_] = 1
     res = np.dstack([np.clip(out, 0, 255), na * 255]).round().astype(np.uint8)
     Image.fromarray(res, 'RGBA').save(OUT, lossless=True)
     print('wrote', OUT, 'top', top, 'bot', bot)
