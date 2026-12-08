@@ -1507,7 +1507,7 @@ function hmSoft() {
   const im = $('#hmImg'), pic = $('#hmPic');
   const go = () => { const W = pic.clientWidth, H = pic.clientHeight; if (!W || !im.naturalWidth) return;
     const sb = softBody(pic, W, H, c => hmDraw(c, im, W, H), null, .045, true); im.style.visibility = 'hidden'; const at = (f, e) => { const r = pic.getBoundingClientRect(); f(e.clientX - r.left, e.clientY - r.top); };   // the painting starts under the top bar: local coordinates
-    HT.soft = { tap: e => at(sb.tap, e), hold: e => at(sb.hold, e), drag: e => at(sb.drag, e), release: sb.release, stop: () => { sb.stop(); im.style.visibility = ''; } }; };
+    HT.soft = { tap: (e, k) => at((x, y) => sb.tap(x, y, k), e), hold: e => at(sb.hold, e), drag: e => at(sb.drag, e), release: sb.release, stop: () => { sb.stop(); im.style.visibility = ''; } }; };
   if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true });
 }
 function hmSay(t, ms = 2500) {
@@ -1569,6 +1569,11 @@ function hmTap(e) {
     if (HT.top) return; const n = performance.now(); if (n - HT.mv < 80) return; HT.mv = n; HT.last = n;
     const h = hmHero(); if (!h) return; const N = HOME[h.id].length, av = hmAvail(h), stuck = HM.stage >= av - 1 && av < N; hmGauge(stuck ? Math.min(90, HT.g + 2) : HT.g + 2);
     if (HT.g >= 100 && !stuck) (HM.stage >= N - 1 ? hmTop() : hmStrip()); });
+  // idle life: every few seconds the body gives a small sag-and-bounce somewhere on the torso/hips, so the painting is never dead still
+  const idle = () => { setTimeout(idle, 3200 + Math.random() * 2600);
+    if ($('#app').dataset.scr !== 'town' || HT.busy || HT.down || document.hidden || !HT.soft || performance.now() - HT.last < 1500) return;
+    const r = pic.getBoundingClientRect(); HT.soft.tap({ clientX: r.left + r.width * (.36 + Math.random() * .28), clientY: r.top + r.height * (.3 + Math.random() * .36) }, .3); };
+  setTimeout(idle, 3000);
   addEventListener('pointerup', () => { HT.down = 0; if (HT.held && HT.soft) HT.soft.release(); HT.held = 0; });
   setInterval(() => { if ($('#app').dataset.scr !== 'town' || HT.busy) return; const n = performance.now();
     if (HM.stage && n - HT.last > 25000) hmReset(true);
