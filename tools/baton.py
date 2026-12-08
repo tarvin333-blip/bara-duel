@@ -74,7 +74,7 @@ def draw_baton(rgb, c):
     # cast shadow on the skin: offset to the lower right, soft
     sh = np.zeros((H, W)); sh[stick & ~under] = 1
     sh = np.roll(np.roll(sh, int(w * .28), 1), int(w * .2), 0)
-    sh = _blur(sh, w * .22) * (~stick) * (~under) * .5
+    sh = _blur(sh, w * .22) * (~stick) * (~under) * c.get('shadow', .5)
     out *= (1 - sh)[..., None]
     # rubber
     base = np.array(c.get('col', [38, 36, 42]), float)
