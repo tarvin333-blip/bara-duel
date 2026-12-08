@@ -1,10 +1,33 @@
-// Card system test for web/depths.  usage: node tools/card_test.js --unit
+// Card system test for web/depths.  usage: node tools/card_test.js --unit | --sim <battles>
 const { chromium } = require('playwright');
+const SIM = process.argv.includes('--sim'), N = +(process.argv[process.argv.indexOf('--sim') + 1] || 10);
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.addInitScript(() => { try { localStorage.setItem('bd_tutOff', '1'); localStorage.removeItem('baraDepths1'); } catch (e) {} const stub = { finished: Promise.resolve(), cancel() {}, set onfinish(f) {} }; Element.prototype.animate = () => stub; });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + require('path').resolve(__dirname, '../web/depths/index.html'));
+  if (SIM) {   // auto battles through the card round loop
+    const out = await p.evaluate(async (N) => {
+      const ids = ['ben', 'tiger', 'jay', 'dave', 'ming', 'singh'], res = { r: [], rounds: [], plays: 0, sp: [] };
+      newGame(); S.cards = true; S.roster = ids.map(id => mkHero(BYID[id]));
+      window.SPEED = 0; window.AUTO = true;
+      const orig = playCard; let plays = 0; playCard = async (c, t) => { plays++; return orig(c, t); };
+      for (let g = 0; g < N; g++) {
+        const party = ids.slice().sort(() => Math.random() - .5).slice(0, 3).map(id => S.roster.find(h => h.id === id));
+        party.forEach(h => { h.hp = hStats(h).hpMax; h.dd = false; h.cloth = h.clothMax; h.fade = 0; });
+        RUN = { area: 'prison', len: 'short', afx: artFxTable(), party: party.map(h => h.uid), items: {}, light: 100, gold: 0, steps: 0, lost: [], battles: 0, safe: true, freedHunks: [], xp: 0 };
+        const r = await Promise.race([battle(false), new Promise(r => setTimeout(() => r('timeout'), 30000))]);
+        res.r.push(r); if (r === 'timeout') { res.stuck = { round: B.round, sp: B.cs.sp, hand: B.cs.hand.map(c => c.n + '/' + cardWhy(c)), h: alive('h').map(h => h.name + ' ' + h.hp + (h.stunR ? ' stun' : '')), e: alive('e').map(e => e.name + ' ' + e.hp) }; break; } res.rounds.push(B.round); res.sp.push(B.cs.sp);
+        if (S.dead.length) S.dead.length = 0;
+      }
+      res.plays = plays; return res;
+    }, N);
+    const t = {}; out.r.forEach(x => t[x] = (t[x] || 0) + 1);
+    console.log('card battles:', JSON.stringify(t), '| avg rounds:', (out.rounds.reduce((a, b) => a + b, 0) / Math.max(1, out.rounds.length)).toFixed(1), '| cards played:', out.plays, '| page errors:', errs.length);
+    if (out.stuck) console.log('  STUCK', JSON.stringify(out.stuck));
+    errs.slice(0, 10).forEach(x => console.log('  ERR', x));
+    await b.close(); process.exit(errs.length || t.timeout || out.rounds.some(r => r < 1) ? 1 : 0);
+  }
   const out = await p.evaluate(() => {
     const ids = ['ben', 'tiger', 'jay', 'dave', 'ming', 'singh'], bad = [], info = {};
     newGame(); S.roster = ids.map(id => mkHero(BYID[id]));
