@@ -38,19 +38,29 @@ def run(nm):
     fb = (L - g * .45) / L; hx, hy = bx + ux * (L - g * .45) + px * c.get('bend', 0) * L * fb * fb, by + uy * (L - g * .45) + py * c.get('bend', 0) * L * fb * fb; hr = g * .58
     hd = np.hypot(xx - hx, yy - hy); head = hd <= hr
     hair = (np.hypot(dx, dy) <= g * .62) & (al < g * .12)    # a small tuft where it leaves the fly (a big one read as a dark box)
-    balls = np.zeros_like(shaft)
+    balls = np.zeros_like(shaft); bsh = np.ones((H, W))
     if c['balls']:
         for k in (-1, 1):
-            cx_, cy_ = bx + px * k * g * .5 - ux * g * .75, by + py * k * g * .5 - uy * g * .75
-            balls |= np.hypot(xx - cx_, yy - cy_) <= g * .62
+            cx_, cy_ = bx + px * k * g * .5 - ux * g * .75, by + py * k * g * .5 - uy * g * .75; br = g * .62
+            dd = np.hypot(xx - cx_, yy - cy_); inn = dd <= br; balls |= inn
+            sp = .5 + .62 * np.sqrt(np.clip(1 - (dd / br) ** 2, 0, 1)) + .12 * lt_ * np.clip(((xx - cx_) * px + (yy - cy_) * py) / br, -1, 1) if (lt_ := c['light']) else 1
+            bsh = np.where(inn, np.minimum(bsh, sp) if k == 1 else sp, bsh)
     lt = c['light']   # which side the light comes from (+1 / -1 across the shaft)
     t = np.clip(ac / np.maximum(half, 1), -1, 1)
-    shade = .78 + .28 * np.sqrt(np.clip(1 - t * t, 0, 1)) + .08 * t * lt   # round but soft: lit middle, slightly darker edges
+    shade = .52 + .62 * np.sqrt(np.clip(1 - t * t, 0, 1)) + .16 * t * lt   # round: lit middle, dark edges, a brighter lit side
+    rng = np.random.default_rng(3)
+    # veins: two sinuous dark lines along the shaft; a dark rim under the head
+    for ph, amp, off in ((0, .22, .18), (2.1, .16, -.28)):
+        vt = off + amp * np.sin(f * 7 + ph); shade = np.where(np.abs(t - vt) < .09, shade * .8, shade)
+    shade = np.where((al > L - g * 1.05) & (al < L - g * .8), shade * .72, shade)
+    texture = 1 + .1 * rng.standard_normal((H, W))   # skin grain, hair and wrinkles so every block is its own colour
     col = np.zeros((H, W, 3)); mask = np.zeros((H, W), bool)
-    for m_, tn, sh_ in ((balls, tint * .9, .92), (shaft, tint, None), (hair, tint * .62, 1.0)):
+    hairtex = np.where(rng.random((H, W)) < .45, .45, 1.0)   # dark strands among skin
+    seam = np.abs(ac) < g * .06   # the line between the balls
+    for m_, tn, sh_ in ((balls, tint * .88, bsh * np.where(seam, .7, 1) * (1 + .14 * rng.standard_normal((H, W)))), (shaft, tint, shade * texture), (hair, tint * .8, hairtex * texture)):
         if not m_.any(): continue
-        col[m_] = field[m_] * tn * (shade[m_][:, None] if sh_ is None else sh_); mask |= m_
-    hs = .8 + .26 * np.sqrt(np.clip(1 - (hd / hr) ** 2, 0, 1)) + .06 * lt * np.clip(((xx - hx) * px + (yy - hy) * py) / hr, -1, 1)
+        col[m_] = field[m_] * tn * sh_[m_][:, None]; mask |= m_
+    hs = (.55 + .6 * np.sqrt(np.clip(1 - (hd / hr) ** 2, 0, 1)) + .14 * lt * np.clip(((xx - hx) * px + (yy - hy) * py) / hr, -1, 1)) * texture
     col[head] = field[head] * htint * hs[head][:, None]; mask |= head
     out = ar.copy(); out[mask] = col[mask]
     # mosaic only where the organ is: a cell becomes a block when the organ covers a third of it, and takes the organ's mean colour
@@ -60,7 +70,8 @@ def run(nm):
     for gy in range(y0 - cell, y1 + cell, cell):
         for gx in range(x0 - cell, x1 + cell, cell):
             sl = (slice(max(0, gy), gy + cell), slice(max(0, gx), gx + cell)); mm = mask[sl]
-            if mm.any(): blk[sl] = out[sl][mm].mean(0)
+            if mm.any():   # each block its own colour: a little light and warmth jitter, as a real mosaic over skin, hair and shade
+                j = rng.normal(0, .07); w = rng.normal(0, .03); blk[sl] = out[sl][mm].mean(0) * (1 + j) * np.array([1 + w, 1, 1 - w])
     from PIL import ImageFilter as IF
     edge = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(IF.MaxFilter(3)).filter(IF.GaussianBlur(1.6))).astype(float)[..., None] / 255
     res = ar * (1 - edge) + blk * edge
