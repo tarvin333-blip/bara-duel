@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>การ์ด Bara Depths</title>
+<meta name="claude:search" content="A design mock-up for a card battle system in a dark dungeon game: four card rarities from plain to prismatic with tilt, holo shine and a figure breaking out of the frame, plus two phone screens showing a hand of cards, a shared stamina pool from dice and a counter-card prompt on the enemy turn. Trading card game style UI mock-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  game card showcase: dark, rich, a little decadent
+   IDEA   the cards themselves on a velvet table, then the phone they live in
+   PICTURE four real cards at large size you can tilt, then two phone screens of play
+   COLOUR wine-black ground, old gold, bone ink; rarity metals iron, silver, gold, prism
+   TYPE   Kanit for names and numbers, Sarabun for text
+   LAYOUT cards in a row (2x2 on phones), phones side by side, turn flow under */
+:root{color-scheme:dark;--bg:#140c10;--pn:#1f141a;--ln:#3b2630;--ink:#efe5d4;--mu:#b09fa6;--gd:#e0b252;--atk:#ff6a4d;--str:#ff8fc0;--def:#6cc4ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:radial-gradient(120% 70% at 50% 0,#2a1520,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Kanit,Sarabun,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:26px;margin-bottom:8px}
+.band{padding:clamp(24px,4vw,52px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mu);max-width:68ch;margin:8px 0 0}
+.lead b{color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.5vw,34px);margin-top:34px;perspective:1200px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:12px}
+.slot p{margin:0;font-size:14px;color:var(--mu);text-align:center;max-width:26ch}
+.slot b{color:var(--ink);font-family:Kanit}
+.gy{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;color:var(--mu);font-size:14px}
+button{font:600 15px Sarabun;color:#1a0f08;background:var(--gd);border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* ---------- the card ---------- */
+.card{--w:230px;width:var(--w);aspect-ratio:5/7.2;position:relative;font-size:calc(var(--w)/15);transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;touch-action:none;user-select:none}
+.card.live{transition:none}
+.fr{position:absolute;inset:0;border-radius:.7em;padding:.32em;background:var(--metal);box-shadow:0 .9em 1.6em #0009,inset 0 0 0 1px #fff3;transform-style:preserve-3d}
+.inn{position:absolute;inset:.32em;border-radius:.5em;background:linear-gradient(#24161d,#120a0e);overflow:hidden}
+.win{position:absolute;left:5%;right:5%;top:13%;height:50%;border-radius:.3em;background:var(--wbg);box-shadow:inset 0 0 0 .12em #0008,inset 0 0 1.2em #000a}
+.figw{position:absolute;inset:0;clip-path:polygon(5% 13%,95% 13%,95% 63%,5% 63%);transform:translateZ(var(--z,0px));pointer-events:none}
+.fig{position:absolute;left:50%;transform:translateX(-50%);height:var(--fh,62%);top:var(--ft,9%);filter:drop-shadow(0 .2em .3em #000a)}
+.nm{position:absolute;left:5%;right:5%;top:3.2%;height:8.4%;display:flex;align-items:center;padding-left:2.9em;padding-right:2.2em;overflow:hidden;font:700 .78em Kanit;white-space:nowrap;background:linear-gradient(90deg,#0009,#0003);border-radius:.25em;transform:translateZ(calc(var(--z,0px)*.4))}
+.cost{position:absolute;left:1.2%;top:1.2%;width:2.3em;height:2.3em;display:grid;place-items:center;font:800 1.08em Kanit;color:#1b0e06;background:radial-gradient(circle at 35% 30%,#fff6d0,#f1c45a 45%,#8a5a12);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);transform:translateZ(calc(var(--z,0px)*.8 + 6px))}
+.rar{position:absolute;right:6%;top:4.6%;font:800 .62em Kanit;letter-spacing:.04em;padding:.1em .45em;border-radius:.3em;background:var(--rbg);color:#1a0f08;transform:translateZ(calc(var(--z,0px)*.4))}
+.ty{position:absolute;left:5%;top:64%;font:700 .56em Kanit;color:#1a0f08;background:var(--tc,#d9cfc0);padding:.12em .6em;border-radius:.2em}
+.st{position:absolute;right:5%;top:63.6%;display:flex;gap:.3em}
+.st span{display:flex;align-items:center;gap:.15em;font:800 .78em Kanit;background:#0008;border-radius:.3em;padding:.05em .35em .05em .25em}
+.st svg{width:1em;height:1em}
+.st .a{color:var(--atk)}.st .s{color:var(--str)}.st .d{color:var(--def)}
+.fx{position:absolute;left:5%;right:5%;top:71.5%;bottom:4%;font-size:.68em;line-height:1.35;padding:.5em .6em;background:#efe4d2;color:#2a1a12;border-radius:.3em;overflow:hidden}
+.fx i{font-style:normal;font-weight:700;color:#8a2c1d}
+.hol,.gl{position:absolute;inset:0;border-radius:.7em;pointer-events:none}
+.hol{opacity:var(--ho,0);mix-blend-mode:color-dodge;background:repeating-linear-gradient(115deg,#ff5c8a 0%,#ffd35c 6%,#6dffb3 12%,#5ccfff 18%,#c77dff 24%,#ff5c8a 30%);background-size:300% 300%;background-position:var(--mx,50%) var(--my,50%);transform:translateZ(1px)}
+.gl{background:radial-gradient(circle at var(--mx,50%) var(--my,30%),#ffffff55,transparent 45%);transform:translateZ(2px)}
+/* rarities */
+.N{--metal:linear-gradient(150deg,#77706c,#3d3634 50%,#6b625d);--rbg:#a89d94;--wbg:radial-gradient(circle at 50% 30%,#4a3a33,#1d1513)}
+.R{--metal:linear-gradient(150deg,#f3f3f6,#8d929c 35%,#e8eaef 55%,#7c818b);--rbg:#d9dde5;--wbg:radial-gradient(circle at 50% 30%,#40506a,#151a24);--ho:.18;--z:14px}
+.SR{--metal:linear-gradient(150deg,#fff1b8,#c18a22 35%,#ffe08a 55%,#8a5a12);--rbg:linear-gradient(90deg,#ffe08a,#f1b23a);--wbg:radial-gradient(circle at 50% 28%,#8a3a2a,#2a0e0c);--ho:.32;--z:26px}
+.UR{--metal:conic-gradient(from var(--ang,0deg),#ff7ab6,#ffd36e,#7dffc0,#7ac8ff,#c08bff,#ff7ab6);--rbg:linear-gradient(90deg,#ff9ac9,#ffe08a,#9af0ff);--wbg:radial-gradient(circle at 50% 30%,#5a1d4a,#12061a);--ho:.42;--z:42px}
+.UR .figw{clip-path:polygon(5% -30%,95% -30%,95% 63%,5% 63%)}
+.UR .nm{background:linear-gradient(90deg,#000b,#0006)}
+@media(prefers-reduced-motion:no-preference){.UR .fr{animation:spin 6s linear infinite}}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:true}
+@keyframes spin{to{--ang:360deg}}
+
+/* ---------- phones ---------- */
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:26px}
+.phones>div{display:flex;flex-direction:column;align-items:center;width:100%}
+.ph{width:min(100%,370px);aspect-ratio:9/18.5;border-radius:34px;border:8px solid #050304;background:#0d080b;position:relative;overflow:hidden;box-shadow:0 30px 60px #000a}
+.cap{margin:12px 0 0;font-size:14px;color:var(--mu);text-align:center;max-width:42ch}
+.top{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;white-space:nowrap;background:linear-gradient(#000d,#0000);font:600 13px Sarabun;z-index:5}
+.die{width:28px;height:28px;border-radius:7px;background:#f4ead7;color:#2a160c;display:grid;place-items:center;font:800 15px Kanit;box-shadow:0 2px 0 #9b8a72}
+.sp{display:flex;gap:4px}.sp i{width:13px;height:13px;border-radius:50%;background:#3a2b18;box-shadow:inset 0 0 0 1.5px #c8963a}.sp i.on{background:radial-gradient(circle at 35% 30%,#fff6c8,#f1b23a 60%,#8a5a12)}
+.top .rs{margin-left:auto;color:var(--def)}
+.field{position:absolute;left:0;right:0;top:0;height:46%;background:url(img/prison.webp) center/cover;}
+.field::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#0d080b)}
+.en{position:absolute;bottom:4%;transform:translateX(-50%);filter:drop-shadow(0 6px 10px #000c);z-index:2}
+.en.f{left:50%;height:86%}.en.b{left:80%;height:60%;bottom:16%;filter:brightness(.7) drop-shadow(0 6px 10px #000c);z-index:1}
+.ring{position:absolute;left:50%;bottom:2%;width:46%;height:9%;transform:translateX(-50%);border-radius:50%;border:3px solid var(--atk);box-shadow:0 0 16px var(--atk);z-index:1}
+.ehp{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:3;font:700 12px Kanit;background:#000a;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.ehp em{font-style:normal;color:var(--str)}
+.heroes{position:absolute;left:0;right:0;top:47%;display:flex;justify-content:center;gap:10px;z-index:3}
+.hc{width:68px;text-align:center;font:600 11px Sarabun}
+.hc .pf{width:58px;height:58px;margin:0 auto;border-radius:50%;overflow:hidden;border:2px solid #6b5140;background:#2a1a14}
+.hc .pf img{width:150%;margin:-6% 0 0 -25%}
+.hc .hb{height:5px;border-radius:3px;background:#3a2b2b;margin:3px 6px 0;overflow:hidden}.hc .hb i{display:block;height:100%;background:#5fd47a}
+.hc.duo .pf{border-color:var(--str);box-shadow:0 0 10px var(--str)}
+.note{position:absolute;left:10px;right:10px;top:59.5%;z-index:4;font:600 12px Sarabun;text-align:center;color:#ffd6e8;background:#3a1428cc;border:1px solid #ff8fc055;border-radius:8px;padding:4px 8px}
+.hand{position:absolute;left:0;right:0;bottom:62px;height:30%;z-index:6}
+.hand .card{--w:84px;position:absolute;bottom:0;left:50%;transform-origin:50% 120%;transform:translateX(-50%) rotate(var(--r)) translateY(var(--y,0px));transition:transform .2s}
+.hand .card .fx{font-size:.5em;line-height:1.25}
+.hand .card.up{--y:-34px;z-index:9}
+.hand .card.up .fr{box-shadow:0 0 0 2px #fff,0 0 22px var(--gd)}
+.hand .card.ctr .fr{box-shadow:0 0 0 2px var(--def),0 0 18px var(--def)}
+.hand .card.dim{filter:brightness(.45) saturate(.5)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#000c;z-index:7}
+.bar .bt{flex:1;text-align:center;font:700 14px Kanit;border-radius:10px;padding:9px 0;background:#2b1d16;border:1px solid #6b5140}
+.bar .bt.go{background:var(--gd);color:#1a0f08;border:0}
+.arrow{position:absolute;left:50%;top:30%;width:4px;height:33%;background:linear-gradient(var(--atk),#ff6a4d22);transform:translateX(-50%) rotate(-8deg);transform-origin:bottom;z-index:5;border-radius:2px}
+.alert{position:absolute;left:12px;right:12px;top:80px;z-index:6;background:#2a0b0bdd;border:1px solid var(--atk);border-radius:10px;padding:8px 10px;font:600 13px Sarabun;text-align:center}
+.alert b{font-family:Kanit;color:var(--atk)}
+.ask{position:absolute;left:12px;right:12px;bottom:66px;height:0;z-index:8}
+.timer{position:absolute;left:12px;right:12px;bottom:70px;z-index:8;height:5px;border-radius:3px;background:#2a1a14;overflow:hidden}.timer i{display:block;height:100%;width:62%;background:var(--def)}
+
+/* ---------- flow ---------- */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+.st5{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px}
+.st5 h3{margin:0 0 4px;font:700 17px Kanit;color:var(--gd)}
+.st5 p{margin:0;font-size:15px}
+.foot{color:var(--mu);font-size:14px;margin-top:18px}
+@media(max-width:900px){.row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}.flow{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.phones{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.row .card{--w:150px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>การ์ด 4 ระดับ: ยิ่งแรร์ ยิ่งหลุดกรอบ</h1>
+  <p class="lead">ลากนิ้วหรือเมาส์บนการ์ดเพื่อเอียงดู บนมือถือกดปุ่มด้านล่างแล้วเอียงเครื่องได้เลย <b>N</b> กรอบเหล็กเรียบ, <b>R</b> เงิน มีเงาฟอยล์บางๆ, <b>SR</b> ทอง ภาพลอยนูนจากกรอบ แสงรุ้งตามมุม, <b>UR</b> กรอบรุ้งหมุน ตัวละครทะลุกรอบขึ้นไปเหนือชื่อ และลอยสูงสุดตอนเอียง</p>
+  <div class="row" id="show"></div>
+  <div class="gy"><button id="gyro" type="button">เอียงมือถือเพื่อดูการ์ด</button><span id="gys">ยังไม่เปิด ใช้การลากนิ้วแทนได้</span></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>ในสนาม: SP กองเดียว ลงได้ทุกคนในตาเดียว</h2>
+  <p class="lead">ซ้าย: เทิร์นเรา ทอยเต๋าได้ 4 + 2 = 6 SP จั่ว 3 ใบ เลือกเป้าแล้วลากการ์ดขึ้นไป เบนกับไทเกอร์ยืนติดกันเลยได้คอมโบคู่ ขวา: เทิร์นศัตรู SP ที่เหลือ 2 ค้างไว้ การ์ดเคาน์เตอร์ในมือสว่างขึ้น มีเวลาตัดสินใจสั้นๆ</p>
+  <div class="phones">
+    <div><div class="ph" id="p1"></div><p class="cap">แตะการ์ดในมือเพื่อยก การ์ดที่ SP ไม่พอจะมืดลง</p></div>
+    <div><div class="ph" id="p2"></div><p class="cap">ผู้คุมโซ่ฟาดใส่ไทเกอร์ ลงการ์ดฟ้า (เคาน์เตอร์) เพื่อกันและสวนกลับ หรือปล่อยให้โดน</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>หนึ่งรอบ</h2>
+  <div class="flow">
+    <div class="st5"><h3>1 ทอยเต๋า</h3><p>เต๋า 1 ลูก + 2 = SP ทั้งทีม (3-8) บวก SP ที่ค้างจากรอบก่อน สูงสุด 10</p></div>
+    <div class="st5"><h3>2 จั่ว 3 ใบ</h3><p>จากเด็คเดียวของทีม ถือได้สูงสุด 7 ใบ การ์ดของฮีโร่ที่ล้มใช้ไม่ได้</p></div>
+    <div class="st5"><h3>3 ลงการ์ด</h3><p>เลือกเป้า ลากการ์ด จ่าย SP ทุกคนลงได้ในตาเดียว ลงการ์ดของคู่ที่ยืนติดกัน ได้คอมโบ</p></div>
+    <div class="st5"><h3>4 เทิร์นศัตรู</h3><p>ศัตรูตีทีละตัว การ์ดเคาน์เตอร์/ป้องกันที่ถือไว้ใช้ SP ที่ค้างอยู่ สวนกลับได้</p></div>
+    <div class="st5"><h3>5 ดรอป</h3><p>ทำลายผ้าศัตรูได้ชั้นไหน มีโอกาสดรอปการ์ดสเตจนั้น เปลือยหมด = UR</p></div>
+  </div>
+  <p class="foot">ตัวเลขบนการ์ดเป็นตัวอย่างไว้ดูหน้าตา ยังไม่ได้ปรับสมดุล กรอบและไอคอนออกแบบใหม่ทั้งหมด ไม่ได้ลอกจากเกมอื่น</p>
+</div></section>
+
+<script>
+{
+const IC = {
+  a: '<svg viewBox="0 0 16 16"><path d="M13 1L6 8l-1-1-2 2 2 2-2 2 1 1 2-2 2 2 2-2-1-1 7-7V1z" fill="currentColor"/></svg>',
+  s: '<svg viewBox="0 0 16 16"><path d="M3 2h10v5l-2 2 1 2-2 1 1 2H5l1-2-2-1 1-2-2-2z" fill="currentColor"/></svg>',
+  d: '<svg viewBox="0 0 16 16"><path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z" fill="currentColor"/></svg>'
+};
+const TC = { 'โจมตี': '#ff9b85', 'ป้องกัน': '#9fd8ff', 'เคาน์เตอร์': '#7cc7ff', 'บัฟ': '#ffd36e', 'ฮีล': '#8fe3a3' };
+const C = {
+  ben:   { r: 'N', c: 2, nm: 'เบน · ฟันขวานโค่น', img: 'ben', ty: 'โจมตี', a: 6, s: 1, fx: '<i>ศัตรูเหลือผ้าชั้นเดียว:</i> ดาเมจ +2', fh: '60%', ft: '12%' },
+  tiger: { r: 'R', c: 2, nm: 'ไทเกอร์ · ฮุกฉีกเสื้อ', img: 'tiger', ty: 'โจมตี', a: 4, s: 2, fx: '<i>คอมโบ:</i> ลงต่อจากการ์ดเบนในตาเดียวกัน จั่วเพิ่ม 1 ใบ', fh: '58%', ft: '12%' },
+  wA2:   { r: 'SR', c: 2, nm: 'ผู้คุมโซ่ · ผ้าเตี่ยว', img: 'wchainA2', ty: 'เคาน์เตอร์', d: 5, fx: '<i>ถือไว้ในเทิร์นศัตรู:</i> กันการโจมตี 1 ครั้ง แล้วล่ามโซ่ผู้โจมตี มึน 1 เทิร์น', fh: '64%', ft: '8%' },
+  wC:    { r: 'UR', c: 4, nm: 'ผู้คุมโซ่ · ไร้อาภรณ์', img: 'wchainC', ty: 'บัฟ', a: 8, s: 3, fx: '<i>เมื่อลง:</i> ทั้งทีมฟื้น HP 4 และการ์ดทำลายผ้าใบถัดไป +1', fh: '82%', ft: '-12%' },
+  dave:  { r: 'N', c: 1, nm: 'เดฟ · ยิงกลางตา', img: 'dave', ty: 'โจมตี', a: 3, fx: '<i>แถวหลัง:</i> ยิงศัตรูแถวไหนก็ได้', fh: '60%', ft: '12%' },
+  dctr:  { r: 'R', c: 2, nm: 'เดฟ · ดักยิงสวน', img: 'dave', ty: 'เคาน์เตอร์', a: 4, d: 3, fx: '<i>เทิร์นศัตรู:</i> ถ้าเพื่อนโดนตี ยิงสวนผู้โจมตีก่อน', fh: '60%', ft: '12%' },
+  wA:    { r: 'R', c: 3, nm: 'ผู้คุมโซ่ · เครื่องแบบ', img: 'wchainA', ty: 'ป้องกัน', d: 6, fx: '<i>เมื่อลง:</i> ฮีโร่แถวหน้าได้เกราะ 6 จนจบรอบ', fh: '64%', ft: '8%' }
+};
+const card = (k, cls = '') => { const c = C[k];
+  return `<div class="card ${c.r} ${cls}" data-k="${k}"><div class="fr"><div class="inn"></div><div class="win"></div>
+  <div class="figw"><img class="fig" src="img/${c.img}.webp" alt="" style="--fh:${c.fh};--ft:${c.ft}"></div>
+  <div class="nm">${c.nm}</div><div class="cost">${c.c}</div><div class="rar">${c.r}</div>
+  <div class="ty" style="--tc:${TC[c.ty]}">${c.ty}</div>
+  <div class="st">${c.a ? `<span class="a">${IC.a}${c.a}</span>` : ''}${c.s ? `<span class="s">${IC.s}${c.s}</span>` : ''}${c.d ? `<span class="d">${IC.d}${c.d}</span>` : ''}</div>
+  <div class="fx">${c.fx}</div><div class="hol"></div><div class="gl"></div></div></div>`; };
+const SHOW = [['ben', 'N · การ์ดฮีโร่ทั่วไป', 'กรอบเหล็ก ไม่มีเอฟเฟกต์ ภาพอยู่ในกรอบ'], ['tiger', 'R · การ์ดฮีโร่สายพัฒนา', 'กรอบเงิน เงาฟอยล์จางๆ ภาพลอยขึ้นเล็กน้อย'], ['wA2', 'SR · ดรอปจากสเตจเกือบเปลือย', 'กรอบทอง แสงรุ้งตามมุมเอียง ภาพลอยนูนชัด'], ['wC', 'UR · ดรอปเมื่อแก้ผ้าหมด', 'กรอบรุ้งหมุน ตัวทะลุกรอบขึ้นเหนือชื่อ ลอยสูงสุด']];
+document.getElementById('show').innerHTML = SHOW.map(([k, t, d]) => `<div class="slot">${card(k)}<p><b>${t}</b><br>${d}</p></div>`).join('');
+
+const HERO = (id, hp, duo) => `<div class="hc${duo ? ' duo' : ''}"><div class="pf"><img src="img/${id}.webp" alt=""></div><div class="hb"><i style="width:${hp}%"></i></div>${{ ben: 'เบน', tiger: 'ไทเกอร์', dave: 'เดฟ' }[id]}</div>`;
+const sp = (n, m = 8) => `<div class="sp">${Array.from({ length: m }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
+const field = (ring) => `<div class="field"><img class="en b" src="img/wchainA2.webp" alt=""><img class="en f" src="img/wchainA.webp" alt="">${ring ? '<div class="ring"></div>' : ''}<div class="ehp">ผู้คุมโซ่ HP 22 · ผ้า <em>2</em>/2</div></div>`;
+const hand = (list) => `<div class="hand">${list.map(([k, cls], i, a) => { const r = (i - (a.length - 1) / 2) * 7, x = (i - (a.length - 1) / 2) * 58; return card(k, cls).replace('class="card', `style="--r:${r}deg;margin-left:${x}px" class="card`); }).join('')}</div>`;
+document.getElementById('p1').innerHTML = `<div class="top"><div class="die">4</div>+2 = SP ${sp(6)}<span class="rs">รอบ 2</span></div>${field(1)}<div class="arrow"></div>
+  <div class="heroes">${HERO('dave', 80)}${HERO('tiger', 64, 1)}${HERO('ben', 92, 1)}</div>
+  <div class="note">คอมโบคู่ เบน + ไทเกอร์ ยืนติดกัน: การ์ดทำลายผ้า +1</div>
+  ${hand([['dave', ''], ['ben', 'up'], ['tiger', ''], ['wA', ''], ['wC', 'dim']])}
+  <div class="bar"><div class="bt">⋯</div><div class="bt go">จบเทิร์น</div></div>`;
+document.getElementById('p2').innerHTML = `<div class="top"><span>เทิร์นศัตรู</span>${sp(2)}<span class="rs">SP สำรอง 2</span></div>${field(0)}
+  <div class="alert"><b>ผู้คุมโซ่</b> ง้างโซ่ใส่ <b>ไทเกอร์</b>! สวนกลับไหม?</div>
+  <div class="heroes">${HERO('dave', 80)}${HERO('tiger', 64)}${HERO('ben', 92)}</div>
+  ${hand([['ben', 'dim'], ['wA2', 'ctr'], ['dctr', 'ctr'], ['wA', 'dim']])}
+  <div class="timer"><i></i></div>
+  <div class="bar"><div class="bt">ปล่อยให้โดน</div><div class="bt go">ลงการ์ดฟ้า</div></div>`;
+document.querySelectorAll('#p1 .hand .card').forEach(c => c.addEventListener('click', () => { if (c.classList.contains('dim')) return; document.querySelectorAll('#p1 .hand .card').forEach(o => o.classList.toggle('up', o === c && !c.classList.contains('up'))); }));
+
+// tilt: pointer on the showcase cards, or the phone's orientation
+const tilt = (c, x, y) => { c.style.setProperty('--ry', (x - .5) * 30 + 'deg'); c.style.setProperty('--rx', (.5 - y) * 24 + 'deg'); c.style.setProperty('--mx', x * 100 + '%'); c.style.setProperty('--my', y * 100 + '%'); };
+document.querySelectorAll('#show .card').forEach(c => {
+  c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.classList.add('live'); tilt(c, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
+  c.addEventListener('pointerleave', () => { c.classList.remove('live'); tilt(c, .5, .5); });
+});
+const gs = document.getElementById('gys');
+const onOri = e => { const x = Math.max(0, Math.min(1, .5 + (e.gamma || 0) / 50)), y = Math.max(0, Math.min(1, .5 + ((e.beta || 45) - 45) / 50)); document.querySelectorAll('#show .card').forEach(c => { c.classList.add('live'); tilt(c, x, y); }); };
+document.getElementById('gyro').addEventListener('click', async () => {
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const p = await DeviceOrientationEvent.requestPermission(); if (p !== 'granted') { gs.textContent = 'เครื่องไม่อนุญาต ใช้การลากนิ้วแทน'; return; } }
+    window.addEventListener('deviceorientation', onOri); gs.textContent = 'เปิดแล้ว ลองเอียงเครื่องดู';
+  } catch (err) { gs.textContent = 'หน้านี้เปิดเซนเซอร์ไม่ได้ ใช้การลากนิ้วแทน'; }
+});
+}
+</script>
+</body>
+</html>
