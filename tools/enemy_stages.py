@@ -35,6 +35,13 @@ CFG = {
         'bare': dict(box=(250, 690, 800, 965), organ=dict(base=(528, 812), ang=-4, L=150, g=62, bend=.03, cell=36, balls=True, bo=.55, light=-1)),
         'W': 560,
     },
+    # sumo boss: front-facing base (more stages follow from ChatGPT)
+    'wsumo': {
+        'T': {}, 'ref': 'C', 'nomatch': ('C',),
+        'stages': [('C', 'base_briefs')],
+        'bare': dict(box=(360, 850, 720, 1070), organ=dict(base=(522, 990), ang=-3, L=200, g=84, bend=.03, cell=38, balls=True, bo=.55, light=-1)),
+        'W': 560,
+    },
     # needle warden: the briefs base was drawn in another pose, so the outfit stage is the reference and there is
     # no B stage; sources are real transparent PNGs (their own alpha is used). Stages 1 and 2 ride so low that the
     # root shows above the cloth: 'peek' draws it and mosaics it, then puts the cloth back on top.
