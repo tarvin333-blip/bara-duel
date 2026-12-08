@@ -33,9 +33,7 @@ STRAP = dict(x=(604, 800), y0=787, slope=.05, bow=8, th=14, thin=3, col=(44, 41,
 PIVOT = (735, 730)                     # his wrist: the hand turns about it
 ANG = 28                               # degrees, clockwise: the fist tilts with the stick
 WRIST = (708, 750)                     # the turn ramps from full (x <= 708) to none (x >= 750): the wrist bends
-UP, TIP_Y = 22, 1062                   # drawn stick: from just above the fist top down to this row: it is so long
-                                       # that it runs through the whole pouch, behind the belt, and its end sticks
-                                       # out between his thighs below the belt
+UP, TIP_Y = 22, 880                    # drawn stick: from just above the fist top down to this row (its end stays in the pouch)
 KNOB = dict(box=(596, 630, 676, 706), pivot=(635, 700), up=58)  # the painted knob + neck above his fist, re-used:
                                        # cut out, turned to the new angle, its pivot put `up` px up the new axis
 W_ST = 40
