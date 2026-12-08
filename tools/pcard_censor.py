@@ -1,5 +1,5 @@
 """Stage-3 painted cards: the briefs are replaced by a bare body with a mosaic over a shaft shape with pubic hair, plus the SECRET bar.
-usage: python3 tools/pcard_censor.py ben|tiger   (reads web/art/pcard/<id>_B.webp, writes web/art/pcard/<id>_C.webp)
+usage: python3 tools/pcard_censor.py ben|tiger|dave   (reads web/art/pcard/<id>_B.webp (dave: dave_Cplain.webp), writes web/art/pcard/<id>_C.webp)
 The mosaic hides everything: it is skin-toned blocks with the suggestion of a shaft, as in the other censored paintings."""
 import sys, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -7,10 +7,12 @@ import numpy as np
 CFG = {   # bbox of the briefs, mosaic centre (cx, cy), half sizes, test for the briefs colours
   'ben':   dict(box=(172, 362, 400, 482), c=(276, 452), rx=44, ry=60, white=190, red=False),
   'tiger': dict(box=(160, 388, 382, 508), c=(273, 462), rx=44, ry=61, white=205, red=True),
+  # dave holds his hat over the crotch: the white jock strap at the hip is painted out and the mosaic + SECRET sits over the hat
+  'dave':  dict(src='dave_Cplain', out='dave_C', box=(140, 385, 224, 430), c=(300, 506), rx=44, ry=58, white=170, red=False),
 }
 def run(hid, cell=14, seed=7):
     cfg = CFG[hid]; random.seed(seed); np.random.seed(seed)
-    im = Image.open(f'web/art/pcard/{hid}_B.webp').convert('RGBA'); a = np.asarray(im).astype(float); H, W = a.shape[:2]
+    im = Image.open(f"web/art/pcard/{cfg.get('src', hid + '_B')}.webp").convert('RGBA'); a = np.asarray(im).astype(float); H, W = a.shape[:2]
     R, G, B, A = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
     x0, y0, x1, y1 = cfg['box']; inb = np.zeros((H, W), bool); inb[y0:y1, x0:x1] = True
     briefs = inb & (A > 200) & (((R > cfg['white']) & (G > cfg['white']) & (B > cfg['white'])) | ((R > 140) & (G < 100) & (B < 100) if cfg['red'] else False))
@@ -70,6 +72,6 @@ def run(hid, cell=14, seed=7):
     d = ImageDraw.Draw(img); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 15)
     bw, bh = 82, 22; bx, by = cx - bw // 2, cy + 4 - bh // 2
     d.rectangle([bx, by, bx + bw, by + bh], fill=(8, 6, 6, 245)); d.text((cx, by + bh / 2 + 1), 'SECRET', font=f, fill=(236, 226, 200, 255), anchor='mm')
-    img.save(f'web/art/pcard/{hid}_C.webp', quality=90, method=6); print(hid, 'ok')
+    img.save(f"web/art/pcard/{cfg.get('out', hid + '_C')}.webp", quality=90, method=6); print(hid, 'ok')
     bg = Image.new('RGBA', img.size, (40, 28, 30, 255)); bg.alpha_composite(img); bg.crop((cx - 150, cy - 130, cx + 150, cy + 150)).convert('RGB').resize((600, 560)).save(f'/tmp/claude-0/s/587747025641/scratchpad/{hid}_cens.jpg')
 if __name__ == '__main__': run(sys.argv[1])
