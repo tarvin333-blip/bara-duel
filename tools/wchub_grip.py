@@ -32,7 +32,7 @@ HAND = [(584, 706), (590, 690), (600, 681), (617, 679), (640, 684), (656, 672), 
         (615, 806), (603, 795), (598, 770), (596, 745), (596, 722), (590, 716)]
 # his cock pushed up by the stick: ridge in the pouch (base -> top at the band), head over the band, 36 px cells (3.5%)
 POP = dict(ridge_base=(516, 876), ridge_top=(546, 786), g=46, band=783,
-           head=dict(base=(545, 806), ang=166, L=92, g=46, bend=.05, cell=26, balls=False, light=-1))
+           head=dict(base=(546, 772), ang=58, L=56, g=44, bend=-.06, cell=26, balls=False, light=-1))  # (user's sketch) out over the band, folded down to the right
 SIDE = [(597, 832), (606, 828), (630, 818), (660, 805), (690, 792), (716, 780), (740, 772)]  # leg opening of the side panel (x, y)
 STRAP_TOP = lambda x: 783 - max(0, x - 594) * .16                   # just under the top of the band
 POUCH_EDGE = [(786, 612), (800, 612), (812, 609), (824, 604), (836, 597), (848, 590), (860, 584), (872, 576), (890, 563)]  # (y, x)
@@ -282,7 +282,7 @@ def main():
         out += (lift * cm_)[..., None] * np.array([.95, .95, 1])
         before = out.copy()
         out = organ_mosaic(out, POP['head'])
-        keep = (yy >= POP['band']) | baton.LAST_MASK | knobm     # only above the band, behind the stick
+        keep = (baton.LAST_MASK & (yy < POP['band'])) | knobm      # it lies over the front of the briefs; the stick above the band stays in front
         out[keep] = before[keep]
         popm = np.abs(out - before).max(2) > 0
     # the briefs' waistband on his right side, hidden under the hand before: from the pouch corner up to his hip,
