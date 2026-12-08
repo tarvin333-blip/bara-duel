@@ -24,6 +24,19 @@ CFG = {
         'bulge': {'A2': (578, 835, 52, 56), 'B': (522, 752, 46, 46)},
         'W': 560,
     },
+    # needle warden: the briefs base was drawn in another pose, so the outfit stage is the reference and there is
+    # no B stage; sources are real transparent PNGs (their own alpha is used). Stages 1 and 2 ride so low that the
+    # root shows above the cloth: 'peek' draws it and mosaics it, then puts the cloth back on top.
+    'wneedle': {
+        'T': {},
+        'ref': 'A',
+        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2')],
+        'peek': {
+            'A1': dict(base=(580, 648), ang=0, L=100, g=58, bend=0, cell=36, balls=False, light=-1, cut=728),
+            'A2': dict(base=(586, 662), ang=0, L=100, g=52, bend=0, cell=36, balls=False, light=-1, cut=730),
+        },
+        'W': 560,
+    },
 }
 
 
@@ -198,22 +211,52 @@ def bare(im, b):
     return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8))
 
 
+def peek(rgb, c):
+    """The root of the shaft showing above a low waistband: draw + mosaic it, then put every dark cloth pixel back."""
+    from paint_censor import organ_mosaic
+    a = np.asarray(rgb).astype(float)
+    c = dict(c)
+    cut = c.pop('cut', None)  # rows below this are cloth whatever their colour (pouch highlights)
+    out = organ_mosaic(a.copy(), c)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    cloth = ~((r - b > 30) & (r >= g))  # anything not warm skin/hair: grey pants, purple sash
+    if cut:
+        cloth[cut:] = True
+    cloth = np.asarray(Image.fromarray((cloth * 255).astype(np.uint8)).filter(ImageFilter.ModeFilter(7))) > 0
+    cloth = np.asarray(Image.fromarray((cloth * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))).astype(float)[..., None] / 255
+    out = np.asarray(out).astype(float) * (1 - cloth) + a * cloth
+    return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8))
+
+
 def run(id_):
     cf = CFG[id_]
     src = f'art/src/{id_}/'
-    base = Image.open(src + 'base_briefs.webp').convert('RGB')
-    W, H = base.size
+    W, H = Image.open(src + cf['stages'][0][1] + '.webp').size
     imgs = {}
     for key, name in cf['stages']:
-        im = Image.open(src + name + '.webp').convert('RGB')
+        raw = Image.open(src + name + '.webp')
+        own = None
+        if raw.mode == 'RGBA' and np.asarray(raw)[..., 3].min() < 250:      # a real transparent PNG: keep its alpha
+            own = np.asarray(raw)[..., 3].astype(float) / 255
+            wb = Image.new('RGBA', raw.size, 'white'); wb.alpha_composite(raw.convert('RGBA')); im = wb.convert('RGB')
+        else:
+            im = raw.convert('RGB')
         if name in cf['T']:
             im = align(im, cf['T'][name], W, H)
         if key == 'C':
             im = bare(im, cf['bare'])
-        imgs[key] = cutout(im)
-    ref = imgs['B']
+        if key in cf.get('peek', {}):
+            im = peek(im, cf['peek'][key])
+        if own is not None:
+            c = np.asarray(im).astype(float); af = np.clip(own, .05, 1)[..., None]
+            c = np.clip((c - (1 - af) * 255) / af, 0, 255)                  # un-matte the white we composited on
+            imgs[key] = defringe(c, own)
+        else:
+            imgs[key] = cutout(im)
+    rk = cf.get('ref', 'B')
+    ref = imgs[rk]
     for key in imgs:
-        if key not in ('B', 'C'):
+        if key not in (rk, 'B', 'C'):
             imgs[key] = match_skin(imgs[key], ref)
     for key, b in cf.get('bulge', {}).items():
         imgs[key] = bulge(imgs[key], *b)
