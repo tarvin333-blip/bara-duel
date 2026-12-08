@@ -29,8 +29,17 @@ CFG = {
     # root shows above the cloth: 'peek' draws it and mosaics it, then puts the cloth back on top.
     'wneedle': {
         'T': {},
-        'ref': 'A',
-        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2')],
+        'ref': 'A', 'nomatch': (),
+        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('C', 'torn2')],
+        # ChatGPT refused the nude edit, so C is torn2 with the loincloth painted out in code (bare_own):
+        # cloth inside box; under the cloth, the body is the crotch (y < crotch) plus everything right of the inner
+        # edge of his left thigh (curve, measured by eye); the rest of the cloth becomes transparent
+        'bareown': dict(box=(340, 650, 790, 1200), crotch=812,
+                        curve=[(690, 585), (822, 586), (880, 598), (950, 612), (1020, 628), (1080, 632), (1120, 622), (1160, 610), (1200, 604)],
+                        hips=[(640, 404, 712), (660, 400, 714), (700, 386, 724), (740, 366, 738), (770, 350, 745)],
+                        skinpatch=(660, 800, 760, 900),        # hairy thigh skin: its fine detail is tiled over the fill
+                        thread=(470, 545, 895, 965),           # the gold thread that ran behind the flap: carried on to the thigh
+                        organ=dict(base=(582, 752), ang=2, L=150, g=60, bend=.03, cell=36, balls=True, bo=.55, light=-1)),
         'peek': {
             'A1': dict(base=(580, 648), ang=0, L=100, g=58, bend=0, cell=36, balls=False, light=-1, cut=728),
             'A2': dict(base=(586, 662), ang=0, L=100, g=52, bend=0, cell=36, balls=False, light=-1, cut=730),
@@ -211,6 +220,107 @@ def bare(im, b):
     return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8))
 
 
+def bare_own(rgb, alpha, b):
+    """Loincloth (dark cloth + its gold trim) painted out of a transparent source: skin where the body is under it,
+    transparent where it hung over the gap between the legs; then the organ + mosaic. Returns (rgb, alpha)."""
+    from paint_censor import organ_mosaic
+    a = np.asarray(rgb).astype(float); al = alpha.copy()
+    H, W = a.shape[:2]
+    x0, y0, x1, y1 = b['box']
+    inb = np.zeros((H, W), bool); inb[y0:y1, x0:x1] = True
+    r, g, bl = a[..., 0], a[..., 1], a[..., 2]
+    dark = inb & (a.max(2) < 135) & (r - bl < 32) & (al > .5)
+    dark = np.asarray(Image.fromarray((dark * 255).astype(np.uint8)).filter(ImageFilter.ModeFilter(7))) > 0
+    near = np.asarray(Image.fromarray((dark * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(41))) > 0
+    gold = near & inb & (r > 120) & (r - bl > 70) & (g > 80)
+    trim = near & inb & ~(skin_w(a) > .5)          # the trim's own dark lines and shadows
+    m = dark | gold | (trim & near)
+    lum = a.mean(2); lb = np.asarray(Image.fromarray(lum.astype(np.uint8)).filter(ImageFilter.GaussianBlur(10))).astype(float)
+    close = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(25))) > 0
+    m |= close & inb & (lum < .72 * lb) & (al > .5)
+    m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
+    m &= inb
+    ys = np.array([p[0] for p in b['curve']], float); xs = np.array([p[1] for p in b['curve']], float)
+    edge = np.interp(np.arange(H), ys, xs)          # x of the inner edge of his left thigh per row
+    xx = np.arange(W)[None, :]
+    body = (np.arange(H)[:, None] < b['crotch']) | (xx >= edge[:, None])
+    # and only inside his hip outline (the sash ends overhang it): (y, left x, right x), measured by eye
+    hy = np.array([h[0] for h in b['hips']], float)
+    hl = np.interp(np.arange(H), hy, [h[1] for h in b['hips']]); hr = np.interp(np.arange(H), hy, [h[2] for h in b['hips']])
+    rows_ = (np.arange(H) >= hy[0]) & (np.arange(H) <= hy[-1])
+    body &= ~(rows_[:, None] & ((xx < hl[:, None]) | (xx > hr[:, None])))
+    fill = m & body
+    gone = m & ~body
+    known = (~m).astype(float) * (skin_w(a) > .3) * (al > .9)
+    out = a.copy(); filled = np.zeros((H, W), bool)
+    for sg in (2, 4, 8, 16, 32, 64):
+        bk = lambda z: np.asarray(Image.fromarray(np.clip(z, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(sg))).astype(float)
+        den = bk(known * 255) / 255
+        num = np.stack([bk(a[..., k] * known) for k in range(3)], -1)
+        ok = fill & ~filled & (den > .08)
+        out[ok] = num[ok] / den[ok][:, None]
+        filled |= ok
+    # hair and grain: the fine detail of a real patch of his thigh, tiled (a plain blur looked like plastic)
+    px0, py0, px1, py1 = b['skinpatch']
+    pt = a[py0:py1, px0:px1]
+    det = pt - np.stack([np.asarray(Image.fromarray(pt[..., k].astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(float) for k in range(3)], -1)
+    ph, pw = det.shape[:2]
+    tile = np.tile(det, (H // ph + 1, W // pw + 1, 1))[:H, :W]
+    out[fill] += tile[fill]
+    al[gone] = 0
+    # the thigh's outline where the cloth hid it
+    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(img)
+    rows = [y for y in range(y0, y1) if y >= b['crotch'] and fill[y].any()]
+    pts = [(edge[y], y) for y in rows]
+    if len(pts) > 1: d.line(pts, fill=(96, 52, 38), width=3)
+    for side in (hl, hr):
+        hp = [(side[y], y) for y in range(int(hy[0]), int(hy[-1])) if fill[y].any()]
+        if len(hp) > 1: d.line(hp, fill=(96, 52, 38), width=3)
+    out2 = np.asarray(img.filter(ImageFilter.GaussianBlur(.6))).astype(float)
+    ln = np.zeros((H, W), bool)
+    for y in rows: ln[y, int(edge[y]) - 3:int(edge[y]) + 4] = True
+    for y in range(int(hy[0]), int(hy[-1])):
+        if fill[y].any():
+            for side in (hl, hr): ln[y, int(side[y]) - 3:int(side[y]) + 4] = True
+    out = np.where(ln[..., None], out2, out)
+    soft = np.asarray(Image.fromarray((fill * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)[..., None] / 255
+    out = a * (1 - soft) + out * soft
+    # the thread: carry the slice at its last visible column on along its slope, up to the thigh
+    tx0, tx1, ty0, ty1 = b['thread']
+    th = (r > 150) & (r - bl > 80) & (alpha > .5) & ~m
+    cols = [(x, np.nonzero(th[ty0:ty1, x])[0]) for x in range(tx0, tx1)]
+    cols = [(x, ys_.mean() + ty0) for x, ys_ in cols if len(ys_) >= 3]
+    if len(cols) > 5:
+        cx_ = np.array([c_[0] for c_ in cols]); cy_ = np.array([c_[1] for c_ in cols])
+        k_, c0 = np.polyfit(cx_, cy_, 1); xl = int(cx_.max()); yl = k_ * xl + c0
+        sl = slice(int(yl) - 8, int(yl) + 9); col_rgb = a[sl, xl].copy(); col_a = alpha[sl, xl].copy() * th[sl, xl]
+        for x in range(xl + 1, W):
+            y = int(round(k_ * x + c0))
+            if x >= edge[y]: break
+            ys2 = np.arange(y - 8, y + 9)
+            w_ = col_a[:, None]
+            out[ys2, x] = out[ys2, x] * (1 - w_) + col_rgb * w_
+            al[ys2, x] = np.maximum(al[ys2, x], col_a)
+    al[fill] = 1
+    # stray specks of cloth left over the gap: drop small opaque islands inside the box
+    isl = (al > .1) & inb
+    seen = np.zeros((H, W), bool)
+    for y in range(y0, y1):
+        for x in np.nonzero(isl[y] & ~seen[y])[0]:
+            if seen[y, x]: continue
+            st = [(y, x)]; comp = []; seen[y, x] = True
+            while st:
+                cy, cx = st.pop(); comp.append((cy, cx))
+                for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
+                    if 0 <= ny < H and 0 <= nx < W and isl[ny, nx] and not seen[ny, nx]: seen[ny, nx] = True; st.append((ny, nx))
+            if len(comp) <= 400:
+                for cy, cx in comp: al[cy, cx] = 0
+    before = out.copy()
+    out = organ_mosaic(out, b['organ'])
+    al[np.abs(out - before).max(2) > 0] = 1         # blocks that hang over the gap are solid
+    return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8)), al
+
+
 def peek(rgb, c):
     """The root of the shaft showing above a low waistband: draw + mosaic it, then put every dark cloth pixel back."""
     from paint_censor import organ_mosaic
@@ -243,7 +353,9 @@ def run(id_):
             im = raw.convert('RGB')
         if name in cf['T']:
             im = align(im, cf['T'][name], W, H)
-        if key == 'C':
+        if key == 'C' and 'bareown' in cf:
+            im, own = bare_own(im, own, cf['bareown'])
+        elif key == 'C':
             im = bare(im, cf['bare'])
         if key in cf.get('peek', {}):
             im = peek(im, cf['peek'][key])
@@ -256,7 +368,7 @@ def run(id_):
     rk = cf.get('ref', 'B')
     ref = imgs[rk]
     for key in imgs:
-        if key not in (rk, 'B', 'C'):
+        if key != rk and key not in cf.get('nomatch', ('B', 'C')):
             imgs[key] = match_skin(imgs[key], ref)
     for key, b in cf.get('bulge', {}).items():
         imgs[key] = bulge(imgs[key], *b)
