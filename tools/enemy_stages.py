@@ -35,11 +35,11 @@ CFG = {
         # cloth inside box; under the cloth, the body is the crotch (y < crotch) plus everything right of the inner
         # edge of his left thigh (curve, measured by eye); the rest of the cloth becomes transparent
         'bareown': dict(box=(340, 650, 790, 1200), crotch=812,
-                        curve=[(690, 585), (822, 586), (880, 598), (950, 612), (1020, 628), (1080, 632), (1120, 622), (1160, 610), (1200, 604)],
-                        hips=[(640, 404, 712), (660, 400, 714), (700, 386, 724), (740, 366, 738), (770, 350, 745)],
+                        curve=[(690, 585), (812, 532), (860, 548), (900, 560), (950, 575), (1000, 592), (1050, 615), (1090, 630), (1120, 622), (1160, 610), (1200, 604)],
+                        hips=(630, 800),
                         skinpatch=(660, 800, 760, 900),        # hairy thigh skin: its fine detail is tiled over the fill
                         thread=(470, 545, 895, 965),           # the gold thread that ran behind the flap: carried on to the thigh
-                        organ=dict(base=(582, 752), ang=2, L=150, g=60, bend=.03, cell=36, balls=True, bo=.55, light=-1)),
+                        organ=dict(base=(574, 752), ang=-6, L=150, g=60, bend=.03, cell=36, balls=True, bo=.55, light=-1)),
         'peek': {
             'A1': dict(base=(580, 648), ang=0, L=100, g=58, bend=0, cell=36, balls=False, light=-1, cut=728),
             'A2': dict(base=(586, 662), ang=0, L=100, g=52, bend=0, cell=36, balls=False, light=-1, cut=730),
@@ -244,11 +244,34 @@ def bare_own(rgb, alpha, b):
     edge = np.interp(np.arange(H), ys, xs)          # x of the inner edge of his left thigh per row
     xx = np.arange(W)[None, :]
     body = (np.arange(H)[:, None] < b['crotch']) | (xx >= edge[:, None])
-    # and only inside his hip outline (the sash ends overhang it): (y, left x, right x), measured by eye
-    hy = np.array([h[0] for h in b['hips']], float)
-    hl = np.interp(np.arange(H), hy, [h[1] for h in b['hips']]); hr = np.interp(np.arange(H), hy, [h[2] for h in b['hips']])
-    rows_ = (np.arange(H) >= hy[0]) & (np.arange(H) <= hy[-1])
-    body &= ~(rows_[:, None] & ((xx < hl[:, None]) | (xx > hr[:, None])))
+    # and only inside his hip outline (the sash ends overhang it): per row, the outermost opaque pixel where it
+    # is skin; rows whose outermost pixel is cloth take the outline interpolated from the skin rows around them
+    hy0, hy1 = b['hips']; R = np.arange(hy0, hy1)
+    hl = np.full(H, np.nan); hr = np.full(H, np.nan); kl = np.zeros(H, bool); kr = np.zeros(H, bool)
+    for y in R:
+        op = al[y] > .5; cx_ = b['organ']['base'][0]
+        if not op[cx_]: continue
+        l_ = cx_
+        while l_ > 0 and op[l_ - 1]: l_ -= 1        # the opaque run through his centre (not a loose scrap beside him)
+        r_ = cx_
+        while r_ < W - 1 and op[r_ + 1]: r_ += 1
+        if not m[y, l_]: hl[y] = l_; kl[y] = True
+        if not m[y, r_]: hr[y] = r_; kr[y] = True
+    for side, k in ((hl, kl), (hr, kr)):
+        side[R] = np.interp(R, R[k[R]], side[R][k[R]])
+        sm = np.convolve(np.pad(side[R], 6, mode='edge'), np.ones(13) / 13, 'valid')
+        side[R] = np.where(k[R], side[R], sm)
+    rows_ = (np.arange(H) >= hy0) & (np.arange(H) < hy1)
+    hl2 = np.nan_to_num(hl, nan=0); hr2 = np.nan_to_num(hr, nan=W)
+    body &= ~(rows_[:, None] & ((xx < hl2[:, None]) | (xx > hr2[:, None])))
+    # the narrow slit between his thighs right under the crotch: the hanging organ fills it, so it becomes skin
+    gx0 = b['organ']['base'][0]; gy1 = int(b['organ']['base'][1] + .8 * b['organ']['L'])
+    slit = np.zeros((H, W), bool)
+    for y in range(b['crotch'], gy1):
+        row = (al[y] > .5) & ~m[y]
+        for x in range(gx0 - 95, gx0 + 40):
+            if not row[x] and row[max(0, x - 50):x].any() and row[x + 1:x + 51].any(): slit[y, x] = True
+    m |= slit; body |= slit
     fill = m & body
     gone = m & ~body
     known = (~m).astype(float) * (skin_w(a) > .3) * (al > .9)
@@ -273,15 +296,15 @@ def bare_own(rgb, alpha, b):
     rows = [y for y in range(y0, y1) if y >= b['crotch'] and fill[y].any()]
     pts = [(edge[y], y) for y in rows]
     if len(pts) > 1: d.line(pts, fill=(96, 52, 38), width=3)
-    for side in (hl, hr):
-        hp = [(side[y], y) for y in range(int(hy[0]), int(hy[-1])) if fill[y].any()]
+    for side, k in ((hl, kl), (hr, kr)):
+        hp = [(side[y], y) for y in R if not k[y]]
         if len(hp) > 1: d.line(hp, fill=(96, 52, 38), width=3)
     out2 = np.asarray(img.filter(ImageFilter.GaussianBlur(.6))).astype(float)
     ln = np.zeros((H, W), bool)
     for y in rows: ln[y, int(edge[y]) - 3:int(edge[y]) + 4] = True
-    for y in range(int(hy[0]), int(hy[-1])):
-        if fill[y].any():
-            for side in (hl, hr): ln[y, int(side[y]) - 3:int(side[y]) + 4] = True
+    for y in R:
+        for side, k in ((hl, kl), (hr, kr)):
+            if not k[y]: ln[y, int(side[y]) - 3:int(side[y]) + 4] = True
     out = np.where(ln[..., None], out2, out)
     soft = np.asarray(Image.fromarray((fill * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)[..., None] / 255
     out = a * (1 - soft) + out * soft
@@ -315,6 +338,19 @@ def bare_own(rgb, alpha, b):
                     if 0 <= ny < H and 0 <= nx < W and isl[ny, nx] and not seen[ny, nx]: seen[ny, nx] = True; st.append((ny, nx))
             if len(comp) <= 400:
                 for cy, cx in comp: al[cy, cx] = 0
+    # pinholes left in the slit after all that: close them from the opaque skin around
+    hole = np.zeros((H, W), bool)
+    for y in range(b['crotch'], gy1):
+        op = al[y] > .5
+        for x in range(gx0 - 95, gx0 + 40):
+            if not op[x] and op[max(0, x - 50):x].any() and op[x + 1:x + 51].any(): hole[y, x] = True
+    if hole.any():
+        kn = (al > .5).astype(float)
+        bk = lambda z: np.asarray(Image.fromarray(np.clip(z, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(float)
+        den = bk(kn * 255) / 255
+        num = np.stack([bk(out[..., k] * kn) for k in range(3)], -1)
+        out[hole] = num[hole] / np.maximum(den[hole], .05)[:, None]
+        al[hole] = 1
     before = out.copy()
     out = organ_mosaic(out, b['organ'])
     al[np.abs(out - before).max(2) > 0] = 1         # blocks that hang over the gap are solid
