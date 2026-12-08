@@ -16,6 +16,32 @@ def _blur(m, s):
     return np.asarray(Image.fromarray(np.clip(m * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s))).astype(float) / 255
 
 
+def cloth_mask(a, box):
+    """Dark briefs inside box (their sheen included by a mode filter)."""
+    H, W = a.shape[:2]; x0, y0, x1, y1 = box
+    m = np.zeros((H, W), bool); sub = a[y0:y1, x0:x1]
+    dark = (sub.max(2) < 115) & (np.abs(sub[..., 0] - sub[..., 2]) < 30)
+    d = Image.fromarray((dark * 255).astype(np.uint8)).filter(ImageFilter.ModeFilter(5))
+    d = np.asarray(d.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))) > 0    # close the holes (sheen spots)
+    skin = (sub[..., 0] - sub[..., 2] > 45) & (sub[..., 0] > 120)
+    d = Image.fromarray(((d & ~skin) * 255).astype(np.uint8))
+    m[y0:y1, x0:x1] = np.asarray(d.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MinFilter(11))) > 0   # painted spots inside
+    return m
+
+
+def whiten(rgb, mask, tone=(250, 244, 234)):
+    """Black briefs -> white cotton: the fabric's own light and shade kept (stretched to a light range),
+    folds and the shadow under the belly stay darker, edges blended."""
+    a = np.asarray(rgb).astype(float)
+    lum = a.mean(2); v = lum[mask]
+    lo, hi = np.percentile(v, 3), np.percentile(v, 99)
+    n = np.clip((lum - lo) / max(hi - lo, 1), 0, 1)
+    col = np.array(tone, float)[None, None, :] * (.5 + .5 * n[..., None] ** .8)
+    col = col * np.array([1, .985, .965])                       # a little warmth from his skin
+    k = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8))).astype(float)[..., None] / 255
+    return Image.fromarray(np.clip(a * (1 - k) + col * k, 0, 255).round().astype(np.uint8))
+
+
 def draw_baton(rgb, c):
     a = np.asarray(rgb).astype(float)
     H, W = a.shape[:2]
@@ -36,11 +62,7 @@ def draw_baton(rgb, c):
     t = np.clip(ac / np.maximum(r, 1), -1, 1)
     # cloth box: below its top edge per column (the first dark cloth pixel) the stick is under the fabric
     x0, y0, x1, y1 = c['cloth']
-    clothm = np.zeros((H, W), bool)
-    sub = a[y0:y1, x0:x1]
-    dark = (sub.max(2) < 115) & (np.abs(sub[..., 0] - sub[..., 2]) < 30)
-    dark = np.asarray(Image.fromarray((dark * 255).astype(np.uint8)).filter(ImageFilter.ModeFilter(5))) > 0
-    clothm[y0:y1, x0:x1] = dark
+    clothm = c['mask'] if 'mask' in c else cloth_mask(a, c['cloth'])
     under = np.zeros((H, W), bool)
     for x in range(x0, x1):
         ys_ = np.nonzero(clothm[:, x])[0]
@@ -73,6 +95,10 @@ def draw_baton(rgb, c):
         k = _blur(ridge.astype(float), 1.5)
         lift = (np.exp(-((t + .3) / .35) ** 2) * 75 - np.exp(-((t - .85) / .2) ** 2) * 25) * k
         out[under] += lift[under][:, None] * np.array([.95, .95, 1])
+        # thin cotton: the dark rod shows faintly through it
+        if c.get('sheer'):
+            sk = _blur((stick & under).astype(float), 2) * under
+            out = out * (1 - c['sheer'] * sk[..., None] * (.75 + .25 * np.sqrt(np.clip(1 - t * t, 0, 1)))[..., None]) + c['sheer'] * sk[..., None] * base * .6
         # tension creases running from the stick out into the fabric, fading
         cr = np.zeros((H, W))
         for s in (-1, 1):
