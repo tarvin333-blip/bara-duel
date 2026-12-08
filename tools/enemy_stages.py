@@ -39,7 +39,7 @@ CFG = {
     'wsumo': {
         'T': {}, 'ref': 'A', 'nomatch': ('C',),
         'stages': [('A', 'dressed'), ('A1', 'torn1'), ('C', 'base_briefs')],
-        'bare': dict(box=(360, 850, 720, 1070), dim=.86, organ=dict(base=(514, 972), ang=-6, L=150, g=76, bend=.04, cell=17, balls=True, bo=.62, light=-1, htint=[.95, .72, .72])),
+        'bare': dict(box=(360, 850, 720, 1070), dim=.86, organ=dict(base=(514, 972), ang=-6, L=170, g=80, bend=.04, cell=36, balls=True, bo=.62, light=-1, htint=[.95, .72, .72])),
         'W': 560,
     },
     # needle warden: the briefs base was drawn in another pose, so the outfit stage is the reference and there is
