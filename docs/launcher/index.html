@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bara Depths</title>
+<meta name="claude:search" content="Launcher page for Bara Depths, a dark dungeon crawler game for phones: a torch-lit title over painted heroes facing a chained prison warden, one big play button, links to the card battle prototype, battle storyboard, effects showcase and dice test, and a running list of what changed in the game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Kanit:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a game's title screen, hushed and a little wicked
+   IDEA   the gate at the foot of the tower: three heroes on the stone, the warden waiting behind them in the dark
+   PICTURE painted heroes in a row, the chained warden looming larger and dimmer behind, torchlight from below
+   COLOUR near-black stone #0c0a09, bone ink #ece2c8, blood red for the way in, dim gold for rules and labels
+   TYPE   Cinzel carved title, Kanit headings, Sarabun Thai text
+   LAYOUT hero scene + play first; then three "new" tiles, the lab links, and the full change list folded away */
+:root{color-scheme:dark;--bg:#0c0a09;--ink:#ece2c8;--dim:#a59a85;--red:#a32222;--gold:#c9a15a;--line:#3a3128;--pn:#15110f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+.hero{position:relative;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:30px;text-align:center;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:url(img/prison.webp) center 30%/cover;opacity:.32;filter:saturate(.7)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 70% 55% at 50% 88%,#5a200e88,transparent 70%),linear-gradient(#0c0a09cc,#0c0a0900 30%,#0c0a0900 60%,var(--bg))}
+h1{font:900 clamp(40px,8vw,76px)/1 Cinzel,serif;margin:0;letter-spacing:.01em;text-shadow:0 4px 24px #000}
+.sub{color:var(--gold);margin:.4rem 0 0;font:600 16px Kanit;letter-spacing:.08em}
+.scene{position:relative;height:clamp(260px,46vw,440px);margin:14px auto 0;max-width:760px}
+.scene img{position:absolute;bottom:0;filter:drop-shadow(0 14px 12px #000d)}
+.scene .wd{left:50%;height:100%;transform:translateX(-50%);filter:brightness(.42) blur(.4px) drop-shadow(0 0 30px #000);bottom:6%}
+.scene .h1{left:10%;height:78%}.scene .h2{left:50%;height:86%;transform:translateX(-50%)}.scene .h3{right:10%;height:78%}
+.floor{position:absolute;left:5%;right:5%;bottom:-6px;height:30px;background:radial-gradient(ellipse at center,#000e,transparent 70%)}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-top:22px;min-height:60px;padding:0 46px;background:linear-gradient(#b82a2a,#6e1414);color:#fff3df;border:1px solid #e0614c;border-radius:4px;font:700 21px Kanit;text-decoration:none;box-shadow:0 0 0 1px #000,0 10px 30px #000c,0 0 40px #a3222255}
+.play svg{width:18px;height:18px}
+.play:hover{filter:brightness(1.12)}
+.play:focus-visible,.lab a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hint{color:var(--dim);font-size:14px;margin:10px 0 0}
+h2{font:700 22px Kanit;color:var(--gold);margin:0 0 14px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.nw{background:var(--pn);border:1px solid var(--line);border-top:2px solid var(--red);padding:14px 16px}
+.nw h3{margin:6px 0 4px;font:700 17px/1.3 Kanit}
+.nw p{margin:0;color:var(--dim);font-size:15px}
+.tg{font:700 12px Kanit;letter-spacing:.06em;color:#fff3df;background:var(--red);padding:1px 8px;border-radius:3px}
+.tg.t2{background:#2b5a7a}
+.lab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lab a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);background:var(--pn);text-decoration:none;transition:border-color .15s}
+.lab a:hover{border-color:var(--gold)}
+.lab b{font:700 17px Kanit}
+.lab span{color:var(--dim);font-size:14px}
+.lab a.star{border-color:#6b4a2a;background:linear-gradient(135deg,#2a1810,var(--pn))}
+details{border:1px solid var(--line);background:var(--pn)}
+summary{cursor:pointer;padding:14px 16px;font:600 16px Kanit;list-style:none;display:flex;justify-content:space-between;min-height:48px;align-items:center}
+summary::after{content:"ดูทั้งหมด";color:var(--gold);font-size:14px}
+details[open] summary::after{content:"ซ่อน"}
+details ul{margin:0;padding:0 16px 16px 34px;color:var(--dim);font-size:15px;columns:2;column-gap:36px}
+details li{margin-bottom:6px;break-inside:avoid}
+details li b{color:var(--ink);font-weight:600}
+.note{color:var(--dim);font-size:14px;margin-top:16px}
+@media(max-width:760px){.news{grid-template-columns:minmax(0,1fr)}.lab{grid-template-columns:minmax(0,1fr)}details ul{columns:1}.play{width:100%}.scene .h1{left:0}.scene .h3{right:0}}
+</style></head><body>
+<section class="band hero"><div class="wrap">
+  <h1>Bara Depths</h1>
+  <p class="sub">ใต้หอปรารถนา</p>
+  <div class="scene" aria-hidden="true">
+    <img class="wd" src="img/warden.webp" alt="">
+    <img class="h1" src="img/dave.webp" alt=""><img class="h3" src="img/tiger.webp" alt=""><img class="h2" src="img/ben.webp" alt="">
+    <div class="floor"></div>
+  </div>
+  <a class="play" href="https://tarvin333-blip.github.io/bara-duel/web/depths/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z" fill="currentColor"/></svg>เข้าดันเจี้ยน</a>
+  <p class="hint">ถือมือถือแนวตั้ง · เซฟเก็บไว้ในเครื่อง</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>ล่าสุด</h2>
+  <div class="news"><article class="nw"><span class="tg ">ใหม่</span><h3>ศัตรูภาพวาดตัวแรก: ผู้คุมโซ่</h3><p>5 ขั้น เครื่องแบบ → ขาด → ผ้าเตี่ยว → กางเกงใน → เปลือย (โมเสก) ตัดฉากหลังสะอาด ไม่มีขอบขาวแล้ว · ตอนนี้อยู่ในหน้าการ์ด ยังไม่เข้าเกม</p></article><article class="nw"><span class="tg ">ใหม่</span><h3>เอาป้าย SECRET ออกทุกภาพ</h3><p>เหลือแค่โมเสก ทั้งฉากภาพวาดและการ์ดเปลือย</p></article><article class="nw"><span class="tg t2">ทดลอง</span><h3>ระบบการ์ดต่อสู้ (ลองเล่นได้)</h3><p>ทอยเต๋าได้ SP กองเดียว ลงการ์ดได้ทุกคนในตาเดียว ฉีกผ้าศัตรูแล้วดรอปการ์ดสเตจนั้น การ์ด UR ตัวทะลุกรอบ</p></article></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>ห้องทดลอง</h2>
+  <div class="lab">
+    <a class="star" href="https://claude.ai/artifact/1KkT9pFunxheKSP1XoJneU"><b>การ์ดต่อสู้ ลองเล่น</b><span>การ์ด 4 ระดับ เอียงดูโอเวอร์เฟรม · จอมือถือกดเล่นได้</span></a>
+    <a class="star" href="https://claude.ai/artifact/1vofq8Gob3mtpZMdFaUxDn"><b>สตอรี่บอร์ดการต่อสู้</b><span>ลำดับฉีกผ้า ใหญ่ กลาง เล็ก · ทางเลือกให้ผ้ามีผลกับเกม</span></a>
+    <a href="https://tarvin333-blip.github.io/bara-duel/web/depths/?fx"><b>โชว์เอฟเฟกต์</b><span>กดดูทุกท่า · ติ๊กดูตอนคริ</span></a>
+    <a href="https://tarvin333-blip.github.io/bara-duel/web/depths/?dice"><b>ฝึกทอยเต๋า d20</b><span>ลูกเต๋า 3 มิติ · ได้เปรียบ/เสียเปรียบ</span></a>
+    <a href="https://tarvin333-blip.github.io/bara-duel/web/depths/card_demo.html"><b>หน้าทดลองการ์ดเก่า</b><span>ภาพวาด ไม่ได้อยู่ในเกม</span></a>
+    <a href="https://tarvin333-blip.github.io/bara-duel/"><b>หน้ารวมลิงก์</b><span>บนเว็บเกม · Bara Duel เกมเดิม</span></a>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>ที่เปลี่ยนในเกม</h2>
+  <details><summary>38 รายการก่อนหน้า</summary><ul><li><b>เซ็นเซอร์</b> เบนซิปเปิดมีโมเสก · ป๋าเดฟถือหมวกบัง ลบสายกกนออก</li><li><b>คำพูดตอนผ้าหลุด</b> ทะลึ่ง ยั่ว เชิญชวน ไม่ซ้ำกันทุกคน ทั้งฮีโร่ 6 คนและศัตรูทุกแบบ</li><li><b>ฉีกผ้าแล้วซูมออกดูทั้งตัว</b> กดรัวๆ จนผ้าขาด กล้องดึงออกให้เห็นสภาพเต็มตัว เศษผ้าปลิว · ศัตรูที่ตายจะยืนเปลือยให้ดูก่อน ค่อยกลายเป็นวิญญาณ</li><li><b>เซ็นเซอร์ภาพเบนแบบใหม่</b> โมเสกช่องหยาบเป็นแท่งแคบตามลำ ขอบเหลี่ยมขั้นบันได ขนรอบๆ ยังคม สีกลืนกับผิว</li><li><b>เมนู ฉาก และหน้าชื่อเกมเป็นแนวตั้ง</b> หน้าต่างเลื่อนขึ้นจากด้านล่าง ฉากภาพอยู่บน ข้อความอยู่ล่าง</li><li><b>หน้าบ้านขยับเอง</b> ทุก 3-5 วินาทียวบและเด้งเบาๆ เองโดยไม่ต้องแตะ</li><li><b>เนื้อเด้งแบบใหม่</b> แตะแล้วยวบเด้งเป็นก้อน แกว่งต่อหลายรอบ ลากนิ้วดึงเนื้อแล้วปล่อยให้ดีดกลับได้</li><li><b>ป๋าเดฟการ์ดภาพวาด</b> 4 ขั้น เสื้อโค้ท → ขาด → สายหนัง (ตอน HP ต่ำ) → ถือหมวกปิด</li><li><b>หน้าบ้านสวยขึ้น</b> หน้าหนุ่มๆ ไม่โดนปุ่มบังแล้ว ป้ายชื่อย้ายลงล่าง ไอน้ำนุ่มฟุ้ง</li><li><b>แก้: กดสกิลไม่ติด</b> ภาพตัวที่ถึงตาโผล่ทะลุกรอบไม่แย่งการแตะปุ่มสกิลแล้ว</li><li><b>หน้าแคมป์แบบหน้าบ้าน (แนวตั้ง)</b> ภาพวาดเต็มจอ · แตะตัวเขาเนื้อเด้ง เติมเกจจนเสื้อหลุด · สนิทมากขึ้นปลดภาพได้มากขึ้น</li><li><b>หน้าสรุปหลังภารกิจแบบใหม่</b> ภาพตัว MVP เต็มจอ มีคำพูดของเขา · สรุปทอง XP แต่ละคน</li><li><b>หน้าโหลดก่อนเข้าดันเจี้ยน</b> โหลดภาพและลูกเต๋าไว้ก่อน ตอนเล่นไม่กระตุก</li><li><b>แนวตั้ง: หน้าเดินแมพ + ลูกเต๋า</b> แมพบน ทีมกลาง ปุ่มครบในจอเดียว · ลูกเต๋าลอยเหนือฉาก</li><li><b>การ์ดเบน ไทเกอร์ ผ้าหมด = โป๊หมด</b> มีโมเสก</li><li><b>เบนภาพวาดใหม่ + การ์ดสั่นตอนโดนตี</b> ศัตรูเอนตัวไปหาการ์ดที่จะโจมตี</li><li><b>ไทเกอร์ภาพวาดใหม่</b> การ์ดต่อสู้ใช้ภาพวาดเต็มตัว 3 ชุด</li><li><b>หน้าต่อสู้แนวตั้ง</b> การ์ดฮีโร่ล่างจอ ตัวที่ถึงตาโผล่ทะลุกรอบ · ศัตรูยืนซ้อนหน้าหลังตามแถว</li><li><b>ผ้าขาดทุกครั้งมีคัตอิน</b> · ศัตรูโดนถอดหมดก่อนล้ม · กดตรงไหนเด้งตรงนั้น</li><li><b>หลอดเลือดอ่านง่ายขึ้น</b> มีตัวเลข · เกมลื่นขึ้นบนมือถือ</li><li><b>ค่ำคืนพิเศษเป็นภาพวาดทั้งฉาก</b> ครบทั้ง 6 คน</li><li><b>ศัตรูแกร่งขึ้นตามเลเวลทีม</b> ระดับภัย ★ · ทีมเก่งเกินด่านเจอหัวหน้าผู้คุม · รางวัลเพิ่มตามความเสี่ยง</li><li><b>คู่หู 15 คู่ ผลไม่ซ้ำกัน</b> ยืนติดกันแล้วได้ผลพิเศษของคู่</li><li><b>เลเวลสูงสุด 8</b> ปลดฉากส่วนตัว Lv8 ได้แล้ว</li><li><b>บทบาทประจำตัว + สายพัฒนา</b> 2 สายต่อคน ปลดที่ Lv3/5/8 · เปลี่ยนสายฟรี</li><li><b>เอฟเฟกต์วาดใหม่ทั้งชุด</b> เม็ดไฟ · แทงเส้นความเร็ว · ฟันกวาด · ฟองแสงปกป้อง</li><li><b>บิ๊กเบนท่าใหม่</b> ถือขวานพร้อมฟัน · ผ่าฟืนฟันจากบน</li><li><b>บอสภาพวาด</b> ผู้คุมซูโม่ · ผู้คุมกอริลลา · ฉากพิเศษมีเงื่อนไข</li><li><b>สกิลแยกตามตัว</b> ป๋าเดฟ · เชฟบุญ · เฮียหมิง · ครูเอก · ยามสิงห์</li><li><b>ร้านเสบียงแยก · ลากวางทีม · ของติดตัวประจำรัน</b> 29 ชิ้น 13 สาย</li><li><b>แผนที่กระดาษเก่า</b> · เฮียหมิง · ครูเอก · เชฟบุญ · ลุงต้น ภาพวาด</li><li><b>ป๋าเดฟภาพวาด</b> คัตอิน · แคมป์ 3 ภาพ · คืนพิเศษ 8 สเตจ</li><li><b>ไทเกอร์ภาพวาด</b> คัตอินคริ/เสื้อขาด · คืนที่แคมป์ 8 สเตจ</li><li><b>คืนในโรงฟืนกับบิ๊กเบน</b> ปลดภาพทีละ 2 สเตจ ครบ 8 ใน 4 คืน</li><li><b>คนประจำค่าย</b> คุย · ประลอง · ชวนเข้าทีม · ค่ำคืนพิเศษ</li><li><b>ปัดป้อง · สวนกลับ</b> แตะตอนวงแหวนหดชนวงใน</li><li><b>กดรัวๆ</b> ตอนฉีกผ้าศัตรู ได้ดาเมจเพิ่ม · ดิ้นหนีตอนโดนถอด</li><li><b>ห้องปรารถนา</b> 4 ห้องในดันเจี้ยน · ฝึกท่าที่ยิม</li></ul></details>
+  <p class="note">ถ้าเห็นของเก่า รอ 1-2 นาทีหลังอัปเดต แล้วปิดแท็บเปิดใหม่</p>
+</div></section>
+</body></html>

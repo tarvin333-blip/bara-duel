@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>การ์ด Bara Depths</title>
-<meta name="claude:search" content="A design mock-up for a card battle system in a dark dungeon game: four card rarities from plain to prismatic with tilt, holo shine and a figure breaking out of the frame, plus two phone screens showing a hand of cards, a shared stamina pool from dice and a counter-card prompt on the enemy turn. Trading card game style UI mock-up.">
+<meta name="claude:search" content="A playable mock-up of a card battle system for a dark dungeon game: four card rarities from plain iron to a prismatic frame where the figure breaks out of the card, and a phone screen where you roll a die for a shared stamina pool, play cards on enemies, strip their armour stage by stage, collect dropped cards and counter attacks on the enemy turn. Trading card game UI prototype.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -57,76 +57,126 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .R{--metal:linear-gradient(150deg,#f3f3f6,#8d929c 35%,#e8eaef 55%,#7c818b);--rbg:#d9dde5;--wbg:radial-gradient(circle at 50% 30%,#40506a,#151a24);--ho:.18;--z:14px}
 .SR{--metal:linear-gradient(150deg,#fff1b8,#c18a22 35%,#ffe08a 55%,#8a5a12);--rbg:linear-gradient(90deg,#ffe08a,#f1b23a);--wbg:radial-gradient(circle at 50% 28%,#8a3a2a,#2a0e0c);--ho:.32;--z:26px}
 .UR{--metal:conic-gradient(from var(--ang,0deg),#ff7ab6,#ffd36e,#7dffc0,#7ac8ff,#c08bff,#ff7ab6);--rbg:linear-gradient(90deg,#ff9ac9,#ffe08a,#9af0ff);--wbg:radial-gradient(circle at 50% 30%,#5a1d4a,#12061a);--ho:.42;--z:42px}
-.UR .figw{clip-path:polygon(5% -30%,95% -30%,95% 63%,5% 63%)}
+.SR .figw{clip-path:polygon(5% 1.5%,95% 1.5%,95% 63%,5% 63%)}
+.UR .figw{clip-path:polygon(-12% -60%,112% -60%,112% 63%,95% 63%,95% 96%,5% 96%,5% 63%,-12% 63%)}
+.UR .win{height:auto;bottom:4%}
+.UR .fx{background:#ffffffa8;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:inset 0 0 0 1px #fff8;transform:translateZ(calc(var(--z,0px) + 6px))}
+.UR .ty,.UR .st{transform:translateZ(calc(var(--z,0px) + 6px))}
+.UR .cost,.UR .rar{transform:translateZ(calc(var(--z,0px) + 8px))}
+.UR .fig{filter:drop-shadow(0 .25em .35em #000c) drop-shadow(0 0 .5em #ff9ac966)}
+.UR .nm{justify-content:flex-start;text-shadow:0 1px 2px #000;transform:translateZ(calc(var(--z,0px) + 4px));background:linear-gradient(90deg,#000d,#0009)}
 .UR .nm{background:linear-gradient(90deg,#000b,#0006)}
 @media(prefers-reduced-motion:no-preference){.UR .fr{animation:spin 6s linear infinite}}
 @property --ang{syntax:'<angle>';initial-value:0deg;inherits:true}
 @keyframes spin{to{--ang:360deg}}
 
-/* ---------- phones ---------- */
-.phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:26px}
-.phones>div{display:flex;flex-direction:column;align-items:center;width:100%}
-.ph{width:min(100%,370px);aspect-ratio:9/18.5;border-radius:34px;border:8px solid #050304;background:#0d080b;position:relative;overflow:hidden;box-shadow:0 30px 60px #000a}
-.cap{margin:12px 0 0;font-size:14px;color:var(--mu);text-align:center;max-width:42ch}
-.top{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:8px;padding:0 12px;white-space:nowrap;background:linear-gradient(#000d,#0000);font:600 13px Sarabun;z-index:5}
+/* ---------- playable phone ---------- */
+.play2{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:26px;align-items:start}
+.ph{width:min(100%,380px);aspect-ratio:9/18.5;border-radius:34px;border:8px solid #050304;background:#0d080b;position:relative;overflow:hidden;box-shadow:0 30px 60px #000a;container-type:size;user-select:none;-webkit-user-select:none}
+.top{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:7px;padding:0 12px;white-space:nowrap;background:#000c;font:600 13px Sarabun;z-index:8}
 .die{width:28px;height:28px;border-radius:7px;background:#f4ead7;color:#2a160c;display:grid;place-items:center;font:800 15px Kanit;box-shadow:0 2px 0 #9b8a72}
-.sp{display:flex;gap:4px}.sp i{width:13px;height:13px;border-radius:50%;background:#3a2b18;box-shadow:inset 0 0 0 1.5px #c8963a}.sp i.on{background:radial-gradient(circle at 35% 30%,#fff6c8,#f1b23a 60%,#8a5a12)}
-.top .rs{margin-left:auto;color:var(--def)}
-.field{position:absolute;left:0;right:0;top:0;height:46%;background:url(img/prison.webp) center/cover;}
-.field::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#0d080b)}
-.en{position:absolute;bottom:4%;transform:translateX(-50%);filter:drop-shadow(0 6px 10px #000c);z-index:2}
-.en.f{left:50%;height:86%}.en.b{left:80%;height:60%;bottom:16%;filter:brightness(.7) drop-shadow(0 6px 10px #000c);z-index:1}
-.ring{position:absolute;left:50%;bottom:2%;width:46%;height:9%;transform:translateX(-50%);border-radius:50%;border:3px solid var(--atk);box-shadow:0 0 16px var(--atk);z-index:1}
-.ehp{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:3;font:700 12px Kanit;background:#000a;border-radius:6px;padding:2px 8px;white-space:nowrap}
-.ehp em{font-style:normal;color:var(--str)}
-.heroes{position:absolute;left:0;right:0;top:47%;display:flex;justify-content:center;gap:10px;z-index:3}
-.hc{width:68px;text-align:center;font:600 11px Sarabun}
-.hc .pf{width:58px;height:58px;margin:0 auto;border-radius:50%;overflow:hidden;border:2px solid #6b5140;background:#2a1a14}
-.hc .pf img{width:150%;margin:-6% 0 0 -25%}
-.hc .hb{height:5px;border-radius:3px;background:#3a2b2b;margin:3px 6px 0;overflow:hidden}.hc .hb i{display:block;height:100%;background:#5fd47a}
+.die.roll{animation:dr .12s linear infinite}@keyframes dr{50%{transform:rotate(20deg) scale(1.1)}}
+.sp{display:flex;gap:3px}.sp i{width:12px;height:12px;border-radius:50%;background:#3a2b18;box-shadow:inset 0 0 0 1.5px #c8963a}.sp i.on{background:radial-gradient(circle at 35% 30%,#fff6c8,#f1b23a 60%,#8a5a12)}
+.spn{font:800 15px Kanit;color:var(--gd)}
+.top .rs{margin-left:auto;color:var(--def);font-family:Kanit}
+.field{position:absolute;left:0;right:0;top:44px;height:41%;background:url(img/prison.webp) center/cover;overflow:hidden}
+.field::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 55%,#0d080b);pointer-events:none}
+.en{position:absolute;bottom:7%;transform:translateX(-50%);transition:left .35s,height .35s,bottom .35s,filter .35s;cursor:pointer}
+.en img{height:100%;display:block;filter:drop-shadow(0 6px 10px #000c)}
+.en.p0{left:46%;height:84%;z-index:3}.en.p1{left:83%;height:58%;bottom:17%;z-index:2;filter:brightness(.62)}
+.en.tg::before{content:"";position:absolute;left:50%;bottom:-3%;width:96%;height:12%;transform:translateX(-50%);border-radius:50%;border:3px solid var(--atk);box-shadow:0 0 16px var(--atk)}
+.en.dead{opacity:0;pointer-events:none;transition:opacity .8s}
+.en.hit{animation:eh .35s}@keyframes eh{20%{transform:translateX(-46%)}40%{transform:translateX(-54%)}60%{transform:translateX(-48%)}}
+.en .tag{position:absolute;left:50%;bottom:0;transform:translate(-50%,0);font:700 11px Kanit;background:#000b;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.en .tag em{font-style:normal;color:var(--str)}
+.en .hpb{display:block;height:4px;border-radius:2px;background:#3a1a1a;margin-top:2px;overflow:hidden}.en .hpb i{display:block;height:100%;background:#ff5a4a;transition:width .3s}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.flash.go{animation:fl .45s}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+.pop{position:absolute;z-index:9;font:800 26px Kanit;color:#fff;text-shadow:0 2px 0 #000,0 0 10px var(--atk);pointer-events:none;animation:pp 1s forwards}
+.pop.c{color:var(--str)}.pop.h{color:#8fe3a3;text-shadow:0 2px 0 #000}.pop.b{color:var(--def)}
+@keyframes pp{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-12px) scale(1.15);opacity:1}100%{transform:translate(-50%,-46px);opacity:0}}
+.heroes{position:absolute;left:0;right:0;top:calc(44px + 41%);display:flex;justify-content:center;gap:12px;z-index:3;padding-top:4px}
+.hc{width:66px;text-align:center;font:600 11px Sarabun;position:relative}
+.hc .pf{width:54px;height:54px;margin:0 auto;border-radius:50%;overflow:hidden;border:2px solid #6b5140;background:#2a1a14}
+.hc .pf img{width:150%;margin:-4% 0 0 -25%}
+.hc .hb{height:5px;border-radius:3px;background:#3a2b2b;margin:3px 6px 0;overflow:hidden}.hc .hb i{display:block;height:100%;background:#5fd47a;transition:width .3s}
 .hc.duo .pf{border-color:var(--str);box-shadow:0 0 10px var(--str)}
-.note{position:absolute;left:10px;right:10px;top:59.5%;z-index:4;font:600 12px Sarabun;text-align:center;color:#ffd6e8;background:#3a1428cc;border:1px solid #ff8fc055;border-radius:8px;padding:4px 8px}
-.hand{position:absolute;left:0;right:0;bottom:62px;height:30%;z-index:6}
-.hand .card{--w:84px;position:absolute;bottom:0;left:50%;transform-origin:50% 120%;transform:translateX(-50%) rotate(var(--r)) translateY(var(--y,0px));transition:transform .2s}
+.hc.hit .pf{animation:eh .35s;border-color:var(--atk)}
+.hc.tgt .pf{box-shadow:0 0 0 3px var(--atk),0 0 16px var(--atk)}
+.hc .shd{position:absolute;right:2px;top:-4px;font:800 11px Kanit;color:#0d1a26;background:var(--def);border-radius:9px;padding:0 5px}
+.hc.down{filter:grayscale(1) brightness(.5)}
+.note{position:absolute;left:10px;right:10px;top:calc(44px + 41% + 84px);z-index:4;font:600 12px Sarabun;text-align:center;color:#ffd6e8;background:#3a1428cc;border:1px solid #ff8fc055;border-radius:8px;padding:4px 8px;transition:opacity .3s}
+.note.off{opacity:0}
+.hand{position:absolute;left:0;right:0;bottom:62px;height:170px;z-index:6}
+.hand .card{--w:98px;position:absolute;bottom:4px;left:50%;transform-origin:50% 130%;transform:translateX(-50%) rotate(var(--r)) translateY(var(--y,0px));transition:transform .2s,filter .2s;cursor:pointer}
 .hand .card .fx{font-size:.5em;line-height:1.25}
-.hand .card.up{--y:-34px;z-index:9}
+.hand .card.up{--y:-30px;z-index:9}
 .hand .card.up .fr{box-shadow:0 0 0 2px #fff,0 0 22px var(--gd)}
 .hand .card.ctr .fr{box-shadow:0 0 0 2px var(--def),0 0 18px var(--def)}
 .hand .card.dim{filter:brightness(.45) saturate(.5)}
-.bar{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#000c;z-index:7}
-.bar .bt{flex:1;text-align:center;font:700 14px Kanit;border-radius:10px;padding:9px 0;background:#2b1d16;border:1px solid #6b5140}
-.bar .bt.go{background:var(--gd);color:#1a0f08;border:0}
-.arrow{position:absolute;left:50%;top:30%;width:4px;height:33%;background:linear-gradient(var(--atk),#ff6a4d22);transform:translateX(-50%) rotate(-8deg);transform-origin:bottom;z-index:5;border-radius:2px}
-.alert{position:absolute;left:12px;right:12px;top:80px;z-index:6;background:#2a0b0bdd;border:1px solid var(--atk);border-radius:10px;padding:8px 10px;font:600 13px Sarabun;text-align:center}
+.hand .card.new{animation:nw .5s}@keyframes nw{from{translate:0 80px;opacity:0}}
+.bar{position:absolute;left:0;right:0;bottom:0;height:62px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#000d;z-index:7}
+.bar button{flex:1;min-height:42px;padding:0;font:700 14px Kanit;border-radius:10px;background:#2b1d16;color:var(--ink);border:1px solid #6b5140}
+.bar button.go{background:var(--gd);color:#1a0f08;border:0}
+.bar button:disabled{opacity:.35}
+.alert{position:absolute;left:12px;right:12px;top:54px;z-index:8;background:#2a0b0bee;border:1px solid var(--atk);border-radius:10px;padding:7px 10px;font:600 13px Sarabun;text-align:center;display:none}
+.alert.on{display:block;animation:nw .3s}
 .alert b{font-family:Kanit;color:var(--atk)}
-.ask{position:absolute;left:12px;right:12px;bottom:66px;height:0;z-index:8}
-.timer{position:absolute;left:12px;right:12px;bottom:70px;z-index:8;height:5px;border-radius:3px;background:#2a1a14;overflow:hidden}.timer i{display:block;height:100%;width:62%;background:var(--def)}
-
+.timer{position:absolute;left:12px;right:12px;bottom:66px;z-index:8;height:5px;border-radius:3px;background:#2a1a14;overflow:hidden;display:none}.timer.on{display:block}.timer i{display:block;height:100%;width:100%;background:var(--def)}
+.toast{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:12;background:#000d;border:1px solid var(--gd);border-radius:10px;padding:8px 14px;font:700 14px Kanit;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+.fly{position:absolute;z-index:11;pointer-events:none}
+/* big card: drop reveal + inspect */
+.ov{position:absolute;inset:0;z-index:20;background:radial-gradient(circle at 50% 42%,#4a2440ee,#07030ae8 70%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;perspective:900px}
+.ov.on{display:flex}
+.ov h3{margin:0;font:800 22px Kanit;color:var(--gd);text-align:center;line-height:1.15}
+.ov h3 small{display:block;font:600 13px Sarabun;color:var(--mu)}
+.ov .card{--w:210px;margin-top:40px}
+.ov.drop .card{animation:dc .9s cubic-bezier(.2,1.4,.4,1)}@keyframes dc{from{transform:rotateY(540deg) scale(.2)}}
+.ov .rays{position:absolute;left:50%;top:48%;width:520px;height:520px;transform:translate(-50%,-50%);background:repeating-conic-gradient(#ffd36e22 0 8deg,#0000 8deg 20deg);border-radius:50%;mask:radial-gradient(#000 20%,#0000 65%);-webkit-mask:radial-gradient(#000 20%,#0000 65%);animation:ry 14s linear infinite;pointer-events:none}
+@keyframes ry{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.ov .hint{font-size:13px;color:var(--mu)}
+.ov button{position:relative}
+.side h3{font:700 18px Kanit;color:var(--gd);margin:0 0 6px}
+.side ol{margin:0 0 14px;padding-left:1.2em}.side li{margin-bottom:6px}
+.log{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;height:260px;overflow:auto;font-size:14px;color:var(--mu)}
+.log p{margin:0 0 4px}.log p b{color:var(--ink)}
 /* ---------- flow ---------- */
 .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
 .st5{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px}
 .st5 h3{margin:0 0 4px;font:700 17px Kanit;color:var(--gd)}
 .st5 p{margin:0;font-size:15px}
 .foot{color:var(--mu);font-size:14px;margin-top:18px}
-@media(max-width:900px){.row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}.flow{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.phones{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:70px}.flow{grid-template-columns:minmax(0,1fr)}.play2{grid-template-columns:minmax(0,1fr);justify-items:center}}
 @media(max-width:520px){.row .card{--w:150px}}
 </style>
 </head>
 <body>
 <section class="band"><div class="wrap">
   <h1>การ์ด 4 ระดับ: ยิ่งแรร์ ยิ่งหลุดกรอบ</h1>
-  <p class="lead">ลากนิ้วหรือเมาส์บนการ์ดเพื่อเอียงดู บนมือถือกดปุ่มด้านล่างแล้วเอียงเครื่องได้เลย <b>N</b> กรอบเหล็กเรียบ, <b>R</b> เงิน มีเงาฟอยล์บางๆ, <b>SR</b> ทอง ภาพลอยนูนจากกรอบ แสงรุ้งตามมุม, <b>UR</b> กรอบรุ้งหมุน ตัวละครทะลุกรอบขึ้นไปเหนือชื่อ และลอยสูงสุดตอนเอียง</p>
-  <div class="row" id="show"></div>
+  <p class="lead">ลากนิ้วบนการ์ดเพื่อเอียงดู หรือกดปุ่มแล้วเอียงมือถือ <b>N</b> เหล็กเรียบ ภาพอยู่ในช่อง · <b>R</b> เงิน ฟอยล์บางๆ · <b>SR</b> ทอง หัวโผล่พ้นช่องภาพขึ้นไปทับกรอบ · <b>UR</b> กรอบรุ้งหมุน ตัวทะลุออกนอกการ์ดทั้งด้านบนและด้านข้าง ลอยสูงสุดตอนเอียง</p>
+  <div class="row" id="show" style="margin-top:80px"></div>
   <div class="gy"><button id="gyro" type="button">เอียงมือถือเพื่อดูการ์ด</button><span id="gys">ยังไม่เปิด ใช้การลากนิ้วแทนได้</span></div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>ในสนาม: SP กองเดียว ลงได้ทุกคนในตาเดียว</h2>
-  <p class="lead">ซ้าย: เทิร์นเรา ทอยเต๋าได้ 4 + 2 = 6 SP จั่ว 3 ใบ เลือกเป้าแล้วลากการ์ดขึ้นไป เบนกับไทเกอร์ยืนติดกันเลยได้คอมโบคู่ ขวา: เทิร์นศัตรู SP ที่เหลือ 2 ค้างไว้ การ์ดเคาน์เตอร์ในมือสว่างขึ้น มีเวลาตัดสินใจสั้นๆ</p>
-  <div class="phones">
-    <div><div class="ph" id="p1"></div><p class="cap">แตะการ์ดในมือเพื่อยก การ์ดที่ SP ไม่พอจะมืดลง</p></div>
-    <div><div class="ph" id="p2"></div><p class="cap">ผู้คุมโซ่ฟาดใส่ไทเกอร์ ลงการ์ดฟ้า (เคาน์เตอร์) เพื่อกันและสวนกลับ หรือปล่อยให้โดน</p></div>
+  <h2>ลองเล่น: SP กองเดียว ลงได้ทุกคนในตาเดียว</h2>
+  <p class="lead">จอนี้กดเล่นได้จริง ตัวเลขยังเป็นตัวอย่าง ยังไม่ได้ปรับสมดุล</p>
+  <div class="play2">
+    <div class="ph" id="ph"></div>
+    <div class="side">
+      <h3>วิธีลอง</h3>
+      <ol>
+        <li>แตะศัตรูเพื่อเลือกเป้า (วงแดง) ตัวหน้าโดนได้ทุกการ์ด ตัวหลังโดนได้เฉพาะเดฟกับการ์ดผู้คุม</li>
+        <li>แตะการ์ดในมือเพื่อยก แตะซ้ำหรือกด <b>ลงการ์ด</b> เพื่อเล่น SP ลดตามราคา การ์ดที่ SP ไม่พอจะมืด</li>
+        <li>ลงเบนแล้วตามด้วยไทเกอร์ในตาเดียว ได้คอมโบคู่ จั่วเพิ่ม 1</li>
+        <li>ผ้าขาดชั้นไหน ดรอปการ์ดของชั้นนั้น ล้มตอนเปลือยได้การ์ด UR (ในเกมจริงเป็นโอกาส)</li>
+        <li>กด <b>จบเทิร์น</b> ศัตรูจะตี ถ้ามีการ์ดฟ้าและ SP เหลือ จะมีเวลา 6 วินาทีให้สวน</li>
+        <li>กด <b>ดูการ์ด</b> เพื่อเปิดการ์ดใบใหญ่ เอียงดูโอเวอร์เฟรม</li>
+      </ol>
+      <h3>บันทึก</h3>
+      <div class="log" id="log"></div>
+    </div>
   </div>
 </div></section>
 
@@ -135,71 +185,228 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="flow">
     <div class="st5"><h3>1 ทอยเต๋า</h3><p>เต๋า 1 ลูก + 2 = SP ทั้งทีม (3-8) บวก SP ที่ค้างจากรอบก่อน สูงสุด 10</p></div>
     <div class="st5"><h3>2 จั่ว 3 ใบ</h3><p>จากเด็คเดียวของทีม ถือได้สูงสุด 7 ใบ การ์ดของฮีโร่ที่ล้มใช้ไม่ได้</p></div>
-    <div class="st5"><h3>3 ลงการ์ด</h3><p>เลือกเป้า ลากการ์ด จ่าย SP ทุกคนลงได้ในตาเดียว ลงการ์ดของคู่ที่ยืนติดกัน ได้คอมโบ</p></div>
-    <div class="st5"><h3>4 เทิร์นศัตรู</h3><p>ศัตรูตีทีละตัว การ์ดเคาน์เตอร์/ป้องกันที่ถือไว้ใช้ SP ที่ค้างอยู่ สวนกลับได้</p></div>
+    <div class="st5"><h3>3 ลงการ์ด</h3><p>เลือกเป้า ลงการ์ด จ่าย SP ทุกคนลงได้ในตาเดียว ลงการ์ดของคู่ที่ยืนติดกัน ได้คอมโบ</p></div>
+    <div class="st5"><h3>4 เทิร์นศัตรู</h3><p>ศัตรูตีทีละตัว การ์ดเคาน์เตอร์ที่ถือไว้ใช้ SP ที่ค้างอยู่ สวนกลับได้</p></div>
     <div class="st5"><h3>5 ดรอป</h3><p>ทำลายผ้าศัตรูได้ชั้นไหน มีโอกาสดรอปการ์ดสเตจนั้น เปลือยหมด = UR</p></div>
   </div>
-  <p class="foot">ตัวเลขบนการ์ดเป็นตัวอย่างไว้ดูหน้าตา ยังไม่ได้ปรับสมดุล กรอบและไอคอนออกแบบใหม่ทั้งหมด ไม่ได้ลอกจากเกมอื่น</p>
+  <p class="foot">กรอบและไอคอนออกแบบเองทั้งหมด ไม่ได้ลอกจากเกมอื่น ภาพการ์ดตอนนี้ยังเป็นภาพตัวละครเปล่า ภาพการ์ดจริงจะวาดเป็นฉากเฉพาะใบ</p>
 </div></section>
 
 <script>
 {
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const IC = {
   a: '<svg viewBox="0 0 16 16"><path d="M13 1L6 8l-1-1-2 2 2 2-2 2 1 1 2-2 2 2 2-2-1-1 7-7V1z" fill="currentColor"/></svg>',
   s: '<svg viewBox="0 0 16 16"><path d="M3 2h10v5l-2 2 1 2-2 1 1 2H5l1-2-2-1 1-2-2-2z" fill="currentColor"/></svg>',
   d: '<svg viewBox="0 0 16 16"><path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z" fill="currentColor"/></svg>'
 };
-const TC = { 'โจมตี': '#ff9b85', 'ป้องกัน': '#9fd8ff', 'เคาน์เตอร์': '#7cc7ff', 'บัฟ': '#ffd36e', 'ฮีล': '#8fe3a3' };
+const TC = { 'โจมตี': '#ff9b85', 'ป้องกัน': '#9fd8ff', 'เคาน์เตอร์': '#7cc7ff', 'บัฟ': '#ffd36e' };
 const C = {
-  ben:   { r: 'N', c: 2, nm: 'เบน · ฟันขวานโค่น', img: 'ben', ty: 'โจมตี', a: 6, s: 1, fx: '<i>ศัตรูเหลือผ้าชั้นเดียว:</i> ดาเมจ +2', fh: '60%', ft: '12%' },
-  tiger: { r: 'R', c: 2, nm: 'ไทเกอร์ · ฮุกฉีกเสื้อ', img: 'tiger', ty: 'โจมตี', a: 4, s: 2, fx: '<i>คอมโบ:</i> ลงต่อจากการ์ดเบนในตาเดียวกัน จั่วเพิ่ม 1 ใบ', fh: '58%', ft: '12%' },
-  wA2:   { r: 'SR', c: 2, nm: 'ผู้คุมโซ่ · ผ้าเตี่ยว', img: 'wchainA2', ty: 'เคาน์เตอร์', d: 5, fx: '<i>ถือไว้ในเทิร์นศัตรู:</i> กันการโจมตี 1 ครั้ง แล้วล่ามโซ่ผู้โจมตี มึน 1 เทิร์น', fh: '64%', ft: '8%' },
-  wC:    { r: 'UR', c: 4, nm: 'ผู้คุมโซ่ · ไร้อาภรณ์', img: 'wchainC', ty: 'บัฟ', a: 8, s: 3, fx: '<i>เมื่อลง:</i> ทั้งทีมฟื้น HP 4 และการ์ดทำลายผ้าใบถัดไป +1', fh: '82%', ft: '-12%' },
-  dave:  { r: 'N', c: 1, nm: 'เดฟ · ยิงกลางตา', img: 'dave', ty: 'โจมตี', a: 3, fx: '<i>แถวหลัง:</i> ยิงศัตรูแถวไหนก็ได้', fh: '60%', ft: '12%' },
-  dctr:  { r: 'R', c: 2, nm: 'เดฟ · ดักยิงสวน', img: 'dave', ty: 'เคาน์เตอร์', a: 4, d: 3, fx: '<i>เทิร์นศัตรู:</i> ถ้าเพื่อนโดนตี ยิงสวนผู้โจมตีก่อน', fh: '60%', ft: '12%' },
-  wA:    { r: 'R', c: 3, nm: 'ผู้คุมโซ่ · เครื่องแบบ', img: 'wchainA', ty: 'ป้องกัน', d: 6, fx: '<i>เมื่อลง:</i> ฮีโร่แถวหน้าได้เกราะ 6 จนจบรอบ', fh: '64%', ft: '8%' }
+  ben:   { r: 'N', c: 2, nm: 'เบน · ฟันขวานโค่น', img: 'ben', ty: 'โจมตี', a: 6, s: 1, fx: '<i>ผ้าเหลือชั้นเดียว:</i> ดาเมจ +3', fh: '60%', ft: '12%', who: 'ben', front: 1 },
+  tiger: { r: 'R', c: 2, nm: 'ไทเกอร์ · ฮุกฉีกเสื้อ', img: 'tiger', ty: 'โจมตี', a: 4, s: 2, fx: '<i>คอมโบ:</i> ลงต่อจากการ์ดเบนในตาเดียวกัน จั่วเพิ่ม 1', fh: '58%', ft: '12%', who: 'tiger', front: 1 },
+  dave:  { r: 'N', c: 1, nm: 'เดฟ · ยิงกลางตา', img: 'dave', ty: 'โจมตี', a: 3, fx: '<i>ระยะไกล:</i> ยิงศัตรูแถวไหนก็ได้', fh: '60%', ft: '12%', who: 'dave' },
+  dctr:  { r: 'R', c: 2, nm: 'เดฟ · ดักยิงสวน', img: 'dave', ty: 'เคาน์เตอร์', a: 4, fx: '<i>เทิร์นศัตรู:</i> ยิงผู้โจมตี 4 ก่อนโดน ถ้ายังไม่ล้ม ดาเมจที่โดนลดครึ่ง', fh: '60%', ft: '12%', who: 'dave', ctr: 1 },
+  wA:    { r: 'R', c: 3, nm: 'ผู้คุมโซ่ · เครื่องแบบ', img: 'wchainA', ty: 'ป้องกัน', d: 6, fx: '<i>เมื่อลง:</i> เบน (แถวหน้า) ได้เกราะ 6', fh: '64%', ft: '8%' },
+  wA1:   { r: 'R', c: 2, nm: 'ผู้คุมโซ่ · เสื้อขาด', img: 'wchainA1', ty: 'โจมตี', a: 5, fx: '<i>ฟาดโซ่:</i> ตีได้ทุกแถว ได้ SP คืน 1', fh: '64%', ft: '8%' },
+  wA2:   { r: 'SR', c: 2, nm: 'ผู้คุมโซ่ · ผ้าเตี่ยว', img: 'wchainA2', ty: 'เคาน์เตอร์', d: 99, fx: '<i>เทิร์นศัตรู:</i> กันการโจมตีทั้งหมด แล้วล่ามโซ่ผู้โจมตี มึน 1 เทิร์น', fh: '70%', ft: '2%', ctr: 1 },
+  wC:    { r: 'UR', c: 4, nm: 'ผู้คุมโซ่ · ไร้อาภรณ์', img: 'wchainC', ty: 'บัฟ', a: 8, s: 3, fx: '<i>เมื่อลง:</i> ทั้งทีมฟื้น HP 6 และการ์ดโจมตีใบถัดไป ฉีกผ้าเพิ่ม 1', fh: '112%', ft: '-18%' }
 };
-const card = (k, cls = '') => { const c = C[k];
-  return `<div class="card ${c.r} ${cls}" data-k="${k}"><div class="fr"><div class="inn"></div><div class="win"></div>
-  <div class="figw"><img class="fig" src="img/${c.img}.webp" alt="" style="--fh:${c.fh};--ft:${c.ft}"></div>
-  <div class="nm">${c.nm}</div><div class="cost">${c.c}</div><div class="rar">${c.r}</div>
+const card = (k, cls = '', st = '') => { const c = C[k];
+  return `<div class="card ${c.r} ${cls}" data-k="${k}" style="${st}"><div class="fr"><div class="inn"></div><div class="win"></div>
+  <div class="nm">${c.nm}</div><div class="figw"><img class="fig" src="img/${c.img}.webp" alt="" style="--fh:${c.fh};--ft:${c.ft}"></div><div class="cost">${c.c}</div><div class="rar">${c.r}</div>
   <div class="ty" style="--tc:${TC[c.ty]}">${c.ty}</div>
-  <div class="st">${c.a ? `<span class="a">${IC.a}${c.a}</span>` : ''}${c.s ? `<span class="s">${IC.s}${c.s}</span>` : ''}${c.d ? `<span class="d">${IC.d}${c.d}</span>` : ''}</div>
+  <div class="st">${c.a ? `<span class="a">${IC.a}${c.a}</span>` : ''}${c.s ? `<span class="s">${IC.s}${c.s}</span>` : ''}${c.d && c.d < 99 ? `<span class="d">${IC.d}${c.d}</span>` : ''}</div>
   <div class="fx">${c.fx}</div><div class="hol"></div><div class="gl"></div></div></div>`; };
-const SHOW = [['ben', 'N · การ์ดฮีโร่ทั่วไป', 'กรอบเหล็ก ไม่มีเอฟเฟกต์ ภาพอยู่ในกรอบ'], ['tiger', 'R · การ์ดฮีโร่สายพัฒนา', 'กรอบเงิน เงาฟอยล์จางๆ ภาพลอยขึ้นเล็กน้อย'], ['wA2', 'SR · ดรอปจากสเตจเกือบเปลือย', 'กรอบทอง แสงรุ้งตามมุมเอียง ภาพลอยนูนชัด'], ['wC', 'UR · ดรอปเมื่อแก้ผ้าหมด', 'กรอบรุ้งหมุน ตัวทะลุกรอบขึ้นเหนือชื่อ ลอยสูงสุด']];
-document.getElementById('show').innerHTML = SHOW.map(([k, t, d]) => `<div class="slot">${card(k)}<p><b>${t}</b><br>${d}</p></div>`).join('');
+const SHOW = [['ben', 'N · การ์ดฮีโร่ทั่วไป', 'กรอบเหล็ก ภาพอยู่ในช่อง'], ['tiger', 'R · การ์ดฮีโร่สายพัฒนา', 'กรอบเงิน ฟอยล์จางๆ ภาพลอยขึ้นเล็กน้อย'], ['wA2', 'SR · ดรอปจากสเตจเกือบเปลือย', 'กรอบทอง หัวโผล่พ้นช่องภาพ แสงรุ้งตามมุม'], ['wC', 'UR · ดรอปเมื่อล้มตอนเปลือย', 'ภาพเต็มใบ หัวทะลุขึ้นนอกการ์ด ขาลงไปอยู่หลังช่องข้อความขาวขุ่น']];
+$('#show').innerHTML = SHOW.map(([k, t, d]) => `<div class="slot">${card(k)}<p><b>${t}</b><br>${d}</p></div>`).join('');
 
-const HERO = (id, hp, duo) => `<div class="hc${duo ? ' duo' : ''}"><div class="pf"><img src="img/${id}.webp" alt=""></div><div class="hb"><i style="width:${hp}%"></i></div>${{ ben: 'เบน', tiger: 'ไทเกอร์', dave: 'เดฟ' }[id]}</div>`;
-const sp = (n, m = 8) => `<div class="sp">${Array.from({ length: m }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-const field = (ring) => `<div class="field"><img class="en b" src="img/wchainA2.webp" alt=""><img class="en f" src="img/wchainA.webp" alt="">${ring ? '<div class="ring"></div>' : ''}<div class="ehp">ผู้คุมโซ่ HP 22 · ผ้า <em>2</em>/2</div></div>`;
-const hand = (list) => `<div class="hand">${list.map(([k, cls], i, a) => { const r = (i - (a.length - 1) / 2) * 7, x = (i - (a.length - 1) / 2) * 58; return card(k, cls).replace('class="card', `style="--r:${r}deg;margin-left:${x}px" class="card`); }).join('')}</div>`;
-document.getElementById('p1').innerHTML = `<div class="top"><div class="die">4</div>+2 = SP ${sp(6)}<span class="rs">รอบ 2</span></div>${field(1)}<div class="arrow"></div>
-  <div class="heroes">${HERO('dave', 80)}${HERO('tiger', 64, 1)}${HERO('ben', 92, 1)}</div>
-  <div class="note">คอมโบคู่ เบน + ไทเกอร์ ยืนติดกัน: การ์ดทำลายผ้า +1</div>
-  ${hand([['dave', ''], ['ben', 'up'], ['tiger', ''], ['wA', ''], ['wC', 'dim']])}
-  <div class="bar"><div class="bt">⋯</div><div class="bt go">จบเทิร์น</div></div>`;
-document.getElementById('p2').innerHTML = `<div class="top"><span>เทิร์นศัตรู</span>${sp(2)}<span class="rs">SP สำรอง 2</span></div>${field(0)}
-  <div class="alert"><b>ผู้คุมโซ่</b> ง้างโซ่ใส่ <b>ไทเกอร์</b>! สวนกลับไหม?</div>
-  <div class="heroes">${HERO('dave', 80)}${HERO('tiger', 64)}${HERO('ben', 92)}</div>
-  ${hand([['ben', 'dim'], ['wA2', 'ctr'], ['dctr', 'ctr'], ['wA', 'dim']])}
-  <div class="timer"><i></i></div>
-  <div class="bar"><div class="bt">ปล่อยให้โดน</div><div class="bt go">ลงการ์ดฟ้า</div></div>`;
-document.querySelectorAll('#p1 .hand .card').forEach(c => c.addEventListener('click', () => { if (c.classList.contains('dim')) return; document.querySelectorAll('#p1 .hand .card').forEach(o => o.classList.toggle('up', o === c && !c.classList.contains('up'))); }));
-
-// tilt: pointer on the showcase cards, or the phone's orientation
 const tilt = (c, x, y) => { c.style.setProperty('--ry', (x - .5) * 30 + 'deg'); c.style.setProperty('--rx', (.5 - y) * 24 + 'deg'); c.style.setProperty('--mx', x * 100 + '%'); c.style.setProperty('--my', y * 100 + '%'); };
-document.querySelectorAll('#show .card').forEach(c => {
+const tiltable = c => {
   c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.classList.add('live'); tilt(c, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
   c.addEventListener('pointerleave', () => { c.classList.remove('live'); tilt(c, .5, .5); });
-});
-const gs = document.getElementById('gys');
-const onOri = e => { const x = Math.max(0, Math.min(1, .5 + (e.gamma || 0) / 50)), y = Math.max(0, Math.min(1, .5 + ((e.beta || 45) - 45) / 50)); document.querySelectorAll('#show .card').forEach(c => { c.classList.add('live'); tilt(c, x, y); }); };
-document.getElementById('gyro').addEventListener('click', async () => {
+};
+$$('#show .card').forEach(tiltable);
+const gs = $('#gys');
+const onOri = e => { const x = Math.max(0, Math.min(1, .5 + (e.gamma || 0) / 50)), y = Math.max(0, Math.min(1, .5 + ((e.beta || 45) - 45) / 50)); $$('#show .card, .ov .card').forEach(c => { c.classList.add('live'); tilt(c, x, y); }); };
+$('#gyro').addEventListener('click', async () => {
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const p = await DeviceOrientationEvent.requestPermission(); if (p !== 'granted') { gs.textContent = 'เครื่องไม่อนุญาต ใช้การลากนิ้วแทน'; return; } }
     window.addEventListener('deviceorientation', onOri); gs.textContent = 'เปิดแล้ว ลองเอียงเครื่องดู';
   } catch (err) { gs.textContent = 'หน้านี้เปิดเซนเซอร์ไม่ได้ ใช้การลากนิ้วแทน'; }
 });
+
+/* ---------- the playable phone ---------- */
+const PH = $('#ph');
+PH.innerHTML = `<div class="top"><div class="die" id="die">-</div><span id="spl">SP</span><span class="spn" id="spn">0</span><div class="sp" id="sp"></div><span class="rs" id="rs">รอบ 1</span></div>
+  <div class="field" id="field"><div class="flash" id="flash"></div></div>
+  <div class="alert" id="alert"></div>
+  <div class="heroes" id="heroes"></div>
+  <div class="note off" id="note">คอมโบคู่ เบน + ไทเกอร์: จั่วเพิ่ม 1</div>
+  <div class="hand" id="hand"></div>
+  <div class="timer" id="timer"><i></i></div>
+  <div class="bar" id="bar"><button id="bLook" type="button">ดูการ์ด</button><button id="bPlay" type="button" class="go">ลงการ์ด</button><button id="bEnd" type="button">จบเทิร์น</button></div>
+  <div class="toast" id="toast"></div>
+  <div class="ov" id="ov"><div class="rays"></div><h3 id="ovh"></h3><div id="ovc"></div><span class="hint" id="ovt">ลากนิ้วบนการ์ดเพื่อเอียง</span><button id="ovb" type="button">เก็บเข้ามือ</button></div>`;
+const STG = ['wchainC', 'wchainA2', 'wchainA1', 'wchainA'];      // index = cloth layers left
+const DROP = { 3: 'wA', 2: 'wA1', 1: 'wA2' };                      // stage destroyed -> its card
+const HN = { ben: 'เบน', tiger: 'ไทเกอร์', dave: 'เดฟ' };
+let S;
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const log = h => { const p = document.createElement('p'); p.innerHTML = h; $('#log').prepend(p); };
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1300); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const front = () => S.en.find(e => !e.dead);
+
+function reset() {
+  S = { sp: 0, round: 0, die: 0, hand: [], disc: [], deck: shuffle(['ben', 'ben', 'ben', 'tiger', 'tiger', 'tiger', 'dave', 'dave', 'dctr']).concat(['dctr']),
+    sel: -1, tgt: 0, phase: 'us', played: [], buff: 0, busy: false,
+    heroes: [{ id: 'dave', hp: 20, mx: 20, sh: 0 }, { id: 'tiger', hp: 24, mx: 24, sh: 0 }, { id: 'ben', hp: 30, mx: 30, sh: 0 }],
+    en: [{ nm: 'ผู้คุมโซ่', hp: 24, mx: 24, cl: 3, stun: 0, dead: false }, { nm: 'ผู้คุมโซ่ ข', hp: 20, mx: 20, cl: 3, stun: 0, dead: false }] };
+  $('#field').querySelectorAll('.en').forEach(e => e.remove());
+  S.en.forEach((e, i) => { const d = document.createElement('div'); d.className = 'en'; d.dataset.i = i;
+    d.innerHTML = `<img src="img/${STG[3]}.webp" alt="${e.nm}"><span class="tag"></span>`; d.addEventListener('click', () => pickTarget(i)); $('#field').prepend(d); e.el = d; });
+  $('#log').innerHTML = ''; log('<b>เริ่มศึก</b> ผู้คุมโซ่ 2 ตัว');
+  newRound();
+}
+function draw(n) { const got = [];
+  for (let i = 0; i < n && S.hand.length < 7; i++) { if (!S.deck.length) S.deck = shuffle(S.disc.splice(0)); if (!S.deck.length) break; const k = S.deck.pop(); S.hand.push(k); got.push(S.hand.length - 1); }
+  return got; }
+async function newRound() {
+  S.busy = true; S.round++; S.phase = 'us'; S.played = []; S.sel = -1;
+  const d = $('#die'); d.classList.add('roll');
+  for (let i = 0; i < 8; i++) { d.textContent = 1 + rnd(6); await wait(70); }
+  d.classList.remove('roll'); S.die = 1 + rnd(6); d.textContent = S.die;
+  const add = S.die + 2; S.sp = Math.min(10, S.sp + add);
+  log(`<b>รอบ ${S.round}</b> ทอยได้ ${S.die} + 2 = SP +${add} (รวม ${S.sp})`);
+  const got = draw(3); render(got); S.busy = false;
+}
+function pickTarget(i) { if (S.phase !== 'us' || S.en[i].dead) return; S.tgt = i; render(); }
+function canPlay(k) { const c = C[k]; if (S.phase === 'us') return !c.ctr && c.c <= S.sp; return !!c.ctr && c.c <= S.sp; }
+function render(fresh = []) {
+  $('#rs').textContent = S.phase === 'us' ? `รอบ ${S.round}` : 'เทิร์นศัตรู';
+  $('#spn').textContent = S.sp;
+  $('#sp').innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < S.sp ? 'on' : ''}"></i>`).join('');
+  if (S.en[S.tgt].dead) S.tgt = S.en.findIndex(e => !e.dead);
+  const alive = S.en.filter(e => !e.dead);
+  S.en.forEach(e => { const r = alive.indexOf(e); e.el.className = `en ${e.dead ? 'dead' : 'p' + Math.max(0, r)}${S.en.indexOf(e) === S.tgt && S.phase === 'us' && !e.dead ? ' tg' : ''}`;
+    e.el.querySelector('.tag').innerHTML = `${e.nm} ${e.hp}/${e.mx} · ผ้า <em>${e.cl}</em><span class="hpb"><i style="width:${e.hp / e.mx * 100}%"></i></span>`; });
+  $('#heroes').innerHTML = S.heroes.map(h => `<div class="hc${(h.id === 'ben' || h.id === 'tiger') ? ' duo' : ''}${h.hp <= 0 ? ' down' : ''}" data-id="${h.id}"><div class="pf"><img src="img/${h.id}.webp" alt=""></div>${h.sh ? `<span class="shd">${h.sh}</span>` : ''}<div class="hb"><i style="width:${Math.max(0, h.hp) / h.mx * 100}%"></i></div>${HN[h.id]} ${Math.max(0, h.hp)}</div>`).join('');
+  const n = S.hand.length, gap = n > 1 ? Math.min(60, 250 / (n - 1)) : 0;
+  $('#hand').innerHTML = S.hand.map((k, i) => { const o = i - (n - 1) / 2; const ok = canPlay(k);
+    const cls = [i === S.sel ? 'up' : '', ok ? (C[k].ctr && S.phase !== 'us' ? 'ctr' : '') : 'dim', fresh.includes(i) ? 'new' : ''].join(' ');
+    return card(k, cls, `--r:${o * 6}deg;margin-left:${o * gap}px`); }).join('');
+  $$('#hand .card').forEach((c, i) => c.addEventListener('click', () => tapCard(i)));
+  const sel = S.sel >= 0 ? S.hand[S.sel] : null;
+  $('#bLook').disabled = !sel; $('#bPlay').disabled = !sel || !canPlay(sel);
+  $('#bPlay').textContent = S.phase === 'us' ? 'ลงการ์ด' : 'ลงการ์ดฟ้า';
+  $('#bEnd').textContent = S.phase === 'us' ? 'จบเทิร์น' : 'ปล่อยให้โดน';
+  $('#bEnd').disabled = S.busy && S.phase === 'us';
+  $('#note').classList.toggle('off', !(S.played.includes('ben') && S.hand.includes('tiger') && S.phase === 'us'));
+}
+function tapCard(i) { if (S.busy && S.phase === 'us') return;
+  if (S.sel === i) { play(); return; }
+  S.sel = i; render();
+  const k = S.hand[i]; if (!canPlay(k)) toast(C[k].ctr && S.phase === 'us' ? 'การ์ดฟ้า เก็บไว้สวนตอนศัตรูตี' : C[k].c > S.sp ? `SP ไม่พอ (ต้องใช้ ${C[k].c})` : 'ใช้ตอนนี้ไม่ได้');
+}
+$('#bPlay').addEventListener('click', () => play());
+$('#bLook').addEventListener('click', () => { if (S.sel >= 0) bigCard(S.hand[S.sel], 'look'); });
+$('#bEnd').addEventListener('click', () => { if (S.phase === 'us') { if (!S.busy) enemyTurn(); } else if (S.answer) S.answer(null); });
+
+function pop(t, el, cls = '') { const r = el.getBoundingClientRect(), p = PH.getBoundingClientRect(); const d = document.createElement('div'); d.className = 'pop ' + cls; d.textContent = t; d.style.left = (r.left + r.width / 2 - p.left) + 'px'; d.style.top = (r.top + r.height * .3 - p.top) + 'px'; PH.append(d); setTimeout(() => d.remove(), 1000); }
+async function fly(cardEl, toEl) {
+  const p = PH.getBoundingClientRect(), a = cardEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  const f = cardEl.cloneNode(true); f.classList.add('fly'); f.classList.remove('up', 'new'); f.style.cssText = `--w:98px;left:${a.left - p.left}px;top:${a.top - p.top}px;margin:0;transform:none`;
+  PH.append(f); cardEl.style.visibility = 'hidden';
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height * .35 - (a.top + a.height / 2);
+  await f.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 40}px) scale(1.25) rotate(-8deg)`, offset: .45 }, { transform: `translate(${dx}px,${dy}px) scale(.4) rotate(10deg)`, opacity: 0 }], { duration: 480, easing: 'ease-in' }).finished;
+  f.remove();
+}
+async function play() {
+  if (S.sel < 0 || S.busy && S.phase === 'us') return;
+  const i = S.sel, k = S.hand[i], c = C[k];
+  if (!canPlay(k)) { tapCard(i); return; }
+  if (S.phase !== 'us') { S.answer && S.answer(i); return; }
+  let tg = S.en[S.tgt];
+  if (c.front && tg !== front()) { toast('ตีไม่ถึงตัวหลัง เปลี่ยนเป้าเป็นตัวหน้า'); S.tgt = S.en.indexOf(front()); tg = front(); render(); await wait(500); }
+  S.busy = true;
+  const cel = $$('#hand .card')[i];
+  const dest = c.ty === 'โจมตี' ? tg.el : c.ty === 'ป้องกัน' ? $('#heroes .hc[data-id=ben]') : $('#heroes');
+  await fly(cel, dest);
+  S.sp -= c.c; S.hand.splice(i, 1); S.disc.push(k); S.sel = -1; S.played.push(k);
+  const drops = [];
+  if (c.ty === 'โจมตี') {
+    let dmg = c.a + (k === 'ben' && tg.cl === 1 ? 3 : 0), cl = (c.s || 0) + (S.buff && (c.s || k !== 'dave') ? 1 : 0);
+    if (S.buff) S.buff = 0;
+    tg.hp -= dmg; tg.el.classList.add('hit'); setTimeout(() => tg.el.classList.remove('hit'), 360);
+    pop('-' + dmg, tg.el);
+    log(`<b>${c.nm}</b> ใส่ ${tg.nm} ${dmg}${cl ? ` · ฉีกผ้า ${cl}` : ''}`);
+    if (k === 'wA1') { S.sp = Math.min(10, S.sp + 1); }
+    if (tg.hp <= 0 && tg.cl > 0) cl = Math.max(cl, tg.cl);              // a killing blow strips him bare first
+    for (let n = 0; n < cl && tg.cl > 0; n++) { drops.push(DROP[tg.cl]); tg.cl--; }
+    if (cl && drops.length) { await stage(tg); pop('ผ้าขาด!', tg.el, 'c'); }
+    if (tg.hp <= 0) { tg.hp = 0; await wait(650); tg.dead = true; drops.push('wC'); log(`${tg.nm} <b>ล้ม</b> หลังโดนแก้ผ้าหมด`); }
+    if (k === 'tiger' && S.played.filter(x => x === 'ben').length) { const g = draw(1); log('<b>คอมโบคู่</b> เบน + ไทเกอร์ จั่วเพิ่ม 1'); toast('คอมโบคู่! จั่วเพิ่ม 1'); render(g); }
+  } else if (c.ty === 'ป้องกัน') { const b = S.heroes[2]; b.sh += c.d; pop('+เกราะ ' + c.d, $('#heroes .hc[data-id=ben]'), 'b'); log(`<b>${c.nm}</b> เบนได้เกราะ ${c.d}`); }
+  else if (c.ty === 'บัฟ') { S.heroes.forEach(h => { if (h.hp > 0) h.hp = Math.min(h.mx, h.hp + 6); }); S.buff = 1; $$('#heroes .hc').forEach(e => pop('+6', e, 'h')); log(`<b>${c.nm}</b> ทั้งทีมฟื้น 6 · ใบถัดไปฉีกผ้า +1`); }
+  render();
+  for (const d of drops) await bigCard(d, 'drop');
+  S.busy = false; render();
+  if (S.en.every(e => e.dead)) { await wait(400); toast('ชนะ! เริ่มศึกใหม่'); log('<b>ชนะ</b> เริ่มศึกใหม่'); await wait(1400); const keep = S.hand.filter(k => C[k].img.startsWith('wchain')); reset(); S.deck.push(...keep); }
+}
+async function stage(e) { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); await wait(120); e.el.querySelector('img').src = `img/${STG[e.cl]}.webp`; render(); await wait(350); }
+
+function bigCard(k, mode) {
+  return new Promise(res => {
+    const ov = $('#ov'), c = C[k];
+    ov.className = 'ov on ' + mode;
+    $('#ovh').innerHTML = mode === 'drop' ? `ดรอป! การ์ด ${c.r}<small>${c.nm}</small>` : `${c.r} · ${c.nm}`;
+    $('#ovc').innerHTML = card(k); tiltable($('#ovc .card'));
+    $('#ovb').textContent = mode === 'drop' ? (S.hand.length < 7 ? 'เก็บเข้ามือ' : 'มือเต็ม เก็บเข้าเด็ค') : 'ปิด';
+    $('#ovb').onclick = () => { ov.className = 'ov';
+      if (mode === 'drop') { if (S.hand.length < 7) { S.hand.push(k); render([S.hand.length - 1]); } else S.deck.unshift(k); log(`ได้การ์ด <b>${c.r} ${c.nm}</b>`); }
+      res(); };
+  });
+}
+
+async function enemyTurn() {
+  S.busy = true; S.phase = 'enemy'; S.sel = -1; render();
+  for (const e of S.en) {
+    if (e.dead) continue;
+    if (e.stun) { e.stun = 0; log(`${e.nm} ติดโซ่ มึนอยู่ ไม่ได้ตี`); toast(`${e.nm} มึน!`); await wait(900); continue; }
+    const live = S.heroes.filter(h => h.hp > 0); if (!live.length) break;
+    const h = Math.random() < .5 && S.heroes[2].hp > 0 ? S.heroes[2] : live[rnd(live.length)];
+    let dmg = 5 + rnd(4) + (3 - e.cl);
+    const hel = $(`#heroes .hc[data-id=${h.id}]`); hel.classList.add('tgt');
+    const al = $('#alert'); al.innerHTML = `<b>${e.nm}</b> ง้างโซ่ใส่ <b>${HN[h.id]}</b> (${dmg})`; al.classList.add('on');
+    e.el.animate([{ transform: 'translateX(-50%)' }, { transform: 'translate(-50%,14px) scale(1.06)' }, { transform: 'translateX(-50%)' }], { duration: 500 });
+    let pick = null;
+    if (S.hand.some(k => canPlay(k))) {
+      al.innerHTML += '<br>สวนกลับไหม? แตะการ์ดฟ้าแล้วกดลง';
+      render(); $(`#heroes .hc[data-id=${h.id}]`).classList.add('tgt');
+      const tm = $('#timer'), bar = tm.firstElementChild; tm.classList.add('on');
+      const an = bar.animate([{ width: '100%' }, { width: '0%' }], { duration: 6000, fill: 'forwards' });
+      pick = await new Promise(r => { S.answer = r; an.finished.then(() => r(null)); });
+      S.answer = null; an.cancel(); tm.classList.remove('on');
+    } else await wait(1100);
+    al.classList.remove('on');
+    if (pick != null) {
+      const k = S.hand[pick], c = C[k]; const cel = $$('#hand .card')[pick];
+      await fly(cel, k === 'dctr' ? e.el : $(`#heroes .hc[data-id=${h.id}]`));
+      S.sp -= c.c; S.hand.splice(pick, 1); S.disc.push(k); S.sel = -1;
+      if (k === 'wA2') { dmg = 0; e.stun = 1; log(`<b>${c.nm}</b> กันหมด และล่ามโซ่ ${e.nm} มึน 1 เทิร์น`); pop('กัน!', $(`#heroes .hc[data-id=${h.id}]`), 'b'); }
+      if (k === 'dctr') { e.hp -= 4; pop('-4', e.el); log(`<b>${c.nm}</b> ยิงสวน ${e.nm} 4`); if (e.hp <= 0) { e.hp = 0; e.dead = true; dmg = 0; log(`${e.nm} ล้มก่อนตีถึง`); } else dmg = Math.ceil(dmg / 2); }
+    }
+    if (dmg) { const ab = Math.min(h.sh, dmg); h.sh -= ab; h.hp -= dmg - ab; log(`${e.nm} ฟาด ${HN[h.id]} ${dmg}${ab ? ` (เกราะรับ ${ab})` : ''}`); render(); const he = $(`#heroes .hc[data-id=${h.id}]`); he.classList.add('hit'); pop('-' + dmg, he); }
+    else render();
+    await wait(700);
+  }
+  S.heroes.forEach(h => h.sh = 0);
+  if (S.heroes.every(h => h.hp <= 0)) { toast('ทีมล้ม เริ่มใหม่'); await wait(1400); reset(); return; }
+  if (S.en.every(e => e.dead)) { toast('ชนะ!'); await wait(1400); reset(); return; }
+  newRound();
+}
+reset();
 }
 </script>
 </body>

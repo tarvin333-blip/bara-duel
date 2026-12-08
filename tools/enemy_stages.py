@@ -19,7 +19,7 @@ CFG = {
               'torn2': ((1.085, 4, 0), (1.08, 0, -12), 760, 1000)},
         'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('B', 'base_briefs'), ('C', 'base_briefs')],
         # bare stage: the black briefs are painted out inside this box, then an organ is drawn and mosaicked (paint_censor)
-        'bare': dict(box=(200, 560, 840, 830), organ=dict(base=(536, 712), ang=0, L=168, g=60, bend=.04, cell=34, balls=True, bo=.55, light=-1)),
+        'bare': dict(box=(275, 560, 768, 830), organ=dict(base=(536, 712), ang=0, L=168, g=60, bend=.04, cell=34, balls=True, bo=.55, light=-1)),
         # bulge shading: centre, half width, half height (base coordinates), per stage
         'bulge': {'A2': (578, 835, 52, 56), 'B': (522, 752, 46, 46)},
         'W': 560,
@@ -54,6 +54,7 @@ def cutout(im):
         if m.getpixel(p) == 255:
             ImageDraw.floodfill(m, p, 128)
     bg = np.array(m) == 128
+    bg |= enclosed_white(white & ~bg, a)
     # soft edge: near-white pixels on the rim get partial alpha by their whiteness
     alpha = (~bg).astype(float)
     ring = np.asarray(Image.fromarray((bg * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
@@ -65,7 +66,62 @@ def cutout(im):
     c = a.astype(float)
     af = np.clip(alpha, .05, 1)[..., None]
     c = np.clip((c - (1 - af) * 255) / af, 0, 255)
-    return np.dstack([c, alpha * 255]).round().astype(np.uint8)
+    return defringe(c, alpha)
+
+
+def defringe(c, alpha, grow=1, sig=2.2):
+    """Kill the white halo: shrink alpha by `grow` px and repaint every rim pixel (and the band
+    just inside it) with the colour of the solid pixels further in (normalised blur)."""
+    A = Image.fromarray((alpha * 255).astype(np.uint8))
+    for _ in range(grow):
+        A = A.filter(ImageFilter.MinFilter(3))
+    alpha = np.minimum(alpha, np.asarray(A.filter(ImageFilter.GaussianBlur(.5))).astype(float) / 255)
+    solid = alpha > .995
+    core = np.asarray(Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(5))) > 0
+    w = core.astype(float)
+    r = int(sig * 3)
+    kk = np.exp(-np.arange(-r, r + 1) ** 2 / (2 * sig * sig)); kk /= kk.sum()
+
+    def bl(x):
+        x = np.pad(x.astype(float), r, mode='edge')
+        x = np.apply_along_axis(lambda v: np.convolve(v, kk, 'valid'), 0, x)
+        return np.apply_along_axis(lambda v: np.convolve(v, kk, 'valid'), 1, x)
+    den = bl(w) + 1e-6
+    fill = np.dstack([bl(c[..., i] * w) / den for i in range(3)])
+    rim = (~core) & (alpha > 0)
+    # how bright/whitish the rim pixel is decides how much of the inner colour replaces it
+    lum = c.min(2)
+    k = np.where(rim, np.clip(.55 + (lum - 140) / 160, .55, 1), 0)[..., None]
+    k = k * (den[..., None] > .05)
+    c = c * (1 - k) + fill * k
+    return np.dstack([np.clip(c, 0, 255), alpha * 255]).round().astype(np.uint8)
+
+
+def enclosed_white(wm, a, min_area=14):
+    """White background trapped inside closed shapes (chain links, hooks, gap between arm and body):
+    every 8-connected white blob of min_area px or more whose pixels are almost pure white."""
+    from collections import deque
+    H, W = wm.shape
+    seen = np.zeros_like(wm)
+    out = np.zeros_like(wm)
+    mn = a.min(2)
+    for y0, x0 in zip(*np.nonzero(wm)):
+        if seen[y0, x0]:
+            continue
+        q, comp = deque([(y0, x0)]), []
+        seen[y0, x0] = True
+        while q:
+            y, x = q.popleft(); comp.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < H and 0 <= xx < W and wm[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True; q.append((yy, xx))
+        if len(comp) >= min_area:
+            ys, xs = np.array(comp).T
+            if mn[ys, xs].mean() > 243:
+                out[ys, xs] = True
+    return out
 
 
 def skin_w(c):
