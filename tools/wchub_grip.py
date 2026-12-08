@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import math
 import numpy as np
 from PIL import Image, ImageFilter
+import baton
 from baton import draw_baton
 
 SRC, OUT = 'art/src/wchub/torn2_grip.webp', 'art/src/wchub/torn2_tuck.webp'
@@ -25,12 +26,16 @@ TEX_DX = 78                            # skin texture for the hole is taken from
 GRIP0 = (631, 748)                     # centre of the fist on the old stick
 # his hand (thumb, fingers, back of the hand, wrist and a stretch of forearm), traced on the painting
 HAND = [(584, 706), (590, 690), (600, 681), (617, 679), (640, 684), (656, 672), (675, 677), (700, 680), (720, 672),
-        (745, 660), (790, 640), (790, 778), (760, 772), (740, 782), (712, 796), (682, 801), (655, 811), (630, 809),
+        (745, 660), (790, 640), (790, 738), (770, 749), (755, 760), (740, 768), (725, 778), (710, 788), (690, 798),
+        (670, 806), (655, 811), (630, 809),
         (615, 806), (603, 795), (598, 770), (596, 745), (596, 722), (590, 716)]
+STRAP = dict(x=(604, 800), y0=787, slope=.05, bow=8, th=14, thin=3, col=(44, 41, 47))  # right side of the briefs
 PIVOT = (735, 730)                     # his wrist: the hand turns about it
 ANG = 28                               # degrees, clockwise: the fist tilts with the stick
 WRIST = (708, 750)                     # the turn ramps from full (x <= 708) to none (x >= 750): the wrist bends
-UP, DOWN = 22, 142                     # drawn stick: from just above the fist top / below the grip centre
+UP, TIP_Y = 22, 1062                   # drawn stick: from just above the fist top down to this row: it is so long
+                                       # that it runs through the whole pouch, behind the belt, and its end sticks
+                                       # out between his thighs below the belt
 KNOB = dict(box=(596, 630, 676, 706), pivot=(635, 700), up=58)  # the painted knob + neck above his fist, re-used:
                                        # cut out, turned to the new angle, its pivot put `up` px up the new axis
 W_ST = 40
@@ -185,10 +190,18 @@ def main():
     out = out * (1 - .45 * seam)
     # --- 2. the new stick along the turned line
     ux, uy = -math.sin(math.radians(ANG)), math.cos(math.radians(ANG))
+    DOWN = (TIP_Y - GRIP[1]) / uy
     top = (GRIP[0] - ux * UP, GRIP[1] - uy * UP); bot = (GRIP[0] + ux * DOWN, GRIP[1] + uy * DOWN)
+    pre = out.copy()
     img = draw_baton(Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)),
                      dict(top=top, bot=bot, w=W_ST, cloth=(440, 760, 640, 940), mask=cloth, grip=0, knob=1, shadow=0))
     out = np.asarray(img).astype(float)
+    # in front of the stick: the belt and buckle (rows 905-1006 that are neither pouch nor skin) and, below the
+    # belt, his thighs (only the gap between them, transparent in the source, shows the stick's end)
+    skin = warm & (a[..., 2] > .38 * a[..., 0])
+    front = ((yy > 900) & (yy < 1007) & (xx < 600) & ~cloth) | ((yy >= 1000) & (al > .5))
+    out[front] = pre[front]
+    stickvis = baton.LAST_MASK & ~front
     # the painted knob, turned to the new angle (painted quality, not a code drawing)
     bx0, by0, bx1, by1 = KNOB['box']
     pm = (~warm & (al > .5))[by0:by1, bx0:bx1]
@@ -206,6 +219,29 @@ def main():
     ca = np.asarray(canvas).astype(float); kk = ca[..., 3:] / 255
     out = out * (1 - kk) + ca[..., :3] * kk
     knobm = kk[..., 0] > .1
+    # the briefs' waistband on his right side, hidden under the hand before: from the pouch corner up to his hip,
+    # over the stick (it is tucked under the band), under the hand and the suspender strap
+    sx0, sx1 = STRAP['x']
+    cy = lambda x: STRAP['y0'] - (x - sx0) * STRAP['slope'] - ((x - sx0) / (sx1 - sx0)) ** 2 * STRAP['bow']
+    th = lambda x: STRAP['th'] - (x - sx0) / (sx1 - sx0) * STRAP['thin']
+    band = np.zeros((H, W)); vpos = np.zeros((H, W))
+    for x in range(sx0, sx1):
+        c_, h_ = cy(x), th(x)
+        for y in range(int(c_ - h_ / 2) - 2, int(c_ + h_ / 2) + 3):
+            d = (y - (c_ - h_ / 2)) / h_
+            band[y, x] = np.clip(min(d * h_ + .5, (1 - d) * h_ + .5), 0, 1); vpos[y, x] = d
+    allow = (xx < 740) | (warm & (a.max(2) > 110))        # behind the suspender strap past his hip
+    band *= allow
+    bc = np.array(STRAP['col'], float)
+    shade = (.85 + .9 * np.exp(-((vpos - .3) / .16) ** 2) - .45 * np.clip((vpos - .7) / .3, 0, 1))
+    shade *= 1 + .07 * np.sin(xx / 2.2 + vpos * 3)                    # the elastic's fine ribs
+    shade *= 1 - .18 * np.exp(-((xx - 690) / 30.) ** 2)                # dimmer in the hand's shade
+    col = bc[None, None] * shade[..., None] + np.random.default_rng(3).normal(0, 2.5, (H, W))[..., None]
+    col = np.where(((vpos < .07) | (vpos > .92))[..., None], col * .55, col)   # line art along both edges
+    shb = np.clip(blur(np.roll(band, 3, axis=0) * 255., 2.5) / 255 - band, 0, 1) * allow
+    out = out * (1 - .3 * shb[..., None])                 # its shade on the skin under it
+    out = out * (1 - band[..., None]) + col * band[..., None]
+    strapm = band > .1
     # --- 3. his hand on top, turned with the stick
     ha = blur(hand * 255., .6) / 255
     hrgb, kf = bend_hand(a, ha, H, W)
@@ -214,7 +250,7 @@ def main():
     # the hand's own soft shadow on the belly under it
     sh = np.clip(blur(np.roll(kf, 5, axis=0) * 255., 4) / 255 - kf, 0, 1)[..., None]
     out = out * (1 - .28 * sh)
-    na = al.copy(); na[stick | beltm | knobm] = np.maximum(na[stick | beltm | knobm], 1)
+    na = al.copy(); m_ = stick | beltm | knobm | strapm | stickvis; na[m_] = 1
     res = np.dstack([np.clip(out, 0, 255), na * 255]).round().astype(np.uint8)
     Image.fromarray(res, 'RGBA').save(OUT, lossless=True)
     print('wrote', OUT, 'top', top, 'bot', bot)
