@@ -29,7 +29,8 @@ HAND = [(584, 706), (590, 690), (600, 681), (617, 679), (640, 684), (656, 672), 
         (745, 660), (790, 640), (790, 738), (770, 749), (755, 760), (740, 768), (725, 778), (710, 788), (690, 798),
         (670, 806), (655, 811), (630, 809),
         (615, 806), (603, 795), (598, 770), (596, 745), (596, 722), (590, 716)]
-STRAP = dict(x=(604, 800), y0=787, slope=.05, bow=8, th=14, thin=3, col=(44, 41, 47))  # right side of the briefs
+STRAP = dict(left=[(436, 771), (420, 766), (400, 760), (370, 751), (340, 745), (312, 741)],   # band centre, outward
+             right=[(606, 788), (640, 784), (675, 778), (710, 771), (752, 764)], half=5)  # right side of the briefs
 PIVOT = (735, 730)                     # his wrist: the hand turns about it
 ANG = 28                               # degrees, clockwise: the fist tilts with the stick
 WRIST = (708, 750)                     # the turn ramps from full (x <= 708) to none (x >= 750): the wrist bends
@@ -219,25 +220,24 @@ def main():
     knobm = kk[..., 0] > .1
     # the briefs' waistband on his right side, hidden under the hand before: from the pouch corner up to his hip,
     # over the stick (it is tucked under the band), under the hand and the suspender strap
-    sx0, sx1 = STRAP['x']
-    cy = lambda x: STRAP['y0'] - (x - sx0) * STRAP['slope'] - ((x - sx0) / (sx1 - sx0)) ** 2 * STRAP['bow']
-    th = lambda x: STRAP['th'] - (x - sx0) / (sx1 - sx0) * STRAP['thin']
-    band = np.zeros((H, W)); vpos = np.zeros((H, W))
-    for x in range(sx0, sx1):
-        c_, h_ = cy(x), th(x)
-        for y in range(int(c_ - h_ / 2) - 2, int(c_ + h_ / 2) + 3):
-            d = (y - (c_ - h_ / 2)) / h_
-            band[y, x] = np.clip(min(d * h_ + .5, (1 - d) * h_ + .5), 0, 1); vpos[y, x] = d
+    # it is not drawn: the painted band on his LEFT side is copied, mirrored, along a matching path on the right
+    # (same thickness, sheen and outlines), measured outward from the pouch on both sides
+    Lx, Ly = np.array(STRAP['left'], float).T; Rx, Ry = np.array(STRAP['right'], float).T
+    sL = np.concatenate([[0], np.cumsum(np.hypot(np.diff(Lx), np.diff(Ly)))])
+    sR = np.concatenate([[0], np.cumsum(np.hypot(np.diff(Rx), np.diff(Ry)))])
+    band = np.zeros((H, W)); col = np.zeros((H, W, 3)); hw = STRAP['half']
+    for x in range(int(Rx[0]), int(Rx[-1])):
+        sr = np.interp(x, Rx, sR); c_ = np.interp(x, Rx, Ry)
+        xl = np.interp(sr, sL, Lx); yl = np.interp(sr, sL, Ly)
+        for y in range(int(c_ - hw) - 2, int(c_ + hw) + 3):
+            v = y - c_
+            band[y, x] = np.clip(hw + .5 - abs(v), 0, 1)
+            col[y, x] = bilinear(a, np.array(xl), np.array(yl + v))
+    fade = np.clip((Rx[-1] - xx) / 10, 0, 1)                # thins out where it wraps round his hip
     allow = (xx < 740) | (warm & (a.max(2) > 110))        # behind the suspender strap past his hip
-    band *= allow
-    bc = np.array(STRAP['col'], float)
-    shade = (.85 + .9 * np.exp(-((vpos - .3) / .16) ** 2) - .45 * np.clip((vpos - .7) / .3, 0, 1))
-    shade *= 1 + .07 * np.sin(xx / 2.2 + vpos * 3)                    # the elastic's fine ribs
-    shade *= 1 - .18 * np.exp(-((xx - 690) / 30.) ** 2)                # dimmer in the hand's shade
-    col = bc[None, None] * shade[..., None] + np.random.default_rng(3).normal(0, 2.5, (H, W))[..., None]
-    col = np.where(((vpos < .07) | (vpos > .92))[..., None], col * .55, col)   # line art along both edges
-    shb = np.clip(blur(np.roll(band, 3, axis=0) * 255., 2.5) / 255 - band, 0, 1) * allow
-    out = out * (1 - .3 * shb[..., None])                 # its shade on the skin under it
+    band *= allow * fade
+    shb = np.clip(blur(np.roll(band, 2, axis=0) * 255., 2) / 255 - band, 0, 1) * allow
+    out = out * (1 - .22 * shb[..., None])                # its faint shade on the skin under it
     out = out * (1 - band[..., None]) + col * band[..., None]
     strapm = band > .1
     # --- 3. his hand on top, turned with the stick
