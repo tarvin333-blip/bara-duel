@@ -1,0 +1,147 @@
+"""Painted enemy stages from AI images (white background, same pose, edited stage by stage).
+
+python3 tools/enemy_stages.py wchain
+
+Reads art/src/<id>/{dressed,torn1,torn2,base_briefs}.webp, aligns every stage onto the base
+(scale about the centre + shift; an upper and a lower transform blended down the body when
+the legs drifted), cuts the white background out, pulls the skin colour of each stage back to
+the base (AI edits darken the skin a little every round), optionally shades a bulge on the
+briefs/loincloth, crops all stages with one box and writes web/art/ecard/<id>_{A,A1,A2,B}.webp.
+"""
+import sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+CFG = {
+    'wchain': {
+        # (scale, dx, dy) for the upper body; optional lower-body transform blended from y0 to y1
+        'T': {'dressed': ((.985, 0, -8),), 'torn1': ((1.1, 0, 4),),
+              'torn2': ((1.085, 4, 0), (1.08, 0, -12), 760, 1000)},
+        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('B', 'base_briefs')],
+        # bulge shading: centre, half width, half height (base coordinates), per stage
+        'bulge': {'A2': (578, 835, 52, 56), 'B': (522, 752, 46, 46)},
+        'W': 560,
+    },
+}
+
+
+def warp(im, s, dx, dy, W, H, fill):
+    cx, cy = W / 2, H / 2
+    return im.transform((W, H), Image.AFFINE, (1 / s, 0, cx - (cx + dx) / s, 0, 1 / s, cy - (cy + dy) / s),
+                        resample=Image.BICUBIC, fillcolor=fill)
+
+
+def align(im, t, W, H):
+    up = warp(im, *t[0], W, H, (255, 255, 255))
+    if len(t) == 1:
+        return up
+    lo = warp(im, *t[1], W, H, (255, 255, 255))
+    y0, y1 = t[2], t[3]
+    k = np.clip((np.arange(H) - y0) / (y1 - y0), 0, 1)[:, None, None]
+    a = np.asarray(up).astype(float) * (1 - k) + np.asarray(lo).astype(float) * k
+    return Image.fromarray(a.round().astype(np.uint8))
+
+
+def cutout(im):
+    """Alpha from the white background connected to the border; soft 1-2 px edge."""
+    a = np.asarray(im).astype(int)
+    white = (a.min(2) > 236) & (a.max(2) - a.min(2) < 18)
+    m = Image.fromarray((white * 255).astype(np.uint8)).copy()   # a fresh buffer: floodfill on a fromarray image did nothing
+    W, H = m.size
+    for p in [(0, 0), (W - 1, 0), (0, H - 1), (W - 1, H - 1), (W // 2, 0), (W // 2, H - 1), (0, H // 2), (W - 1, H // 2)]:
+        if m.getpixel(p) == 255:
+            ImageDraw.floodfill(m, p, 128)
+    bg = np.array(m) == 128
+    # soft edge: near-white pixels on the rim get partial alpha by their whiteness
+    alpha = (~bg).astype(float)
+    ring = np.asarray(Image.fromarray((bg * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+    wh = np.clip((a.min(2) - 200) / 55, 0, 1)
+    alpha = np.where(ring & ~bg, 1 - wh * .85, alpha)
+    alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.7))).astype(float) / 255
+    alpha[bg & ~ring] = 0
+    # un-matte the white fringe: c = (c - (1-a)*255) / a
+    c = a.astype(float)
+    af = np.clip(alpha, .05, 1)[..., None]
+    c = np.clip((c - (1 - af) * 255) / af, 0, 255)
+    return np.dstack([c, alpha * 255]).round().astype(np.uint8)
+
+
+def skin_w(c):
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    w = np.clip((r - b - 35) / 30, 0, 1) * np.clip((r - g - 12) / 20, 0, 1) * np.clip((r - 90) / 40, 0, 1)
+    return w * np.clip((g - b + 5) / 20, 0, 1)
+
+
+def match_skin(rgba, ref):
+    """Per-channel mean/std transfer of skin pixels, applied only where the pixel looks like skin."""
+    c, rc = rgba[..., :3].astype(float), ref[..., :3].astype(float)
+    w, rw = skin_w(c) * (rgba[..., 3] > 200), skin_w(rc) * (ref[..., 3] > 200)
+    m, rm = w > .7, rw > .7
+    out = c.copy()
+    for ch in range(3):
+        mu, sd = c[..., ch][m].mean(), c[..., ch][m].std()
+        rmu, rsd = rc[..., ch][rm].mean(), rc[..., ch][rm].std()
+        t = (c[..., ch] - mu) * (rsd / sd) + rmu
+        out[..., ch] = c[..., ch] + (t - c[..., ch]) * np.clip(w * 1.3, 0, 1)
+    rgba = rgba.copy()
+    rgba[..., :3] = np.clip(out, 0, 255).round()
+    return rgba
+
+
+def bulge(rgba, cx, cy, rx, ry):
+    """Round shading on dark cloth so the crotch reads full: a soft highlight on the upper front,
+    a darker core and a shadow under the bottom."""
+    H, W = rgba.shape[:2]
+    y, x = np.mgrid[0:H, 0:W].astype(float)
+    c = rgba[..., :3].astype(float)
+    dark = np.clip((70 - c.max(2)) / 40, 0, 1)          # only black cloth takes it
+    u, v = (x - cx) / rx, (y - cy) / ry
+    d = np.sqrt(u ** 2 + v ** 2)
+    inside = np.clip((1 - d) / .25, 0, 1)
+    # light from the upper left: highlight band on the upper-left curve
+    hl = np.exp(-((u + .28) ** 2 / .09 + (v + .32) ** 2 / .05)) * inside
+    core = inside * np.clip(v + .2, 0, 1) * .35            # lower half deeper
+    rim = np.exp(-((d - 1) ** 2) / .02) * np.clip(v, 0, 1)  # crease under it
+    k = dark[..., None]
+    c = c + k * (hl[..., None] * np.array([70, 62, 66]))
+    c = c * (1 - k * (core + rim * .5)[..., None])
+    rgba = rgba.copy()
+    rgba[..., :3] = np.clip(c, 0, 255).round()
+    return rgba
+
+
+def run(id_):
+    cf = CFG[id_]
+    src = f'art/src/{id_}/'
+    base = Image.open(src + 'base_briefs.webp').convert('RGB')
+    W, H = base.size
+    imgs = {}
+    for key, name in cf['stages']:
+        im = Image.open(src + name + '.webp').convert('RGB')
+        if name in cf['T']:
+            im = align(im, cf['T'][name], W, H)
+        imgs[key] = cutout(im)
+    ref = imgs['B']
+    for key in imgs:
+        if key != 'B':
+            imgs[key] = match_skin(imgs[key], ref)
+    for key, b in cf.get('bulge', {}).items():
+        imgs[key] = bulge(imgs[key], *b)
+    # one crop box for every stage
+    al = np.maximum.reduce([im[..., 3] for im in imgs.values()]) > 10
+    ys, xs = np.nonzero(al)
+    pad = 12
+    box = (max(0, xs.min() - pad), max(0, ys.min() - pad), min(W, xs.max() + pad), min(H, ys.max() + pad))
+    sc = cf['W'] / (box[2] - box[0])
+    for key, a in imgs.items():
+        im = Image.fromarray(a, 'RGBA').crop(box)
+        im = im.resize((cf['W'], round(im.height * sc)), Image.LANCZOS)
+        im.save(f'web/art/ecard/{id_}_{key}.webp', quality=90, method=6)
+        print(key, im.size)
+
+
+if __name__ == '__main__':
+    import os
+    os.makedirs('web/art/ecard', exist_ok=True)
+    for a in sys.argv[1:]:
+        run(a)
