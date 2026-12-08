@@ -878,6 +878,31 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #bTiles .cd.hc.off{filter:grayscale(.85) brightness(.5)}
 #bTiles .cd.hc .why{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 10px/1 var(--bd);color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
 #bTiles .cd.hc img[src$=".png"]{image-rendering:pixelated}
+
+/* hand review (Opus): info strip at the top (the order strip means nothing in card mode), centred hand, upper-body crop, enemies kept clear of the hand, short screens */
+#battle .ctip{display:none}
+#battle.cm .order{display:none}
+#battle.cm .ctip{display:block;position:absolute;left:10px;right:10px;top:46px;z-index:10;min-height:40px;padding:4px 9px;font-size:11px;line-height:1.35;color:var(--dim);background:linear-gradient(90deg,#000d,#0008);border-left:2px solid var(--line2);pointer-events:none;overflow:hidden;max-height:46px}
+#battle.cm .ctip.on{border-left-color:#ff5a4a}
+#battle.cm .ctip b{font-family:var(--hd);font-weight:400;color:var(--bone);font-size:13px;margin-right:6px}
+#battle.cm .tban{top:96px}
+#battle.cm .skinfo{display:none}
+#battle.cm .tiles{justify-content:center}
+#battle.cm .side.e{bottom:396px}
+#battle.cm .cbar{background:linear-gradient(90deg,#000c,#0006 60%,#000c);padding:0 2px}
+#bTiles .cd.hc .fig{overflow:hidden;border-radius:4px 4px 0 0}
+#bTiles .cd.hc .fig img{height:168%;object-fit:cover;object-position:50% 0}
+@media (max-height:760px){
+  #battle.cm .side.h{height:168px}
+  #battle.cm .u.h{height:152px}
+  #battle.cm .u.h.act{height:168px}
+  #battle.cm .skp{bottom:200px;height:80px}
+  #battle.cm .tiles{height:80px}
+  #bTiles .cd.hc{height:76px}
+  #battle.cm .side.e{bottom:326px;top:150px}
+  #battle.cm .tban{top:92px}
+  #battle.cm .bmore{bottom:330px}
+}
 </style>
 </head>
 <body>
@@ -935,7 +960,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
     </div>
     <div class="hud">
       <div class="frame hp-panel" id="hPanel"></div>
-      <div class="frame skp"><div class="cbar" id="cBar" style="display:none"></div><div class="tiles" id="bTiles"></div><div class="skinfo" id="skinfo"></div></div>
+      <div class="ctip" id="cInfo"></div><div class="frame skp"><div class="cbar" id="cBar" style="display:none"></div><div class="tiles" id="bTiles"></div><div class="skinfo" id="skinfo"></div></div>
       <div class="frame logp"><div class="lg" id="blog"></div></div>
       <div class="bmore" id="bMore"><button class="btn" data-x="move"></button><button class="btn" data-x="pass"></button><button class="btn" id="bItem"></button><button class="btn" id="bFlee"></button></div>
     </div>
@@ -4365,8 +4390,9 @@ function drawHand() {
   $('#bMore').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { $('#bMore').classList.remove('on'); extraAct(b.dataset.x); });
   $('#bItem').innerHTML = `${I('pouch')} ของ (1 SP)`; $('#bFlee').innerHTML = `${I('flee')} หนี`; $('#bItem').disabled = !live; $('#bFlee').disabled = !live || !!B.boss;
   const sk = PI && PI.skill, c = PI && PI.card;
-  $('#skinfo').innerHTML = c ? `<b>${c.n}</b>${pips(sk.use, sk.tgt)} ${Array.isArray(sk.tgt) && sk.dmg && PI.u ? `<span class="red-t">ดาเมจ ${Math.round(PI.u.dmin * sk.dmg)}-${Math.round(PI.u.dmax * sk.dmg)}</span>` : ''}<br>${sk.d || ''}${sk.tgt === 'self' || sk.tgt === 'allies' || sk.aoe ? ' · <span class="bone">แตะการ์ดซ้ำเพื่อใช้</span>' : ''}`
-    : live ? '<span class="o">เลือกการ์ด แล้วแตะเป้า · ของจากเทิร์นเก่าอยู่ในมือต่อ</span>' : '<span class="o">ศัตรูกำลังเคลื่อนไหว...</span>';
+  const info = c ? `<b>${c.n}</b>${pips(sk.use, sk.tgt)} ${Array.isArray(sk.tgt) && sk.dmg && PI.u ? `<span class="red-t">ดาเมจ ${Math.round(PI.u.dmin * sk.dmg)}-${Math.round(PI.u.dmax * sk.dmg)}</span>` : ''}<br>${sk.d || ''}${sk.tgt === 'self' || sk.tgt === 'allies' || sk.aoe ? ' · <span class="bone">แตะการ์ดซ้ำเพื่อใช้</span>' : ''}`
+    : live ? '<span class="o">แตะการ์ด แล้วแตะเป้า · การ์ดที่ไม่ใช้เก็บไว้รอบหน้าได้</span>' : '<span class="o">ศัตรูกำลังเคลื่อนไหว...</span>';
+  $('#cInfo').innerHTML = info; $('#cInfo').classList.toggle('on', !!c); $('#skinfo').innerHTML = '';
   markTargets();
 }
 async function cardLoop() {
