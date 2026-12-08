@@ -655,6 +655,25 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .hm-band.v{left:27%;right:27%;top:0;height:100%;border-block:0;border-inline:2px solid #ff8fb8}.hm-band.v b{font-size:30px;bottom:90px}
 .hm-steam{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(closest-side,#fff8,#fff3 55%,transparent);filter:blur(8px);mix-blend-mode:screen;pointer-events:none;z-index:2}
 .hm-vig{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 35%,#ff3b8a88)}
+/* ===================== PORTRAIT SCENES, SHEETS, TITLE (step 7c) ===================== */
+/* modals are bottom sheets */
+#modal{align-items:flex-end;padding:0}
+#modal .box,#modal .box:has(.emb),#modal .box:has(.shop-g){width:100%;max-height:88%;padding:20px 14px calc(12px + env(safe-area-inset-bottom,0px));animation:sheetup .28s cubic-bezier(.2,.8,.3,1);position:relative;border-bottom-width:0}
+#modal .box::before{content:'';position:absolute;left:50%;top:7px;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:#8a6a3a99}
+@keyframes sheetup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+/* painted / pixel CG scenes: the picture on top, the words in a box under it, a blurred copy of the picture behind */
+#cgv{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden}
+#cgv::before{content:'';position:absolute;inset:-8%;background:var(--cgbg,#000) center/cover no-repeat;filter:blur(26px) brightness(.38) saturate(1.2);pointer-events:none}
+#cgv .pic,#cgv .pic.port,#cgv .pic.art,#cgv .pic.strip{position:relative;width:100%;max-width:none;height:calc(100% - 178px);aspect-ratio:auto;flex:none;margin:0;border-width:0;background-color:transparent}
+#cgv .rt{flex:none;position:relative;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));margin-bottom:0}
+#cgv .txt{min-height:104px}
+#cgv .skip{z-index:3}
+/* title: logo high, buttons low */
+#title .in{align-self:stretch;width:100%;height:100%;padding:13vh 22px calc(7vh + env(safe-area-inset-bottom,0px));justify-content:flex-start}
+#title h1{font-size:68px;line-height:.96}
+#title .sub{font-size:18px;margin-top:6px}
+#title .tag{margin:14px 0 auto;max-width:320px}
+#title .btn{width:min(280px,100%);min-height:52px;font-size:16px}
 /* ===================== PORTRAIT BATTLE (steps 1-2) ===================== */
 #pillar{position:fixed;inset:-40px;z-index:0;background:#000 center/cover no-repeat;filter:blur(18px) brightness(.3) saturate(.8)}
 #app{z-index:1;box-shadow:0 0 70px #000}
@@ -4498,7 +4517,7 @@ function scene(steps) {
       i++; if (i >= steps.length) return close();
       const st = steps[i];
       if (st.black) pic.style.opacity = 0;
-      else if (st.img) { pic.style.opacity = 1; pic.style.backgroundImage = `url(${st.img})`; pic.classList.toggle('port', !!st.port); pic.classList.toggle('art', !!st.art); pic.classList.toggle('smooth', /\.webp$/.test(st.img)); pic.classList.toggle('strip', !!st.strip);
+      else if (st.img) { pic.style.opacity = 1; pic.style.backgroundImage = `url(${st.img})`; v.style.setProperty('--cgbg', `url(${st.img})`); pic.classList.toggle('port', !!st.port); pic.classList.toggle('art', !!st.art); pic.classList.toggle('smooth', /\.webp$/.test(st.img)); pic.classList.toggle('strip', !!st.strip);
         pic.getAnimations().forEach(a => a.cancel()); pic.style.backgroundPosition = '';
         if (st.strip) pic.animate([{ backgroundPosition: '50% 0%' }, { backgroundPosition: '50% 68%' }], { duration: 6000, delay: 600, easing: 'ease-in-out', fill: 'forwards' }); if (!st.port || st.art) seeCG(st.img); }
       if (st.steam !== undefined) v.classList.toggle('steamy', !!st.steam);
@@ -4639,7 +4658,7 @@ function vn(steps) {
       if (finish()) return;
       i++; if (i >= steps.length) return close();
       const s = steps[i];
-      if (s.bg !== undefined) bg.style.backgroundImage = s.bg ? `url(${s.bg})` : 'none';
+      if (s.bg !== undefined) { bg.style.backgroundImage = s.bg ? `url(${s.bg})` : 'none'; bg.style.imageRendering = /\.webp(\?|$)/.test(s.bg || '') ? 'auto' : ''; }
       if (s.blur !== undefined || s.dim !== undefined) bg.style.filter = `blur(${s.blur ?? 0}px) brightness(${s.dim ?? .55}) saturate(${s.sat ?? .8})`;
       if (s.zoom !== undefined) bg.style.transform = `scale(${s.zoom})`;
       if (s.eyes) v.classList.remove('eyes-shut', 'eyes-half', 'eyes-open'), v.classList.add('eyes-' + s.eyes);
