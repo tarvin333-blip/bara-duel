@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 CFG = {
   # ben_s5: open fly, waist ~200 px wide in a 264 px picture: big man, standing up out of the fly along his belly; balls stay in the jeans
-  'ben_s5': dict(base=(207, 432), ang=170, L=82, g=28, cell=9, balls=False, light=-1, bar=.5, font=11),
+  'ben_s5': dict(base=(208, 392), ang=176, L=96, g=36, bend=.06, cell=10, balls=True, light=-1, bar=.5, font=11),
 }
 def run(nm):
     c = CFG[nm]
@@ -32,15 +32,16 @@ def run(nm):
     tint = np.array(c.get('tint', [.95, .88, .86])); htint = np.array(c.get('htint', [.9, .8, .78]))
     yy, xx = np.mgrid[0:H, 0:W].astype(float); dx, dy = xx - bx, yy - by
     al, ac = dx * ux + dy * uy, dx * px + dy * py            # along the shaft from the base, across it
-    f = np.clip(al / L, 0, 1); half = g / 2 * (1 + .1 * np.sin(f * math.pi)) * (1 - .08 * f)
+    f = np.clip(al / L, 0, 1); ac = ac - c.get('bend', 0) * L * f * f   # a slight curve, not a ruler
+    half = g / 2 * (1 + .1 * np.sin(f * math.pi)) * (1 - .08 * f)
     shaft = (al >= -2) & (al <= L - g * .45) & (np.abs(ac) <= half)
-    hx, hy = bx + ux * (L - g * .45), by + uy * (L - g * .45); hr = g * .58
+    fb = (L - g * .45) / L; hx, hy = bx + ux * (L - g * .45) + px * c.get('bend', 0) * L * fb * fb, by + uy * (L - g * .45) + py * c.get('bend', 0) * L * fb * fb; hr = g * .58
     hd = np.hypot(xx - hx, yy - hy); head = hd <= hr
     hair = (np.hypot(dx, dy) <= g * .62) & (al < g * .12)    # a small tuft where it leaves the fly (a big one read as a dark box)
     balls = np.zeros_like(shaft)
     if c['balls']:
         for k in (-1, 1):
-            cx_, cy_ = bx + px * k * g * .48 - ux * g * .45, by + py * k * g * .48 - uy * g * .45
+            cx_, cy_ = bx + px * k * g * .5 - ux * g * .75, by + py * k * g * .5 - uy * g * .75
             balls |= np.hypot(xx - cx_, yy - cy_) <= g * .62
     lt = c['light']   # which side the light comes from (+1 / -1 across the shaft)
     t = np.clip(ac / np.maximum(half, 1), -1, 1)
@@ -53,13 +54,16 @@ def run(nm):
     col[head] = field[head] * htint * hs[head][:, None]; mask |= head
     out = ar.copy(); out[mask] = col[mask]
     # mosaic only where the organ is: a cell becomes a block when the organ covers a third of it, and takes the organ's mean colour
-    cell = c['cell']; res = ar.copy()
+    # blocks inside, but the outline is the organ's own soft round edge (squares at the rim read as a box)
+    cell = c['cell']; blk = ar.copy()
     y0, y1 = np.nonzero(mask.any(1))[0][[0, -1]]; x0, x1 = np.nonzero(mask.any(0))[0][[0, -1]]
     for gy in range(y0 - cell, y1 + cell, cell):
         for gx in range(x0 - cell, x1 + cell, cell):
             sl = (slice(max(0, gy), gy + cell), slice(max(0, gx), gx + cell)); mm = mask[sl]
-            if mm.mean() < .34: continue
-            res[sl] = out[sl][mm].mean(0)
+            if mm.any(): blk[sl] = out[sl][mm].mean(0)
+    from PIL import ImageFilter as IF
+    edge = np.asarray(Image.fromarray((mask * 255).astype(np.uint8)).filter(IF.MaxFilter(3)).filter(IF.GaussianBlur(1.6))).astype(float)[..., None] / 255
+    res = ar * (1 - edge) + blk * edge
     img = Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(img)
     fo = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', c['font'])
     cx_, cy_ = bx + ux * L * c['bar'], by + uy * L * c['bar']; bw, bh = int(c['font'] * 5.8), int(c['font'] * 1.45)
