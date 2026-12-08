@@ -823,6 +823,24 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #explore #xAct{flex-direction:row!important;flex-wrap:wrap;gap:6px}
 #explore #xAct .btn{flex:1 1 30%;min-height:44px;font-size:13px}
 #app[data-scr=explore] #narr{left:6%;right:6%;top:calc(46px + min(var(--W) - 20px, var(--H) - 420px))}   /* Vael's whisper sits between the map and the party, never on the map */
+
+/* ---- CARD FACE + play bounce (cards step 3 prototype) ---- */
+.cd{position:relative;width:150px;height:226px;flex:none;border-radius:11px;background:#15110f;box-shadow:0 6px 14px #000a;user-select:none;-webkit-user-select:none}
+.cd .win{position:absolute;left:6px;right:6px;top:30px;bottom:56px;border-radius:8px;background:radial-gradient(ellipse at 50% 35%,#4a3a2c,#1b1512 75%);overflow:hidden;box-shadow:inset 0 0 0 1px #0008}
+.cd .fig{position:absolute;left:6px;right:6px;top:8px;bottom:46px;pointer-events:none}
+.cd .fig img,.cd .fig canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 0}
+.cd .frm{position:absolute;inset:0;border-radius:11px;border:3px solid #8a8a8e;pointer-events:none;box-shadow:inset 0 0 0 1px #000a}
+.cd.r1 .frm{border-color:#c9ccd4} .cd.r2 .frm{border-color:#e0b64a} .cd.r3 .frm{border-color:#b98aff}
+.cd .nm{position:absolute;left:6px;right:6px;bottom:6px;height:50px;border-radius:7px;background:linear-gradient(#2b2420,#14100e);border:1px solid #000;padding:4px 6px 0;box-sizing:border-box}
+.cd .nm b{display:block;font:700 13px/1.15 var(--bd);color:#f1e6d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .nm i{display:block;font:11px/1.2 var(--bd);color:#bdae96;font-style:normal;max-height:26px;overflow:hidden}
+.cd .gem{position:absolute;left:5px;top:4px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fd0ff,#1d63a8);border:2px solid #0a2a4a;color:#fff;font:700 14px/20px var(--bd);text-align:center}
+.cd .stn{position:absolute;right:5px;top:4px;width:24px;height:24px;border-radius:50%;background:#2a2320;border:2px solid #000;font-size:13px;line-height:20px;text-align:center}
+.cd .who{position:absolute;left:34px;right:34px;top:7px;text-align:center;font:11px/1.2 var(--bd);color:#c7b89f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdtest{position:absolute;inset:0;z-index:99;background:#0c0a09;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:30px;gap:18px;overflow:hidden}
+.cdtest .hint{color:#bdae96;font:13px var(--bd);position:absolute;top:14px;left:0;right:0;text-align:center}
+.cdtest .row{display:flex;gap:16px}
+.cdtest .cd{cursor:pointer}
 </style>
 </head>
 <body>
@@ -5757,6 +5775,50 @@ $('#bNew').onclick = async () => {
   goFull(); newGame(); sfx('ui'); await intro(); await wakeUp(); renderTown();
 };
 
+
+/* ---- card face and the play bounce: the figure on the card squashes and jiggles when the card lands ---- */
+function cardFace(c, src) {
+  const el = document.createElement('div'), ri = RAR.indexOf(c.rar || 'N');
+  el.className = 'cd r' + ri; el.dataset.cid = c.cid;
+  const hero = c.hid ? (BYID[c.hid] || {}).name || c.hid : (c.sup ? 'การ์ดเสริม' : '');
+  el.innerHTML = `<div class="win"></div><div class="fig"><img alt="" src="${src}"></div><div class="frm"></div><div class="gem">${c.cost}</div><div class="stn">${STANCE[c.stance]}</div><div class="who">${hero}</div><div class="nm"><b>${c.n}</b><i>${c.sk && c.sk.d ? c.sk.d : ''}</i></div>`;
+  return el;
+}
+/* chest, belly and hips of the figure as fractions of the figure box; the three knocks follow each other down the body */
+const CARD_KNOCK = [[.5, .30, 1, 0], [.5, .46, .85, 90], [.5, .60, .95, 180]];
+function cardBounce(el, amp = .1) {
+  const fig = el.querySelector('.fig'), im = fig && fig.querySelector('img'); if (!fig || !im) return null;
+  const go = () => {
+    const W = fig.clientWidth, H = fig.clientHeight; if (!W || !H) return null;
+    const sb = softBody(fig, W, H, c => { const r = Math.min(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; c.drawImage(im, (W - w) / 2, 0, w, h); }, null, amp, true);
+    im.style.visibility = 'hidden';
+    CARD_KNOCK.forEach(([fx, fy, k, t]) => setTimeout(() => sb.tap(W * fx, H * fy, k), t));
+    return { stop: () => { sb.stop(); im.style.visibility = ''; } };
+  };
+  return im.complete ? go() : null;
+}
+/* the whole card lands: it drops toward the screen, squashes on impact, then the figure inside jiggles */
+function cardPlayFx(el, host) {
+  const b = el.getBoundingClientRect(), hb = host.getBoundingClientRect(), g = el.cloneNode(true);
+  g.style.cssText = `position:absolute;left:${b.left - hb.left}px;top:${b.top - hb.top}px;margin:0;z-index:5;transform-origin:50% 100%`;
+  host.appendChild(g); el.style.visibility = 'hidden';
+  // g is scaled about its bottom centre; land with its bottom edge at 62% of the host so the whole enlarged card shows
+  const tx = hb.width / 2 - (b.left - hb.left) - b.width / 2, ty = hb.height * .62 - (b.top - hb.top) - b.height;
+  const T = (y, sx, sy) => `translate(${tx}px,${ty + y}px) scale(${sx},${sy})`;
+  g.animate([{ transform: 'none' }, { transform: T(-34, 1.5, 1.5), offset: .55 }, { transform: T(0, 1.46, 1.5), offset: .62 },
+    { transform: T(0, 1.66, 1.26), offset: .72 }, { transform: T(0, 1.42, 1.56), offset: .84 }, { transform: T(0, 1.5, 1.5) }],
+    { duration: 520, easing: 'ease-in', fill: 'forwards' });
+  return new Promise(res => { setTimeout(() => { const sb = cardBounce(g); setTimeout(() => { g.animate([{ opacity: 1, transform: T(0, 1.5, 1.5) }, { opacity: 0, transform: T(-80, 1.5, 1.5) }], { duration: 260, fill: 'forwards' }).finished.then(() => { sb && sb.stop(); g.remove(); res(); }); }, 1500); }, 330); });
+}
+/* ?cardfx: two painted cards to try the bounce */
+if (/[?&]cardfx\b/.test(location.search)) setTimeout(async () => {
+  await Promise.all(['ben', 'tiger'].map(id => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = `../art/pcard/${id}_A.webp`; })));
+  newGame(); const app = $('#app'), box = document.createElement('div'); box.className = 'cdtest';
+  box.innerHTML = '<div class="hint">แตะการ์ดเพื่อลง</div><div class="row"></div>'; app.appendChild(box);
+  const row = box.querySelector('.row');
+  const cs = [heroCards(mkHero(BYID.ben))[0], heroCards(mkHero(BYID.tiger))[0]];
+  cs.forEach(c => { const el = cardFace(c, `../art/pcard/${c.hid}_A.webp`); el.onclick = async () => { if (el.dataset.busy) return; el.dataset.busy = 1; await cardPlayFx(el, box); el.style.visibility = ''; delete el.dataset.busy; }; row.appendChild(el); });
+}, 400);
 /* effect showcase: open the game with ?fx to play every hit, crit and charge on a training dummy */
 if (/[?&]fx\b/.test(location.search)) setTimeout(() => {
   newGame(); S.roster.push(mkHero(BYID.tiger), mkHero(BYID.jay), mkHero(BYID.dave)); S.tips = new Proxy({}, { get: () => 1 });
