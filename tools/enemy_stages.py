@@ -19,7 +19,7 @@ CFG = {
               'torn2': ((1.085, 4, 0), (1.08, 0, -12), 760, 1000)},
         'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('B', 'base_briefs'), ('C', 'base_briefs')],
         # bare stage: the black briefs are painted out inside this box, then an organ is drawn and mosaicked (paint_censor)
-        'bare': dict(box=(240, 570, 800, 830), organ=dict(base=(536, 712), ang=0, L=168, g=60, bend=.04, cell=34, balls=True, bo=.55, light=-1)),
+        'bare': dict(box=(200, 560, 840, 830), organ=dict(base=(536, 712), ang=0, L=168, g=60, bend=.04, cell=34, balls=True, bo=.55, light=-1)),
         # bulge shading: centre, half width, half height (base coordinates), per stage
         'bulge': {'A2': (578, 835, 52, 56), 'B': (522, 752, 46, 46)},
         'W': 560,
@@ -121,7 +121,7 @@ def bare(im, b):
     x0, y0, x1, y1 = b['box']
     inb = np.zeros((H, W), bool); inb[y0:y1, x0:x1] = True
     r, g, bl = a[..., 0], a[..., 1], a[..., 2]
-    cloth = inb & (a.max(2) < 95) & (np.abs(r - bl) < 28)
+    cloth = inb & (a.max(2) < 140) & (np.abs(r - bl) < 30)   # black cloth and its grey highlights
     m = np.asarray(Image.fromarray((cloth * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
     m &= inb
     known = (~m).astype(float) * (skin_w(a) > .3)
