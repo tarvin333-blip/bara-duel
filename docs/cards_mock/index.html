@@ -95,17 +95,19 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pop{position:absolute;z-index:9;font:800 26px Kanit;color:#fff;text-shadow:0 2px 0 #000,0 0 10px var(--atk);pointer-events:none;animation:pp 1s forwards}
 .pop.c{color:var(--str)}.pop.h{color:#8fe3a3;text-shadow:0 2px 0 #000}.pop.b{color:var(--def)}
 @keyframes pp{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-12px) scale(1.15);opacity:1}100%{transform:translate(-50%,-46px);opacity:0}}
-.heroes{position:absolute;left:0;right:0;top:calc(44px + 41%);display:flex;justify-content:center;gap:12px;z-index:3;padding-top:4px}
-.hc{width:66px;text-align:center;font:600 11px Sarabun;position:relative}
-.hc .pf{width:54px;height:54px;margin:0 auto;border-radius:50%;overflow:hidden;border:2px solid #6b5140;background:#2a1a14}
-.hc .pf img{width:150%;margin:-4% 0 0 -25%}
-.hc .hb{height:5px;border-radius:3px;background:#3a2b2b;margin:3px 6px 0;overflow:hidden}.hc .hb i{display:block;height:100%;background:#5fd47a;transition:width .3s}
-.hc.duo .pf{border-color:var(--str);box-shadow:0 0 10px var(--str)}
-.hc.hit .pf{animation:eh .35s;border-color:var(--atk)}
-.hc.tgt .pf{box-shadow:0 0 0 3px var(--atk),0 0 16px var(--atk)}
-.hc .shd{position:absolute;right:2px;top:-4px;font:800 11px Kanit;color:#0d1a26;background:var(--def);border-radius:9px;padding:0 5px}
+.heroes{position:absolute;left:8px;right:8px;top:calc(44px + 41% + 4px);bottom:200px;display:flex;justify-content:center;gap:8px;z-index:3}
+.hc{flex:1;max-width:118px;position:relative;border-radius:10px;overflow:hidden;border:2px solid #6b5140;background:#2a1a14 var(--bg) no-repeat 50% 3%/190% auto;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.hc::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 55%,#000d)}
+.hc .nmh{position:absolute;left:6px;right:6px;bottom:16px;z-index:1;font:700 13px Kanit;display:flex;justify-content:space-between}
+.hc .nmh em{font-style:normal;color:#8fe3a3}
+.hc .hb{position:absolute;left:6px;right:6px;bottom:7px;z-index:1;height:6px;border-radius:3px;background:#3a2b2bcc;overflow:hidden}.hc .hb i{display:block;height:100%;background:#5fd47a;transition:width .3s}
+.hc.duo{border-color:#ff8fc0aa}
+.hc.sel{border-color:var(--def);box-shadow:0 0 0 2px var(--def),0 0 16px var(--def)}
+.hc.hit{animation:eh .35s;border-color:var(--atk)}
+.hc.tgt{border-color:var(--atk);box-shadow:0 0 0 2px var(--atk),0 0 18px var(--atk);transform:translateY(-4px)}
+.hc .shd{position:absolute;right:5px;top:5px;z-index:1;font:800 12px Kanit;color:#0d1a26;background:var(--def);border-radius:9px;padding:0 6px}
 .hc.down{filter:grayscale(1) brightness(.5)}
-.note{position:absolute;left:10px;right:10px;top:calc(44px + 41% + 84px);z-index:4;font:600 12px Sarabun;text-align:center;color:#ffd6e8;background:#3a1428cc;border:1px solid #ff8fc055;border-radius:8px;padding:4px 8px;transition:opacity .3s}
+.note{position:absolute;left:10px;right:10px;top:calc(44px + 41% - 30px);z-index:4;font:600 12px Sarabun;text-align:center;color:#ffd6e8;background:#3a1428cc;border:1px solid #ff8fc055;border-radius:8px;padding:4px 8px;transition:opacity .3s}
 .note.off{opacity:0}
 .hand{position:absolute;left:0;right:0;bottom:62px;height:170px;z-index:6}
 .hand .card{--w:98px;position:absolute;bottom:4px;left:50%;transform-origin:50% 130%;transform:translateX(-50%) rotate(var(--r)) translateY(var(--y,0px));transition:transform .2s,filter .2s;cursor:pointer}
@@ -172,6 +174,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
         <li>ลงเบนแล้วตามด้วยไทเกอร์ในตาเดียว ได้คอมโบคู่ จั่วเพิ่ม 1</li>
         <li>ผ้าขาดชั้นไหน ดรอปการ์ดของชั้นนั้น ล้มตอนเปลือยได้การ์ด UR (ในเกมจริงเป็นโอกาส)</li>
         <li>กด <b>จบเทิร์น</b> ศัตรูจะตี ถ้ามีการ์ดฟ้าและ SP เหลือ จะมีเวลา 6 วินาทีให้สวน</li>
+        <li>แตะภาพฮีโร่เพื่อเลือกว่าการ์ดเกราะจะลงที่ใคร</li>
         <li>กด <b>ดูการ์ด</b> เพื่อเปิดการ์ดใบใหญ่ เอียงดูโอเวอร์เฟรม</li>
       </ol>
       <h3>บันทึก</h3>
@@ -202,13 +205,13 @@ const IC = {
 };
 const TC = { 'โจมตี': '#ff9b85', 'ป้องกัน': '#9fd8ff', 'เคาน์เตอร์': '#7cc7ff', 'บัฟ': '#ffd36e' };
 const C = {
-  ben:   { r: 'N', c: 2, nm: 'เบน · ฟันขวานโค่น', img: 'ben', ty: 'โจมตี', a: 6, s: 1, fx: '<i>ผ้าเหลือชั้นเดียว:</i> ดาเมจ +3', fh: '60%', ft: '12%', who: 'ben', front: 1 },
-  tiger: { r: 'R', c: 2, nm: 'ไทเกอร์ · ฮุกฉีกเสื้อ', img: 'tiger', ty: 'โจมตี', a: 4, s: 2, fx: '<i>คอมโบ:</i> ลงต่อจากการ์ดเบนในตาเดียวกัน จั่วเพิ่ม 1', fh: '58%', ft: '12%', who: 'tiger', front: 1 },
-  dave:  { r: 'N', c: 1, nm: 'เดฟ · ยิงกลางตา', img: 'dave', ty: 'โจมตี', a: 3, fx: '<i>ระยะไกล:</i> ยิงศัตรูแถวไหนก็ได้', fh: '60%', ft: '12%', who: 'dave' },
-  dctr:  { r: 'R', c: 2, nm: 'เดฟ · ดักยิงสวน', img: 'dave', ty: 'เคาน์เตอร์', a: 4, fx: '<i>เทิร์นศัตรู:</i> ยิงผู้โจมตี 4 ก่อนโดน ถ้ายังไม่ล้ม ดาเมจที่โดนลดครึ่ง', fh: '60%', ft: '12%', who: 'dave', ctr: 1 },
-  wA:    { r: 'R', c: 3, nm: 'ผู้คุมโซ่ · เครื่องแบบ', img: 'wchainA', ty: 'ป้องกัน', d: 6, fx: '<i>เมื่อลง:</i> เบน (แถวหน้า) ได้เกราะ 6', fh: '64%', ft: '8%' },
-  wA1:   { r: 'R', c: 2, nm: 'ผู้คุมโซ่ · เสื้อขาด', img: 'wchainA1', ty: 'โจมตี', a: 5, fx: '<i>ฟาดโซ่:</i> ตีได้ทุกแถว ได้ SP คืน 1', fh: '64%', ft: '8%' },
-  wA2:   { r: 'SR', c: 2, nm: 'ผู้คุมโซ่ · ผ้าเตี่ยว', img: 'wchainA2', ty: 'เคาน์เตอร์', d: 99, fx: '<i>เทิร์นศัตรู:</i> กันการโจมตีทั้งหมด แล้วล่ามโซ่ผู้โจมตี มึน 1 เทิร์น', fh: '70%', ft: '2%', ctr: 1 },
+  ben:   { r: 'N', c: 2, nm: 'เบน · ฟันขวานโค่น', img: 'ben', ty: 'โจมตี', a: 6, s: 1, fx: '<i>ผ้าเหลือชั้นเดียว:</i> ดาเมจ +3', fh: '74%', ft: '14.5%', who: 'ben', front: 1 },
+  tiger: { r: 'R', c: 2, nm: 'ไทเกอร์ · ฮุกฉีกเสื้อ', img: 'tiger', ty: 'โจมตี', a: 4, s: 2, fx: '<i>คอมโบ:</i> ลงต่อจากการ์ดเบนในตาเดียวกัน จั่วเพิ่ม 1', fh: '74%', ft: '14.5%', who: 'tiger', front: 1 },
+  dave:  { r: 'N', c: 1, nm: 'เดฟ · ยิงกลางตา', img: 'dave', ty: 'โจมตี', a: 3, fx: '<i>ระยะไกล:</i> ยิงศัตรูแถวไหนก็ได้', fh: '74%', ft: '14.5%', who: 'dave' },
+  dctr:  { r: 'R', c: 2, nm: 'เดฟ · ดักยิงสวน', img: 'dave', ty: 'เคาน์เตอร์', a: 4, fx: '<i>เทิร์นศัตรู:</i> ยิงผู้โจมตี 4 ก่อนโดน ถ้ายังไม่ล้ม ดาเมจที่โดนลดครึ่ง', fh: '74%', ft: '14.5%', who: 'dave', ctr: 1 },
+  wA:    { r: 'R', c: 3, nm: 'ผู้คุมโซ่ · เครื่องแบบ', img: 'wchainA', ty: 'ป้องกัน', d: 6, fx: '<i>เมื่อลง:</i> ฮีโร่ที่เลือกได้เกราะ 6', fh: '76%', ft: '14.5%' },
+  wA1:   { r: 'R', c: 2, nm: 'ผู้คุมโซ่ · เสื้อขาด', img: 'wchainA1', ty: 'โจมตี', a: 5, fx: '<i>ฟาดโซ่:</i> ตีได้ทุกแถว ได้ SP คืน 1', fh: '76%', ft: '14.5%' },
+  wA2:   { r: 'SR', c: 2, nm: 'ผู้คุมโซ่ · ผ้าเตี่ยว', img: 'wchainA2', ty: 'เคาน์เตอร์', d: 99, fx: '<i>เทิร์นศัตรู:</i> กันการโจมตีทั้งหมด แล้วล่ามโซ่ผู้โจมตี มึน 1 เทิร์น', fh: '78%', ft: '4%', ctr: 1 },
   wC:    { r: 'UR', c: 4, nm: 'ผู้คุมโซ่ · ไร้อาภรณ์', img: 'wchainC', ty: 'บัฟ', a: 8, s: 3, fx: '<i>เมื่อลง:</i> ทั้งทีมฟื้น HP 6 และการ์ดโจมตีใบถัดไป ฉีกผ้าเพิ่ม 1', fh: '112%', ft: '-18%' }
 };
 const card = (k, cls = '', st = '') => { const c = C[k];
@@ -260,7 +263,7 @@ const front = () => S.en.find(e => !e.dead);
 
 function reset() {
   S = { sp: 0, round: 0, die: 0, hand: [], disc: [], deck: shuffle(['ben', 'ben', 'ben', 'tiger', 'tiger', 'tiger', 'dave', 'dave', 'dctr']).concat(['dctr']),
-    sel: -1, tgt: 0, phase: 'us', played: [], buff: 0, busy: false,
+    sel: -1, tgt: 0, ht: 'ben', phase: 'us', played: [], buff: 0, busy: false,
     heroes: [{ id: 'dave', hp: 20, mx: 20, sh: 0 }, { id: 'tiger', hp: 24, mx: 24, sh: 0 }, { id: 'ben', hp: 30, mx: 30, sh: 0 }],
     en: [{ nm: 'ผู้คุมโซ่', hp: 24, mx: 24, cl: 3, stun: 0, dead: false }, { nm: 'ผู้คุมโซ่ ข', hp: 20, mx: 20, cl: 3, stun: 0, dead: false }] };
   $('#field').querySelectorAll('.en').forEach(e => e.remove());
@@ -291,7 +294,8 @@ function render(fresh = []) {
   const alive = S.en.filter(e => !e.dead);
   S.en.forEach(e => { const r = alive.indexOf(e); e.el.className = `en ${e.dead ? 'dead' : 'p' + Math.max(0, r)}${S.en.indexOf(e) === S.tgt && S.phase === 'us' && !e.dead ? ' tg' : ''}`;
     e.el.querySelector('.tag').innerHTML = `${e.nm} ${e.hp}/${e.mx} · ผ้า <em>${e.cl}</em><span class="hpb"><i style="width:${e.hp / e.mx * 100}%"></i></span>`; });
-  $('#heroes').innerHTML = S.heroes.map(h => `<div class="hc${(h.id === 'ben' || h.id === 'tiger') ? ' duo' : ''}${h.hp <= 0 ? ' down' : ''}" data-id="${h.id}"><div class="pf"><img src="img/${h.id}.webp" alt=""></div>${h.sh ? `<span class="shd">${h.sh}</span>` : ''}<div class="hb"><i style="width:${Math.max(0, h.hp) / h.mx * 100}%"></i></div>${HN[h.id]} ${Math.max(0, h.hp)}</div>`).join('');
+  $('#heroes').innerHTML = S.heroes.map(h => `<div class="hc${(h.id === 'ben' || h.id === 'tiger') ? ' duo' : ''}${h.hp <= 0 ? ' down' : ''}${h.id === S.ht && S.phase === 'us' ? ' sel' : ''}" data-id="${h.id}" style="--bg:url(img/${h.id}.webp)">${h.sh ? `<span class="shd">เกราะ ${h.sh}</span>` : ''}<div class="nmh">${HN[h.id]}<em>${Math.max(0, h.hp)}</em></div><div class="hb"><i style="width:${Math.max(0, h.hp) / h.mx * 100}%"></i></div></div>`).join('');
+  $$('#heroes .hc').forEach(e => e.addEventListener('click', () => { if (S.phase !== 'us') return; S.ht = e.dataset.id; render(); }));
   const n = S.hand.length, gap = n > 1 ? Math.min(60, 250 / (n - 1)) : 0;
   $('#hand').innerHTML = S.hand.map((k, i) => { const o = i - (n - 1) / 2; const ok = canPlay(k);
     const cls = [i === S.sel ? 'up' : '', ok ? (C[k].ctr && S.phase !== 'us' ? 'ctr' : '') : 'dim', fresh.includes(i) ? 'new' : ''].join(' ');
@@ -331,7 +335,7 @@ async function play() {
   if (c.front && tg !== front()) { toast('ตีไม่ถึงตัวหลัง เปลี่ยนเป้าเป็นตัวหน้า'); S.tgt = S.en.indexOf(front()); tg = front(); render(); await wait(500); }
   S.busy = true;
   const cel = $$('#hand .card')[i];
-  const dest = c.ty === 'โจมตี' ? tg.el : c.ty === 'ป้องกัน' ? $('#heroes .hc[data-id=ben]') : $('#heroes');
+  const dest = c.ty === 'โจมตี' ? tg.el : c.ty === 'ป้องกัน' ? $(`#heroes .hc[data-id=${S.ht}]`) : $('#heroes');
   await fly(cel, dest);
   S.sp -= c.c; S.hand.splice(i, 1); S.disc.push(k); S.sel = -1; S.played.push(k);
   const drops = [];
@@ -347,7 +351,7 @@ async function play() {
     if (cl && drops.length) { await stage(tg); pop('ผ้าขาด!', tg.el, 'c'); }
     if (tg.hp <= 0) { tg.hp = 0; await wait(650); tg.dead = true; drops.push('wC'); log(`${tg.nm} <b>ล้ม</b> หลังโดนแก้ผ้าหมด`); }
     if (k === 'tiger' && S.played.filter(x => x === 'ben').length) { const g = draw(1); log('<b>คอมโบคู่</b> เบน + ไทเกอร์ จั่วเพิ่ม 1'); toast('คอมโบคู่! จั่วเพิ่ม 1'); render(g); }
-  } else if (c.ty === 'ป้องกัน') { const b = S.heroes[2]; b.sh += c.d; pop('+เกราะ ' + c.d, $('#heroes .hc[data-id=ben]'), 'b'); log(`<b>${c.nm}</b> เบนได้เกราะ ${c.d}`); }
+  } else if (c.ty === 'ป้องกัน') { const b = S.heroes.find(h => h.id === S.ht); b.sh += c.d; pop('+เกราะ ' + c.d, $(`#heroes .hc[data-id=${S.ht}]`), 'b'); log(`<b>${c.nm}</b> ${HN[S.ht]}ได้เกราะ ${c.d}`); }
   else if (c.ty === 'บัฟ') { S.heroes.forEach(h => { if (h.hp > 0) h.hp = Math.min(h.mx, h.hp + 6); }); S.buff = 1; $$('#heroes .hc').forEach(e => pop('+6', e, 'h')); log(`<b>${c.nm}</b> ทั้งทีมฟื้น 6 · ใบถัดไปฉีกผ้า +1`); }
   render();
   for (const d of drops) await bigCard(d, 'drop');
