@@ -76,7 +76,7 @@ def run(hid, cell=14, seed=7):
     bg = Image.new('RGBA', img.size, (40, 28, 30, 255)); bg.alpha_composite(img); bg.crop((cx - 150, cy - 130, cx + 150, cy + 150)).convert('RGB').resize((600, 560)).save(f'/tmp/claude-0/s/587747025641/scratchpad/{hid}_cens.jpg')
 
 
-def run_dave(seed=7):
+def run_dave(seed=7, mosaic=False):
     """Dave holds his hat over his crotch. (1) The white jock strap at his hip is replaced by the skin right under it, copied
     up column by column with a gradient correction so the top and bottom edges match (texture kept, no blurred smear).
     (2) The hat is left clean: the mosaic peeks out under the brim, in the gap between his thighs, as if he hangs below it."""
@@ -126,7 +126,8 @@ def run_dave(seed=7):
     soft = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)[..., None] / 255
     out = a * (1 - soft) + out * soft
     img = Image.fromarray(out.astype(np.uint8), 'RGBA')
-    # --- 2. the mosaic hanging below the brim
+    if not mosaic: img.save('web/art/pcard/dave_C.webp', quality=90, method=6); print('dave ok (strap only)'); return
+    # --- 2. the mosaic hanging below the brim (off: the user wants none, the hat hides everything)
     cx, cy, rx, ry, cell = 277, 580, 33, 42, 9
     hatA = hat.copy()
     sh = Image.new('RGBA', img.size, (0, 0, 0, 0)); s = ImageDraw.Draw(sh)
