@@ -10,6 +10,7 @@ CFG = {   # bbox of the briefs, mosaic centre (cx, cy), half sizes, test for the
   # dave holds his hat over the crotch: the white jock strap at the hip is painted out and the mosaic + SECRET sits over the hat
   'dave':  dict(src='dave_Cplain', out='dave_C', box=(140, 385, 224, 430), c=(300, 506), rx=44, ry=58, white=170, red=False),
 }
+BAR = False   # the user dropped the SECRET bar (2026-12-08): mosaic only
 def run(hid, cell=14, seed=7):
     cfg = CFG[hid]; random.seed(seed); np.random.seed(seed)
     im = Image.open(f"web/art/pcard/{cfg.get('src', hid + '_B')}.webp").convert('RGBA'); a = np.asarray(im).astype(float); H, W = a.shape[:2]
@@ -69,9 +70,10 @@ def run(hid, cell=14, seed=7):
             use = al if al.sum() > 4 else np.ones_like(al)
             res[sl][..., :3] = ar[sl][..., :3][use].mean(0); res[sl][..., 3] = 255
     img = Image.fromarray(res.astype(np.uint8), 'RGBA')
-    d = ImageDraw.Draw(img); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 10)
-    bw, bh = 56, 15; bx, by = cx - bw // 2, cy + 37 - bh // 2   # small, on the head (user 2026-12-08)
-    d.rectangle([bx, by, bx + bw, by + bh], fill=(8, 6, 6, 245)); d.text((cx, by + bh / 2 + 1), 'SECRET', font=f, fill=(236, 226, 200, 255), anchor='mm')
+    if BAR:
+        d = ImageDraw.Draw(img); f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', 10)
+        bw, bh = 56, 15; bx, by = cx - bw // 2, cy + 37 - bh // 2   # small, on the head
+        d.rectangle([bx, by, bx + bw, by + bh], fill=(8, 6, 6, 245)); d.text((cx, by + bh / 2 + 1), 'SECRET', font=f, fill=(236, 226, 200, 255), anchor='mm')
     img.save(f"web/art/pcard/{cfg.get('out', hid + '_C')}.webp", quality=90, method=6); print(hid, 'ok')
     bg = Image.new('RGBA', img.size, (40, 28, 30, 255)); bg.alpha_composite(img); bg.crop((cx - 150, cy - 130, cx + 150, cy + 150)).convert('RGB').resize((600, 560)).save(f'/tmp/claude-0/s/587747025641/scratchpad/{hid}_cens.jpg')
 

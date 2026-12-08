@@ -17,7 +17,9 @@ CFG = {
         # (scale, dx, dy) for the upper body; optional lower-body transform blended from y0 to y1
         'T': {'dressed': ((.985, 0, -8),), 'torn1': ((1.1, 0, 4),),
               'torn2': ((1.085, 4, 0), (1.08, 0, -12), 760, 1000)},
-        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('B', 'base_briefs')],
+        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('B', 'base_briefs'), ('C', 'base_briefs')],
+        # bare stage: the black briefs are painted out inside this box, then an organ is drawn and mosaicked (paint_censor)
+        'bare': dict(box=(240, 570, 800, 830), organ=dict(base=(536, 712), ang=0, L=168, g=60, bend=.04, cell=34, balls=True, bo=.55, light=-1)),
         # bulge shading: centre, half width, half height (base coordinates), per stage
         'bulge': {'A2': (578, 835, 52, 56), 'B': (522, 752, 46, 46)},
         'W': 560,
@@ -110,6 +112,36 @@ def bulge(rgba, cx, cy, rx, ry):
     return rgba
 
 
+def bare(im, b):
+    """Paint the black briefs out with the skin around them (normalised blur fill, fine to coarse, plus grain),
+    then the organ + mosaic from paint_censor."""
+    from paint_censor import organ_mosaic
+    a = np.asarray(im).astype(float)
+    H, W = a.shape[:2]
+    x0, y0, x1, y1 = b['box']
+    inb = np.zeros((H, W), bool); inb[y0:y1, x0:x1] = True
+    r, g, bl = a[..., 0], a[..., 1], a[..., 2]
+    cloth = inb & (a.max(2) < 95) & (np.abs(r - bl) < 28)
+    m = np.asarray(Image.fromarray((cloth * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0
+    m &= inb
+    known = (~m).astype(float) * (skin_w(a) > .3)
+    out = a.copy()
+    filled = np.zeros((H, W), bool)
+    for sg in (2, 4, 8, 16, 32, 64):
+        bk = lambda z: np.asarray(Image.fromarray(np.clip(z, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(sg))).astype(float)
+        den = bk(known * 255) / 255
+        num = np.stack([bk(a[..., k] * known) for k in range(3)], -1)
+        ok = m & ~filled & (den > .08)
+        out[ok] = num[ok] / den[ok][:, None]
+        filled |= ok
+    rng = np.random.default_rng(5)
+    out[m] *= (1 + .035 * rng.standard_normal((H, W)))[m][:, None]
+    soft = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))).astype(float)[..., None] / 255
+    out = a * (1 - soft) + out * soft
+    out = organ_mosaic(out, b['organ'])
+    return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8))
+
+
 def run(id_):
     cf = CFG[id_]
     src = f'art/src/{id_}/'
@@ -120,10 +152,12 @@ def run(id_):
         im = Image.open(src + name + '.webp').convert('RGB')
         if name in cf['T']:
             im = align(im, cf['T'][name], W, H)
+        if key == 'C':
+            im = bare(im, cf['bare'])
         imgs[key] = cutout(im)
     ref = imgs['B']
     for key in imgs:
-        if key != 'B':
+        if key not in ('B', 'C'):
             imgs[key] = match_skin(imgs[key], ref)
     for key, b in cf.get('bulge', {}).items():
         imgs[key] = bulge(imgs[key], *b)
@@ -142,6 +176,7 @@ def run(id_):
 
 if __name__ == '__main__':
     import os
+    sys.path.insert(0, os.path.dirname(__file__))
     os.makedirs('web/art/ecard', exist_ok=True)
     for a in sys.argv[1:]:
         run(a)

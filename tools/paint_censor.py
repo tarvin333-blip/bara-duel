@@ -12,11 +12,15 @@ from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 CFG = {
   # ben_s5: open fly, waist ~200 px wide in a 264 px picture: big man, standing up out of the fly along his belly; balls stay in the jeans
-  'ben_s5': dict(base=(208, 392), ang=176, L=96, g=30, bend=.06, cell=10, balls=True, light=-1, bar=.87, font=7)   # bar: small, on the head (user 2026-12-08),
+  'ben_s5': dict(base=(208, 392), ang=176, L=96, g=30, bend=.06, cell=10, balls=True, light=-1, bar=0, font=7)   # bar: small, on the head (user 2026-12-08),
 }
 def run(nm):
     c = CFG[nm]
-    img = Image.open(f'web/art/paint/{nm}_plain.webp').convert('RGB'); ar = np.asarray(img).astype(float); H, W = ar.shape[:2]
+    ar = np.asarray(Image.open(f'web/art/paint/{nm}_plain.webp').convert('RGB')).astype(float)
+    Image.fromarray(np.clip(organ_mosaic(ar, c), 0, 255).astype(np.uint8)).save(f'web/art/paint/{nm}.webp', quality=92, method=6); print(nm, 'ok')
+def organ_mosaic(ar, c):
+    """ar: H x W x 3 float. Returns the picture with the organ drawn and mosaicked (SECRET bar only if c['bar'])."""
+    H, W = ar.shape[:2]; rng = np.random.default_rng(3)
     bx, by = c['base']; a = math.radians(c['ang']); ux, uy = math.sin(a), math.cos(a); px, py = -uy, ux
     L, g = c['L'], c['g']
     # his skin: the median of warm, lit pixels around the base
@@ -41,14 +45,13 @@ def run(nm):
     balls = np.zeros_like(shaft); bsh = np.ones((H, W))
     if c['balls']:
         for k in (-1, 1):
-            cx_, cy_ = bx + px * k * g * .5 - ux * g * .75, by + py * k * g * .5 - uy * g * .75; br = g * .62
+            bo = c.get('bo', -.75); cx_, cy_ = bx + px * k * g * .5 + ux * g * bo, by + py * k * g * .5 + uy * g * bo; br = g * .62   # bo: balls along the shaft (+, hanging) or behind the base (-, standing up)
             dd = np.hypot(xx - cx_, yy - cy_); inn = dd <= br; balls |= inn
             sp = .5 + .62 * np.sqrt(np.clip(1 - (dd / br) ** 2, 0, 1)) + .12 * lt_ * np.clip(((xx - cx_) * px + (yy - cy_) * py) / br, -1, 1) if (lt_ := c['light']) else 1
             bsh = np.where(inn, np.minimum(bsh, sp) if k == 1 else sp, bsh)
     lt = c['light']   # which side the light comes from (+1 / -1 across the shaft)
     t = np.clip(ac / np.maximum(half, 1), -1, 1)
     shade = .52 + .62 * np.sqrt(np.clip(1 - t * t, 0, 1)) + .16 * t * lt   # round: lit middle, dark edges, a brighter lit side
-    rng = np.random.default_rng(3)
     # veins: two sinuous dark lines along the shaft; a dark rim under the head
     for ph, amp, off in ((0, .22, .18), (2.1, .16, -.28)):
         vt = off + amp * np.sin(f * 7 + ph); shade = np.where(np.abs(t - vt) < .09, shade * .8, shade)
@@ -82,9 +85,10 @@ def run(nm):
             for gx in range(x0 - cell, x1 + cell, cell):
                 sl = (slice(max(0, gy), gy + cell), slice(max(0, gx), gx + cell))
                 if mask[sl].mean() >= .3: res[sl] = blk[sl]
+    if not c.get('bar'): return res   # the user dropped the SECRET bar (2026-12-08): mosaic only
     img = Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(img)
     fo = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', c['font'])
     cx_, cy_ = bx + ux * L * c['bar'], by + uy * L * c['bar']; bw, bh = int(c['font'] * 5.8), int(c['font'] * 1.45)
     d.rectangle([cx_ - bw / 2, cy_ - bh / 2, cx_ + bw / 2, cy_ + bh / 2], fill=(10, 8, 8)); d.text((cx_, cy_ + 1), 'SECRET', font=fo, fill=(236, 226, 200), anchor='mm')
-    img.save(f'web/art/paint/{nm}.webp', quality=92, method=6); print(nm, 'ok, skin', skin.round())
+    return np.asarray(img).astype(float)
 if __name__ == '__main__': run(sys.argv[1])
