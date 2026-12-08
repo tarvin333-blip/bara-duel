@@ -29,12 +29,10 @@ CFG = {
     # clamped between his thighs): ChatGPT refuses those
     'wchub': {
         'T': {},
-        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('B', 'base_briefs'), ('C', 'base_briefs')],
+        # A3: ChatGPT's picture of him holding the stick across the briefs (800 x 1225, other framing): 'fit' scales it
+        'fit': {'torn2_hold': (60, 60, 700, 1210)}, 'ref': 'A', 'nomatch': ('C',),
+        'stages': [('A', 'dressed'), ('A1', 'torn1'), ('A2', 'torn2'), ('A3', 'torn2_hold'), ('C', 'base_briefs')],
         'bare': dict(box=(250, 690, 800, 965), organ=dict(base=(528, 812), ang=-4, L=150, g=62, bend=.03, cell=36, balls=True, bo=.55, light=-1)),
-        'baton': {
-            'B': dict(top=(550, 662), bot=(516, 915), w=46, cloth=(280, 720, 780, 990), grip=118),
-            'C': dict(top=(590, 770), bot=(536, 1040), w=46, cloth=(0, 0, 1, 1), grip=118, behind=965),
-        },
         'W': 560,
     },
     # needle warden: the briefs base was drawn in another pose, so the outfit stage is the reference and there is
@@ -387,6 +385,14 @@ def peek(rgb, c):
     return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8))
 
 
+def fit_to(im, own, box, W, H):
+    """box = (x0, y0, x1, y1) of the figure in `im`; it is scaled so its height fills H (minus 1 px) and centred on a white W x H canvas."""
+    x0, y0, x1, y1 = box; k = (H - 2) / (y1 - y0)
+    crop = im.crop(box).resize((round((x1 - x0) * k), H - 2), Image.LANCZOS)
+    cv = Image.new('RGB', (W, H), (255, 255, 255)); cv.paste(crop, ((W - crop.width) // 2, 1))
+    return cv, None
+
+
 def run(id_):
     cf = CFG[id_]
     src = f'art/src/{id_}/'
@@ -400,6 +406,8 @@ def run(id_):
             wb = Image.new('RGBA', raw.size, 'white'); wb.alpha_composite(raw.convert('RGBA')); im = wb.convert('RGB')
         else:
             im = raw.convert('RGB')
+        if name in cf.get('fit', {}):                                        # an image of another size/framing: scale the figure
+            im, own = fit_to(im, own, cf['fit'][name], W, H)                 # to the canvas height, centred
         if name in cf['T']:
             im = align(im, cf['T'][name], W, H)
         if key == 'C' and 'bareown' in cf:
