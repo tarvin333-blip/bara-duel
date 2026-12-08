@@ -42,6 +42,8 @@ def organ_mosaic(ar, c):
     fb = (L - g * .45) / L; hx, hy = bx + ux * (L - g * .45) + px * c.get('bend', 0) * L * fb * fb, by + uy * (L - g * .45) + py * c.get('bend', 0) * L * fb * fb; hr = g * .58
     hd = np.hypot(xx - hx, yy - hy); head = hd <= hr
     hair = (np.hypot(dx, dy) <= g * .45) & (al < g * .08)    # a small tuft where it leaves the fly (a big one read as a dark box)
+    if c.get('hair_up'):   # a dark pubic patch above the root, mosaicked with the organ (it also hides where a painted-out garment ended)
+        rx, ry, oy = c['hair_up']; hair |= ((xx - bx) / rx) ** 2 + ((yy - (by + oy)) / ry) ** 2 <= 1
     balls = np.zeros_like(shaft); bsh = np.ones((H, W))
     if c['balls']:
         for k in (-1, 1):
@@ -60,7 +62,7 @@ def organ_mosaic(ar, c):
     col = np.zeros((H, W, 3)); mask = np.zeros((H, W), bool)
     hairtex = np.where(rng.random((H, W)) < .45, .45, 1.0)   # dark strands among skin
     seam = np.abs(ac) < g * .06   # the line between the balls
-    for m_, tn, sh_ in ((balls, tint * .88, bsh * np.where(seam, .7, 1) * (1 + .14 * rng.standard_normal((H, W)))), (shaft, tint, shade * texture), (hair, tint * .8, hairtex * texture)):
+    for m_, tn, sh_ in ((balls, tint * .88, bsh * np.where(seam, .7, 1) * (1 + .14 * rng.standard_normal((H, W)))), (shaft, tint, shade * texture), (hair, tint * (.62 if c.get('hair_up') else .8), hairtex * texture)):
         if not m_.any(): continue
         col[m_] = field[m_] * tn * sh_[m_][:, None]; mask |= m_
     hs = (.55 + .6 * np.sqrt(np.clip(1 - (hd / hr) ** 2, 0, 1)) + .14 * lt * np.clip(((xx - hx) * px + (yy - hy) * py) / hr, -1, 1)) * texture
