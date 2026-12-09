@@ -1115,6 +1115,8 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .ctrwin .btn small{font-size:9px;color:var(--dim)}
 
 #battle .cbar .chn{color:#ffd88a;font-family:var(--hd);font-size:14px;text-shadow:0 0 8px #ff9a2acc}
+.tearflash{position:absolute;inset:-14px;z-index:9;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#fff 0,#fffd 35%,#fff0 75%);animation:tfl .45s ease-out forwards}
+@keyframes tfl{from{opacity:1}to{opacity:0}}
 </style>
 </head>
 <body>
@@ -4732,8 +4734,13 @@ const cardArt = c => c.type === 'sup' ? `../art/${c.art}.webp` : PCARD[c.hid] ? 
 
 /* a dragged card let go over its target: it lifts a little, then falls with weight, slams flat (squash, dust ring, shake, thud)
    and the figure inside bounces from the impact; it lands where the finger let it go */
+function tearSwap(g) {   // a pair card lands and its painting turns into the torn version (white flash), before the figure bounces
+  const im = g.querySelector('.fig img'); if (!im || !g.dataset.pair) return Promise.resolve();
+  const src = im.src.replace(/\.webp(\?.*)?$/, '_torn.webp');
+  return new Promise(res => { const n = new Image(); n.onload = n.onerror = () => { im.src = src; const f = document.createElement('i'); f.className = 'tearflash'; g.appendChild(f); setTimeout(() => f.remove(), 450); sfx('crit'); (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(res); }; n.src = src; });
+}
 function slamCard(c, r, rot = 0) {
-  const host = $('#battle'), hb = host.getBoundingClientRect(), g = cardFace(c, cardArt(c)), L = .8;
+  const host = $('#battle'), hb = host.getBoundingClientRect(), g = cardFace(c, cardArt(c)), L = .8; if (c.sk.pair) g.dataset.pair = 1;
   const rx = r.left + r.width / 2 - hb.left, rb = r.bottom - hb.top;
   const cx = Math.max(150 * L / 2 + 8, Math.min(hb.width - 150 * L / 2 - 8, rx)), by = Math.max(70 + 226 * L, Math.min(hb.height - 150, rb));
   g.style.cssText = `position:absolute;left:${cx - 75}px;top:${by - 226}px;margin:0;z-index:45;transform-origin:50% 100%;pointer-events:none`;
@@ -4753,12 +4760,12 @@ function slamCard(c, r, rot = 0) {
       shake(); sfx('hit');
       const ring = document.createElement('i'); ring.className = 'slamr'; ring.style.cssText = `left:${cx}px;top:${by}px;--sr:${Math.round(150 * L / 7)}`; host.appendChild(ring); setTimeout(() => ring.remove(), 500);
       for (let i = 0; i < 6; i++) { const p = document.createElement('i'), a = (i < 3 ? -1 : 1) * (20 + Math.random() * 50); p.className = 'slamd'; p.style.cssText = `left:${cx + (i < 3 ? -1 : 1) * 150 * L * .4}px;top:${by - 4}px;--dx:${a}px;--dy:${-8 - Math.random() * 18}px`; host.appendChild(p); setTimeout(() => p.remove(), 650); }
-      setTimeout(() => { const sb = cardBounce(g, .11); setTimeout(() => { sb && sb.stop(); g.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(0,-60px) scale(${L * .7})` }], { duration: 280, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove()); }, 1100); res(); }, 40);
+      setTimeout(() => { tearSwap(g).then(() => { const sb = cardBounce(g, .11); setTimeout(() => { sb && sb.stop(); g.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(0,-60px) scale(${L * .7})` }], { duration: 280, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove()); }, 1100); }); res(); }, 40);
     }, 360);
   });
 }
 function flyCard(c, b) {   // the played card drops to the middle of the screen at full size, squashes, and the figure inside bounces
-  const host = $('#battle'), hb = host.getBoundingClientRect(), tmp = cardFace(c, cardArt(c));
+  const host = $('#battle'), hb = host.getBoundingClientRect(), tmp = cardFace(c, cardArt(c)); if (c.sk.pair) tmp.dataset.pair = 1;
   tmp.style.cssText = `position:absolute;left:${b.left + b.width / 2 - 75 - hb.left}px;top:${b.bottom - 226 - hb.top}px;margin:0;z-index:5`; host.appendChild(tmp);
   const p = cardPlayFx(tmp, host); p.then(() => tmp.remove(), () => tmp.remove()); return p;
 }
@@ -6558,7 +6565,7 @@ function cardPlayFx(el, host) {
   g.animate([{ transform: 'none' }, { transform: T(-34, 1.5, 1.5), offset: .55 }, { transform: T(0, 1.46, 1.5), offset: .62 },
     { transform: T(0, 1.66, 1.26), offset: .72 }, { transform: T(0, 1.42, 1.56), offset: .84 }, { transform: T(0, 1.5, 1.5) }],
     { duration: 520, easing: 'ease-in', fill: 'forwards' });
-  return new Promise(res => { setTimeout(() => { const sb = cardBounce(g); setTimeout(() => { g.animate([{ opacity: 1, transform: T(0, 1.5, 1.5) }, { opacity: 0, transform: T(-80, 1.5, 1.5) }], { duration: 260, fill: 'forwards' }).finished.then(() => { sb && sb.stop(); g.remove(); res(); }); }, 1500); }, 330); });
+  return new Promise(res => { setTimeout(async () => { await tearSwap(g); const sb = cardBounce(g); setTimeout(() => { g.animate([{ opacity: 1, transform: T(0, 1.5, 1.5) }, { opacity: 0, transform: T(-80, 1.5, 1.5) }], { duration: 260, fill: 'forwards' }).finished.then(() => { sb && sb.stop(); g.remove(); res(); }); }, 1500); }, 330); });
 }
 /* ?cardfx: two painted cards to try the bounce */
 if (/[?&]cardfx\b/.test(location.search)) setTimeout(async () => {
