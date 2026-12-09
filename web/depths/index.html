@@ -257,6 +257,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .shard.sh2{animation-name:shard2;animation-duration:1.1s;animation-fill-mode:both;clip-path:polygon(30% 20%,70% 28%,62% 70%,26% 60%);filter:brightness(1.15)}
 @keyframes shard2{0%{opacity:0;transform:scale(.9)}12%{opacity:1;transform:translate(calc(var(--dx)*.3),var(--dy)) rotate(calc(var(--rot)*.3))}100%{opacity:0;transform:translate(var(--dx),70px) rotate(var(--rot)) scale(.8)}}
 .u.tflash .flip{animation:tflash .42s ease-out}
+.u.e.pe .flip{transform:none}
+.shard.pes{inset:auto;left:4%;bottom:0;width:92%;height:92%;object-position:50% 100%}
+.u .flip img.pe{position:absolute;left:4%;bottom:0;width:92%;height:92%;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 6px 10px #000c)}
 @keyframes tflash{0%{filter:brightness(2.4) saturate(.4)}100%{filter:none}}
 .slam{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .slam b{font-family:var(--hd);font-weight:400;font-size:46px;color:var(--bone);text-shadow:0 4px 0 #000,0 0 30px #d42a2a;animation:slam .9s forwards}
@@ -2358,6 +2361,7 @@ function preloadRun(area, party) {
   party.forEach(h => { const A = ARTS[h.id] || {};
     ['crit', 'tear', 'tear2'].forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && img(x)));
     if (PCARD[h.id]) ['S1', 'S2', 'S3', 'S4'].forEach(k => img(pcSrc(h.id, k))); });
+  [...(area.pool || []), ...(area.boss || []), area.bossId].forEach(id => (ECARD[id] || []).forEach(k => img(ecSrc(id, k))));
   Object.keys(VFXM).forEach(k => img(`../art/vfx/${k}.png`));
   img(`../art/bg/battle_${area.id}.webp`);
   if (!DICE_WARM) jobs.push(warmDice());
@@ -3426,6 +3430,10 @@ function anchorOf(u, part = 'chest') {
   // measured from the live rect so slot scaling, lunges and the camera zoom of the stage are all included
   const sr = st.getBoundingClientRect(), br = body.getBoundingClientRect(), ks = sr.width / st.offsetWidth || 1;
   const x0 = (br.left - sr.left) / ks, y0 = (br.top - sr.top) / ks;
+  if (isPE(u)) {   // painted warden: the figure fills the body box, parts as fractions of its height
+    const w = br.width / ks, h = br.height / ks, f = { head: .13, crotch: .6, feet: .98, top: .03, center: .5 }[part] || .33;
+    return { x: x0 + w / 2, y: y0 + h * f, bw: w * .6, bh: h * .9 };
+  }
   const bw = br.width / ks, bh = br.height / ks, rg = regOf(u.id, u._key || 'A') || {}, [top, bot] = FOOT[u.id] || [4, 176];
   const sc = clamp(166 / (bot - top), 1, 1.28), ox = bw / 2, oy = bot / 180 * bh, ty = (179 - bot) / 180 * bh;
   const pt = (sx, sy) => { let x = ox + (sx / 128 * bw - ox) * sc, y = oy + ty + (sy / 180 * bh - oy) * sc; if (u.side === 'e') x = bw - x; return { x: x0 + x, y: y0 + y }; };
@@ -3879,6 +3887,15 @@ function battle(boss) {
 const PCARD = { tiger: 'C', ben: 'C', dave: 4 };   // 'C': the file of the bare stage (briefs painted out, mosaic + SECRET); 4: four painted stages A, A1, A2, C (one per cloth layer)
 const pcKey = (k, id) => PCARD[id] === 4 ? ({ A: 'A', A1: 'A1', B: 'C', D: 'C', S1: 'A', S2: 'A1', S3: 'A2', S4: 'C' }[k] || 'A') : ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
 const pcSrc = (id, k) => { const st = pcKey(k, id); return `../art/pcard/${id}_${st === 'B' && typeof PCARD[id] === 'string' ? PCARD[id] : st}.webp`; };
+/* painted wardens (art/ecard): the stage follows the cloth, and while he is half stripped his HP picks the torn stage */
+const ECARD = { wchain: ['A', 'A1', 'A2', 'C'], wneedle: ['A', 'A1', 'A2', 'C'], wchub: ['A', 'A1', 'A2', 'A3', 'A4', 'C'], wsumo: ['A', 'A1', 'C'] };
+const isPE = u => u && u.side === 'e' && !!ECARD[u.id];
+function ecKey(u) {
+  const st = ECARD[u.id], n = st.length; if (u.cloth <= 0) return st[n - 1];
+  if (u.cloth >= u.clothMax && u.hp >= u.hpMax * .5) return st[0];
+  return st[1 + Math.min(n - 3, Math.floor((1 - u.hp / u.hpMax) * (n - 2)))];
+}
+const ecSrc = (id, k) => `../art/ecard/${id}_${k}.webp`;
 const unitEl = u => document.getElementById('U' + u.uid);
 function buildBattleDOM() {
   JIG.clear();
@@ -3886,13 +3903,13 @@ function buildBattleDOM() {
     const box = side === 'h' ? $('#hSide') : $('#eSide'); box.innerHTML = '';
     B.units.filter(u => u.side === side).forEach(u => {
       const d = document.createElement('div'); d.className = 'u ' + side; d.id = 'U' + u.uid;
-      const pc = side === 'h' && PCARD[u.id], spr = pc ? `<img class="pc" src="${pcSrc(u.id, sprKey(u.cloth, u.clothMax))}" alt="">` : spriteHTML(u.id, sprKey(u.cloth, u.clothMax)), bars = '<div class="bars"><div class="hp"><b></b><i></i><s></s></div><div class="fd"><i></i></div></div>';
+      const pc = side === 'h' && PCARD[u.id], pe = isPE(u), spr = pc ? `<img class="pc" src="${pcSrc(u.id, sprKey(u.cloth, u.clothMax))}" alt="">` : pe ? `<img class="pe" src="${ecSrc(u.id, ecKey(u))}" alt="">` : spriteHTML(u.id, sprKey(u.cloth, u.clothMax)), bars = '<div class="bars"><div class="hp"><b></b><i></i><s></s></div><div class="fd"><i></i></div></div>';
       d.innerHTML = side === 'h'
         ? `<div class="cfr"></div><div class="mk"></div><div class="bw"><div class="body${pc ? ' pcb' : ''}"><div class="flip">${spr}</div></div></div><span class="cl"></span><i class="crk"></i><i class="crl"></i><div class="st"></div>
           <div class="cinfo"><div class="nm"><b></b><small></small></div>${bars}<div class="row2"><span class="cp"></span><small class="fdn"></small></div></div>`
         : `<div class="mk"></div><div class="st"></div><div class="body"><div class="flip">${spr}</div></div><span class="cl"></span>${bars}`;
-      d.onclick = () => onUnitTap(u);
-      box.appendChild(d); jigBind(u.uid, d, u.id); u._key = sprKey(u.cloth, u.clothMax);
+      d.onclick = () => onUnitTap(u); if (pe) d.classList.add('pe');
+      box.appendChild(d); jigBind(u.uid, d, u.id); u._key = pe ? ecKey(u) : sprKey(u.cloth, u.clothMax);
     });
   });
   $('#bStage').classList.remove('focus'); $('#bStage').style.transform = '';
@@ -3900,6 +3917,7 @@ function buildBattleDOM() {
   B.focusH = alive('h')[0]; renderUnits(); log('<span class="o">ศัตรูโผล่ออกมาจากความมืด...</span>'); drawSkills();
 }
 function setSprite(u) {
+  if (isPE(u)) { const k = ecKey(u); if (u._key === k) return; u._key = k; const el = unitEl(u), im = el && el.querySelector('img.pe'); if (im) im.src = ecSrc(u.id, k); return; }
   let key = u.dd && u.cloth <= 0 && !u.dead && CAST[u.id] && CAST[u.id].down ? 'D' : sprKey(u.cloth, u.clothMax);
   if (key === 'A1' && u.side === 'h' && PCARD[u.id] === 4 && u.hp < u.hpMax * .5) key = 'S3';   // a four-stage painted card: the torn outfit falls further apart below half HP
   if (u._key === key) return; u._key = key;
@@ -4933,7 +4951,9 @@ async function tearCloth(t, quiet) {
   const size = quiet || window.SPEED === 0 ? 'q' : (t.side === 'e' && !t.cloth && !t.thrall && !seen[t.id]) ? 'big' : !B.tore1 ? 'mid' : 'small';
   if (size === 'big') seen[t.id] = 1; if (size !== 'q') B.tore1 = true;
   const nSh = size === 'q' ? 1 : size === 'small' ? 3 : 5;
-  for (let i = 0; i < nSh; i++) { const im = document.createElement('img'); im.className = 'shard' + (i ? ' sh2' : ''); im.src = art(t.id, parts[i % parts.length]);
+  const pe = isPE(t), oldSrc = pe ? ecSrc(t.id, t._key) : null;   // painted: shards are torn-off patches of the picture he had before
+  for (let i = 0; i < nSh; i++) { const im = document.createElement('img'); im.className = 'shard' + (i || pe ? ' sh2' : '') + (pe ? ' sm pes' : ''); im.src = pe ? oldSrc : art(t.id, parts[i % parts.length]);
+    if (pe) { const cx = R(28, 72), cy = R(24, 66), rr = R(11, 20); im.style.clipPath = 'polygon(' + Array.from({ length: 6 }, (_, k) => { const a = k / 6 * 6.283 + R(-.3, .3), r = rr * R(.6, 1.1); return `${(cx + Math.cos(a) * r).toFixed(1)}% ${(cy + Math.sin(a) * r * 1.3).toFixed(1)}%`; }).join(',') + ')'; }
     im.style.setProperty('--dx', R(-70, 70) + 'px'); im.style.setProperty('--dy', R(-60, -10) + 'px'); im.style.setProperty('--rot', R(-80, 80) + 'deg');
     im.style.animationDelay = (i * 40) + 'ms'; flip.appendChild(im); setTimeout(() => im.remove(), 1200); }
   if (size !== 'q') { el.classList.remove('tflash'); void el.offsetWidth; el.classList.add('tflash'); setTimeout(() => el.classList.remove('tflash'), 450); }
@@ -4941,8 +4961,8 @@ async function tearCloth(t, quiet) {
   if (size === 'mid') { clearTimeout(B.zt); zoomTo(t, 1.3, part); await sleep(1200); }
   if (size === 'big') { tease = 0; strug = 0; }
   if (tease || strug >= 0) {   // he was just tapped bare: pull back and show the whole man in what is left of his clothes
-    const pc = t.side === 'h' && PCARD[t.id], ft = FOOT[t.id] || [4, 176];
-    await reveal(pc ? pcSrc(t.id, t._key) : art(t.id, t._key), { px: !pc, mir: t.side === 'e', part, bare: !t.cloth,
+    const pc = (t.side === 'h' && PCARD[t.id]) || isPE(t), ft = FOOT[t.id] || [4, 176];
+    await reveal(isPE(t) ? ecSrc(t.id, t._key) : pc ? pcSrc(t.id, t._key) : art(t.id, t._key), { px: !pc, mir: t.side === 'e' && !isPE(t), part, bare: !t.cloth,
       oy: pc ? (part === 'crotch' ? .6 : .34) : (ft[0] + (ft[1] - ft[0]) * (part === 'crotch' ? .56 : .36)) / 180,
       shards: pc ? [] : parts.map(p => art(t.id, p)),
       say: revSay(t) });
