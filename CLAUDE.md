@@ -21,7 +21,7 @@ The user is a 39-year-old gay architect who writes in Thai. Reply in Thai. Claud
 - Do not use other artists' art or copy other games' assets. Reference images are for proportion and size only.
 - Do not delete old art without asking.
 - **Artifact link**: the launcher artifact "Bara Depths" (slug `48fd1aa7-f3e5-461e-adba-147f566e138b`, https://claude.ai/artifact/A1kaYy81sNgkUJDVphmviE) links to the game on GitHub Pages. After pushing game changes, add them to its "ล่าสุดในเกม" list (edit_version) and always give the user the artifact link in the reply.
-- **Live site**: GitHub Pages (the link in the launcher artifact) serves branch `ccr-984ff624-gdtt8w`. After every game change push to the session branch AND `git push origin HEAD:ccr-984ff624-gdtt8w`, so the artifact link always shows the latest game.
+- **Live site**: GitHub Pages (the link in the launcher artifact) serves branch `ccr-984ff624-gdtt8w`. After every game change push to the session branch AND `git push origin HEAD:ccr-984ff624-gdtt8w`, so the artifact link always shows the latest game. Then set the launcher play link to `web/depths/?v=<short commit>` (edit_version) so phones skip their cached copy. The card mock artifact (1KkT9pFunxheKSP1XoJneU) is an old prototype, labelled as such in the launcher; the real cards live only in the game.
 - Commit and push to the session branch. Do not open PRs unless asked. Leave no untracked files (a stop hook checks).
 
 ## Game scope
