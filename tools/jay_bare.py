@@ -1,87 +1,94 @@
-"""Jay stage C: the torn loincloth of art/src/jay/B.webp is painted out in code (Gemini draws up to the loincloth),
-the crotch and the inner thighs are carried on as skin, the gap between the thighs below the crotch turns transparent,
-then the hanging organ is drawn and mosaicked (paint_censor.organ_mosaic).
-usage: python3 tools/jay_bare.py   -> art/src/jay/C.webp + scratchpad zoom"""
+"""Jay stage C from the user's clean briefs image art/src/jay/B3.webp (Gemini: the same picture in plain cream briefs,
+made so the briefs are easy to paint out).
+1. the briefs (a measured polygon, below the belt) are filled by diffusion from the skin around them: the thighs and
+   the belly carry their colour and light in, which matches the smooth skin gradients of the cel painting;
+2. a hard cel shadow under the belt, and the two groin creases drawn as thin tapering outlines where the leg
+   openings of the briefs ran (that is where the creases of a bare body are);
+3. the bowstring that crossed the briefs is drawn again;
+4. the hanging organ + pubic hair block, mosaicked (paint_censor.organ_mosaic).
+usage: python3 tools/jay_bare.py  -> art/src/jay/C.webp, web/art/pcard/jay_C.webp, scratchpad zoom"""
 import sys, numpy as np
 from PIL import Image, ImageFilter, ImageDraw
 sys.path.insert(0, 'tools'); from paint_censor import organ_mosaic
 
-SRC, OUT = 'art/src/jay/B.webp', 'art/src/jay/C.webp'
-BOX = (250, 596, 610, 820)            # where the loincloth may be (below the belt)
-CROTCH = 742                          # first row of the gap between the thighs
-# inner thigh edges below the crotch (x at CROTCH, x at the bottom of BOX), measured on the picture
-LEFT, RIGHT = (400, 389), (416, 441)
-BOW = [(550, 592), (572, 592), (568, 630), (560, 662), (554, 700), (550, 722), (528, 722), (530, 690), (537, 650), (546, 616)]   # lower bow limb, kept as drawn
-STRING = ((451, 520), (540, 712))   # bowstring from above the belt to the lower bow tip
-HIPL, HIPR = (285, 276, 262), (556, 572, 590)   # outer hip/thigh outline x at the belt, at y 650, at the bottom
-ORGAN = dict(base=(408, 648), ang=0, L=124, g=40, bend=.03, cell=26, balls=True, bo=.62, light=-1,
-             htint=[.95, .74, .74], hair_up=(38, 18, -18))
+SRC, OUT = 'art/src/jay/B3.webp', 'art/src/jay/C.webp'
+BRIEFS = [(308, 598), (360, 599), (420, 600), (480, 599), (548, 597), (556, 613), (520, 626), (490, 643), (465, 666), (445, 691), (426, 709), (410, 713),
+          (391, 708), (371, 687), (354, 662), (329, 642), (299, 622)]
+BELT = [(294, 593), (360, 596), (420, 597), (480, 596), (558, 593)]          # bottom edge of the belt
+CREASE_L = [(318, 634), (340, 648), (360, 666), (378, 688), (398, 707)]       # groin creases (along the old leg openings)
+CREASE_R = [(512, 630), (488, 646), (466, 668), (448, 690), (428, 709)]
+STRING = ((473, 560), (537, 680))
+ORGAN = dict(base=(411, 634), ang=0, L=104, g=42, bend=.03, cell=26, balls=True, bo=.62, light=-1,
+             htint=[.95, .74, .74], hair_up=(44, 22, -24))
+CROP = (141, 13, 744, 1144)   # the same crop as jay_A/A1/A2/B
+
+def line_taper(img, pts, col, w0=2.4):
+    """a cel outline that thins out at both ends"""
+    d = ImageDraw.Draw(img); n = len(pts) - 1
+    for i in range(n):
+        t = (i + .5) / n; w = max(1, round(w0 * (1 - abs(t - .5) * 1.4)))
+        a = int(255 * (1 - abs(t - .5) * 1.1))
+        d.line([pts[i], pts[i + 1]], fill=col + (a,), width=w)
 
 def main():
     im = Image.open(SRC).convert('RGBA'); a = np.asarray(im).astype(float); H, W = a.shape[:2]
     R, G, B, A = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
-    x0, y0, x1, y1 = BOX; inb = np.zeros((H, W), bool); inb[y0:y1, x0:x1] = True
-    skinlike = (R > 120) & (R - B > 35) & (R > G + 12)
-    brown = (R - B > 40) & (G < 110) & (R < 175) & (R > G + 15)            # belt, bow and the dark outlines: kept
-    grey = (np.minimum(np.minimum(R, G), B) > 130) & (np.maximum(np.maximum(R, G), B) - np.minimum(np.minimum(R, G), B) < 30)   # bowstring
-    # pixels the edit did not touch (bow, string, thighs) are the same as in A1: never cloth
-    a1 = np.asarray(Image.open('art/src/jay/A1.webp').convert('RGBA')).astype(float)
-    same = (np.abs(a1[..., :3] - a[..., :3]).sum(2) < 24) & (a1[..., 3] > 200)
-    same &= ~((G >= R - 6) & (R < 170))   # green cloth that happens to sit where A1 had cloth is still cloth
-    bp = Image.new('L', (W, H), 0); ImageDraw.Draw(bp).polygon(BOW, fill=255); same |= (np.asarray(bp) > 0) & ~((G >= R - 6) & (R < 170))
-    green = inb & (A > 30) & ~skinlike & ~grey & ~same
-    m = np.asarray(Image.fromarray((green * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 0   # + its rim
-    m &= inb & (A > 10) & ~grey & ~same
-    # the gap: below the crotch, between the inner thigh edges (rounded apex)
-    yy, xx = np.mgrid[0:H, 0:W]; t = np.clip((yy - CROTCH) / (y1 - CROTCH), 0, 1)
-    lx = LEFT[0] + (LEFT[1] - LEFT[0]) * t; rx = RIGHT[0] + (RIGHT[1] - RIGHT[0]) * t
-    apex = (yy >= CROTCH - 10) & (((xx - (LEFT[0] + RIGHT[0]) / 2) / ((RIGHT[0] - LEFT[0]) / 2 + 2)) ** 2 + ((yy - CROTCH) / 10.) ** 2 < 1)
-    gap = inb & (((yy >= CROTCH) & (xx > lx) & (xx < rx)) | apex)
-    # outside the hips: flaps of cloth hanging beside the body turn transparent
-    hl = np.interp(yy, [y0, 650, y1], HIPL); hr = np.interp(yy, [y0, 650, y1], HIPR)
-    outside = inb & ((xx < hl) | (xx > hr))
-    skinfill = m & ~gap & ~outside
-    # skin sources: warm lit pixels outside the cloth
-    skin = (A > 200) & ~m & (R > 150) & (R - B > 45) & (G > 90)
-    cur = a[..., :3].copy(); known = skin.copy()
-    for _ in range(260):
+    pm = Image.new('L', (W, H), 0); ImageDraw.Draw(pm).polygon(BRIEFS, fill=255)
+    inner = np.asarray(Image.fromarray(A.astype(np.uint8)).filter(ImageFilter.MinFilter(7))) > 200   # keep the body's own outline (3 px)
+    m = (np.asarray(pm.filter(ImageFilter.MaxFilter(3))) > 0) & inner
+    skin = (A > 200) & ~m & (R > 150) & (R - B > 60) & (G > 100)
+    # the fill also runs a few px into the belt in a scratch copy, so smoothing never pulls the belt's dark edge in
+    belt_zone = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(13))) > 0
+    belt_zone &= ~m & ~skin
+    cur = a[..., :3].copy(); known = skin.copy(); todo = m | belt_zone
+    for _ in range(400):
         w = known.astype(float); acc = np.zeros_like(cur); cnt = np.zeros((H, W))
         for dy in (-1, 0, 1):
             for dx in (-1, 0, 1):
                 if dy == 0 and dx == 0: continue
                 acc += np.roll(np.roll(cur * w[..., None], dy, 0), dx, 1); cnt += np.roll(np.roll(w, dy, 0), dx, 1)
-        new = skinfill & ~known & (cnt > 0)
+        new = todo & ~known & (cnt > 0)
         if not new.any(): break
         cur[new] = acc[new] / cnt[new][:, None]; known |= new
-    fill = np.asarray(Image.fromarray(cur.astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))).astype(float)
-    out = a.copy(); out[skinfill, :3] = fill[skinfill]; out[skinfill, 3] = 255
-    out[gap & m, 3] = 0
-    out[outside & m, 3] = 0
-    # the belt casts a soft shade on the skin under it
-    for k in range(16):
-        r = y0 + k; f = .78 + .22 * k / 15; sel = skinfill[r]; out[r, sel, :3] *= f
-    out[gap & (yy >= CROTCH) & ~skinlike, 3] = 0   # loose dark scraps left in the gap
-    img = Image.fromarray(out.astype(np.uint8), 'RGBA')
-    # cel outlines along the inner thighs and the crotch apex, like the rest of the painting
-    d = ImageDraw.Draw(img); ol = (78, 46, 34, 255)
-    pts = [(LEFT[0] + (LEFT[1] - LEFT[0]) * k / 20, CROTCH + (y1 - CROTCH) * k / 20) for k in range(21)]
-    d.line(pts, fill=ol, width=3)
-    pts = [(RIGHT[0] + (RIGHT[1] - RIGHT[0]) * k / 20, CROTCH + (y1 - CROTCH) * k / 20) for k in range(21)]
-    d.line(pts, fill=ol, width=3)
-    d.arc([LEFT[0], CROTCH - 9, RIGHT[0], CROTCH + 9], 180, 360, fill=ol, width=3)
-    for H3 in (HIPL, HIPR):   # outer hip outline where the cloth flaps were
-        d.line([(H3[0], y0), (H3[1], 650), (H3[2], y1)], fill=ol, width=3)
-    # only keep outline pixels where the cloth was (not over existing skin outside the box)
-    ar = np.asarray(img).astype(float); keep = np.where((m | ~inb)[..., None], ar, out)
-    keep[..., 3] = np.where(gap & m & (keep[..., 3] < 250), 0, keep[..., 3])
-    # the bowstring was drawn over the cloth: draw it again over the new skin
-    sc = tuple(int(v) for v in a[520, 451, :3]); im2 = Image.fromarray(np.clip(keep, 0, 255).astype(np.uint8), 'RGBA')
-    ImageDraw.Draw(im2).line([STRING[0], STRING[1]], fill=sc + (255,), width=2); keep = np.asarray(im2).astype(float)
-    rgb = organ_mosaic(keep[..., :3].copy(), ORGAN)
-    res = np.dstack([rgb, keep[..., 3]]); res[..., 3] = np.maximum(res[..., 3], (np.abs(rgb - keep[..., :3]).sum(2) > 3) * 255)
-    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8), 'RGBA').save(OUT, quality=92)
-    z = Image.new('RGBA', (W, H), (34, 32, 52, 255)); z.alpha_composite(Image.open(OUT).convert('RGBA'))
-    z.crop((240, 520, 640, 880)).resize((800, 720)).convert('RGB').save('/tmp/claude-0/s/587747025641/scratchpad/jayC.jpg')
+    # relax the filled area a few times (Laplace smoothing inside the mask only) so no fronts of the fill show
+    for _ in range(120):
+        sm = (np.roll(cur, 1, 0) + np.roll(cur, -1, 0) + np.roll(cur, 1, 1) + np.roll(cur, -1, 1)) / 4
+        cur[todo] = sm[todo]
+    out = a.copy(); out[m, :3] = cur[m]; out[m, 3] = 255
+    # hard cel shadow under the belt (2 px soft edge)
+    yy, xx = np.mgrid[0:H, 0:W]
+    by = np.interp(xx, [p[0] for p in BELT], [p[1] for p in BELT])
+    dist = yy - by
+    sh = m & (dist >= 0) & (dist < 10)
+    f = np.where(dist < 8, .8, .8 + (dist - 7) * .07)
+    tint = np.array([.88, .76, .72])   # warm cel shadow, not grey
+    out[sh, :3] *= (1 - (1 - f[sh])[:, None] * (1 - tint) / .2)
+    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
+    # groin creases: a soft shaded fold (multiply) with a short thin cel line in its lower half
+    sh2 = Image.new('L', (W, H), 0); d2 = ImageDraw.Draw(sh2)
+    for c in (CREASE_L, CREASE_R): d2.line(c, fill=255, width=7)
+    sh2 = np.asarray(sh2.filter(ImageFilter.GaussianBlur(3.5))).astype(float) / 255 * m
+    ar0 = np.asarray(img).astype(float); ar0[..., :3] *= (1 - .2 * sh2)[..., None]
+    img = Image.fromarray(np.clip(ar0, 0, 255).astype(np.uint8), 'RGBA')
+    ol = (126, 72, 52)
+    line_taper(img, CREASE_L[2:], ol, 2); line_taper(img, CREASE_R[2:], ol, 2)
+    # cel shadow shapes: a hard-edged darker band on the inner side of each crease (as the thighs' own shadows are drawn)
+    cs = Image.new('L', (W, H), 0); dc = ImageDraw.Draw(cs)
+    for c, sgn in ((CREASE_L, 1), (CREASE_R, -1)):
+        inner = [(x + sgn * 9, y - 4) for x, y in c[::-1]]
+        dc.polygon(list(c) + inner, fill=255)
+    cs = np.asarray(cs.filter(ImageFilter.GaussianBlur(.8))).astype(float) / 255 * m
+    ar1 = np.asarray(img).astype(float); ar1[..., :3] *= (1 - cs[..., None] * (1 - np.array([.86, .76, .74])))
+    img = Image.fromarray(np.clip(ar1, 0, 255).astype(np.uint8), 'RGBA')
+    sc = tuple(int(v) for v in a[560, 473, :3])
+    ImageDraw.Draw(img).line(list(STRING), fill=sc + (255,), width=2)
+    ar = np.asarray(img).astype(float)
+    rgb = organ_mosaic(ar[..., :3].copy(), ORGAN)
+    res = np.dstack([rgb, ar[..., 3]]); res[..., 3] = np.maximum(res[..., 3], (np.abs(rgb - ar[..., :3]).sum(2) > 3) * 255)
+    outim = Image.fromarray(np.clip(res, 0, 255).astype(np.uint8), 'RGBA'); outim.save(OUT, quality=92)
+    c = outim.crop(CROP); c.resize((560, round(c.height * 560 / c.width)), Image.LANCZOS).save('web/art/pcard/jay_C.webp', quality=90, method=6)
+    z = Image.new('RGBA', (W, H), (40, 36, 44, 255)); z.alpha_composite(outim)
+    z.crop((250, 520, 610, 800)).resize((720, 560)).convert('RGB').save('/tmp/claude-0/s/587747025641/scratchpad/jayC.jpg')
     print('ok')
 
 if __name__ == '__main__': main()
