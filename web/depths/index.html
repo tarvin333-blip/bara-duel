@@ -4734,10 +4734,10 @@ const cardArt = c => c.type === 'sup' ? `../art/${c.art}.webp` : PCARD[c.hid] ? 
 
 /* a dragged card let go over its target: it lifts a little, then falls with weight, slams flat (squash, dust ring, shake, thud)
    and the figure inside bounces from the impact; it lands where the finger let it go */
-function tearSwap(g) {   // a pair card lands and its painting turns into the torn version (white flash), before the figure bounces
+function tearSwap(g) {   // a pair card lands and its painting strips in steps: intact -> torn (flash) -> briefs (second flash 0.55 s later), the figures bouncing all along
   const im = g.querySelector('.fig img'); if (!im || !g.dataset.pair) return Promise.resolve();
-  const src = im.src.replace(/\.webp(\?.*)?$/, '_torn.webp');
-  return new Promise(res => { const n = new Image(); n.onload = n.onerror = () => { im.src = src; const f = document.createElement('i'); f.className = 'tearflash'; g.appendChild(f); setTimeout(() => f.remove(), 450); sfx('crit'); (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(res); }; n.src = src; });
+  const step = suf => new Promise(res => { const src = im.src.replace(/(_torn|_briefs)?\.webp(\?.*)?$/, suf + '.webp'), n = new Image(); n.onload = n.onerror = () => { im.src = src; const f = document.createElement('i'); f.className = 'tearflash'; g.appendChild(f); setTimeout(() => f.remove(), 450); sfx('crit'); (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { const sb = g.querySelector('.fig')._sb; if (sb) sb.rebase(); res(); }); }; n.src = src; });
+  return step('_torn').then(() => { setTimeout(() => { if (g.isConnected) { step('_briefs'); } }, 550); });
 }
 function slamCard(c, r, rot = 0) {
   const host = $('#battle'), hb = host.getBoundingClientRect(), g = cardFace(c, cardArt(c)), L = .8; if (c.sk.pair) g.dataset.pair = 1;
@@ -5162,6 +5162,7 @@ function softBody(host, W, H, drawBase, live, amp = .05, smooth = !!live) {
   const grab = (x, y) => { let o = near(x, y); if (!o) { o = { x, y, px: 0, py: 0, vx: 0, vy: 0 }; blobs.push(o); if (blobs.length > 5) blobs.shift(); } return o; };
   base(); frame(performance.now());
   return {
+    rebase: () => { base(); kick(); },   // the picture under the masses changed (a card turning torn)
     tap: (x, y, k = 1) => { const o = grab(x, y); o.x += (x - o.x) * .3; o.y += (y - o.y) * .3; o.vy += A * OM * 1.1 * k; o.vx += (x - o.x) * .02 * OM; kick(); },
     hold: (x, y) => { held = grab(x, y); held.hx = x; held.hy = y; held.tx = held.px; held.ty = held.py; kick(); },
     drag: (x, y) => { if (!held) return; const s = .45, tx = (x - held.hx) * s, ty = (y - held.hy) * s, m = Math.hypot(tx, ty), cap = A * 1.8; held.tx = m > cap ? tx * cap / m : tx; held.ty = m > cap ? ty * cap / m : ty; kick(); },
@@ -6548,7 +6549,7 @@ function cardBounce(el, amp = .075) {
   const go = () => {
     const W = fig.clientWidth, H = fig.clientHeight; if (!W || !H) return null;
     const sb = softBody(fig, W, H, c => { const r = Math.min(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; c.drawImage(im, (W - w) / 2, 0, w, h); }, null, amp, true);
-    im.style.visibility = 'hidden';
+    im.style.visibility = 'hidden'; fig._sb = sb;
     CARD_KNOCK.forEach(([fx, fy, k, t]) => setTimeout(() => sb.tap(W * fx, H * fy, k), t));
     return { stop: () => { sb.stop(); im.style.visibility = ''; } };
   };
