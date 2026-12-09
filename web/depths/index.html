@@ -4778,7 +4778,7 @@ async function counterWindow(u, p) {
   return p;
 }
 /* per-skill card paintings (user's Gemini art): hero -> skill name -> file in web/art/skill/; cards without one use the hero's stage A */
-const SKART = { jay: { 'ยิงธนู': 'jay_shot', 'ฝนลูกศร': 'jay_rain' } };
+const SKART = { jay: { 'ยิงธนู': 'jay_shot', 'ฝนลูกศร': 'jay_rain', 'ยั่วยวน': 'jay_tease' } };
 const cardArt = c => c.type !== 'sup' && c.sk && (SKART[c.hid] || {})[c.sk.n] ? `../art/skill/${SKART[c.hid][c.sk.n]}.webp` : c.type === 'sup' ? `../art/${c.art}.webp` : PCARD[c.hid] ? pcSrc(c.hid, 'A') : art(c.hid, 'A');
 
 /* a dragged card let go over its target: it lifts a little, then falls with weight, slams flat (squash, dust ring, shake, thud)
