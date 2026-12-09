@@ -254,6 +254,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .splat{position:absolute;bottom:-2px;left:50%;width:var(--w);height:9px;border-radius:50%;background:radial-gradient(#6d0606,#3a0303 60%,transparent 72%);transform:translateX(calc(-50% + var(--x)));pointer-events:none;opacity:.85}
 .shard{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;animation:shard 1s forwards;z-index:4}
 @keyframes shard{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),46px) rotate(var(--rot)) scale(1.15)}}
+.shard.sh2{animation-name:shard2;animation-duration:1.1s;animation-fill-mode:both;clip-path:polygon(30% 20%,70% 28%,62% 70%,26% 60%);filter:brightness(1.15)}
+@keyframes shard2{0%{opacity:0;transform:scale(.9)}12%{opacity:1;transform:translate(calc(var(--dx)*.3),var(--dy)) rotate(calc(var(--rot)*.3))}100%{opacity:0;transform:translate(var(--dx),70px) rotate(var(--rot)) scale(.8)}}
+.u.tflash .flip{animation:tflash .42s ease-out}
+@keyframes tflash{0%{filter:brightness(2.4) saturate(.4)}100%{filter:none}}
 .slam{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .slam b{font-family:var(--hd);font-weight:400;font-size:46px;color:var(--bone);text-shadow:0 4px 0 #000,0 0 30px #d42a2a;animation:slam .9s forwards}
 @keyframes slam{0%{transform:scale(2.6);opacity:0}15%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
@@ -4563,7 +4567,7 @@ async function applySkill(u, sk, t0) {
     dmg = Math.max(1, Math.round(dmg * (1 - protOf(t))));
   }
   let parried = 0;
-  if (dmg && !heroAtk && t.side === 'h' && !sk.aoe && !t.dd && ateOn() && chance(.45)) {
+  if (dmg && !heroAtk && t.side === 'h' && !sk.aoe && !t.dd && !B.cardMode && ateOn() && chance(.45)) {   // card mode: counter cards replace the parry ring
     tipLater('parry');
     parried = await ateRing(t, 'chest', 900);
     if (parried === 1) { dmg = Math.max(1, Math.round(dmg * .4)); floater(t, 'ปัดป้อง', '#9fd6ff', 's'); sfxSprite('parry', t, { fitW: .9 }); sfx('miss'); }
@@ -4862,19 +4866,30 @@ async function tearCloth(t, quiet) {
   // the tap event comes BEFORE the clothes give: he is still dressed in the zoom, the rip plays once the tapping is over
   const atk = B.active, last = t.cloth === 1, rg0 = regOf(t.id, t._key || 'A') || {}, part = last ? 'crotch' : 'chest';
   let tease = 0, strug = -1;
-  if (t.side === 'e' && !quiet && !t.dead && atk && atk.side === 'h' && ateOn()) {
+  // tap-the-body zooms are off for now (user 2026-12-09): TAPZ brings them back
+  if (window.TAPZ && t.side === 'e' && !quiet && !t.dead && atk && atk.side === 'h' && ateOn()) {
     clearTimeout(B.zt); zoomTo(t, 1.3, part); tipLater('tease');
     tease = await ateZoom(t, part, 3000 + rel('mashT'), `กดรัวๆ ให้ผ้าขาด! (${part === 'crotch' ? 'เป้า' : rg0.pec || rg0.belly ? 'อก' : rg0.butt ? 'ก้น' : 'อก'})`);
-  } else if (t.side === 'h' && last && atk && atk.side === 'e' && ateOn()) {
+  } else if (window.TAPZ && t.side === 'h' && last && atk && atk.side === 'e' && ateOn()) {
     clearTimeout(B.zt); zoomTo(t, 1.3, 'crotch'); tipLater('struggle');
     strug = await ateZoom(t, 'crotch', 2800, 'ดิ้นหนี! กดรัวๆ');
   }
   const from = t.cloth; t.cloth--; sfx('tear');
   const el = unitEl(t), flip = el.querySelector('.flip');
   const parts = t.clothMax === 1 ? ['c1', 'c0'] : [from === 2 ? 'c1' : 'c0'];
-  parts.forEach(p => { const im = document.createElement('img'); im.className = 'shard'; im.src = art(t.id, p);
-    im.style.setProperty('--dx', R(-50, 50) + 'px'); im.style.setProperty('--rot', R(-30, 30) + 'deg'); flip.appendChild(im); setTimeout(() => im.remove(), 1000); });
+  // tear size (storyboard): big = an enemy type's first full strip this run (spotlight reveal, tap to go on),
+  // mid = first tear of the fight (camera holds 1.2 s), small = every other tear (flash + shards, 0.4 s)
+  const seen = RUN ? (RUN.bareSeen = RUN.bareSeen || {}) : {};
+  const size = quiet || window.SPEED === 0 ? 'q' : (t.side === 'e' && !t.cloth && !t.thrall && !seen[t.id]) ? 'big' : !B.tore1 ? 'mid' : 'small';
+  if (size === 'big') seen[t.id] = 1; if (size !== 'q') B.tore1 = true;
+  const nSh = size === 'q' ? 1 : size === 'small' ? 3 : 5;
+  for (let i = 0; i < nSh; i++) { const im = document.createElement('img'); im.className = 'shard' + (i ? ' sh2' : ''); im.src = art(t.id, parts[i % parts.length]);
+    im.style.setProperty('--dx', R(-70, 70) + 'px'); im.style.setProperty('--dy', R(-60, -10) + 'px'); im.style.setProperty('--rot', R(-80, 80) + 'deg');
+    im.style.animationDelay = (i * 40) + 'ms'; flip.appendChild(im); setTimeout(() => im.remove(), 1200); }
+  if (size !== 'q') { el.classList.remove('tflash'); void el.offsetWidth; el.classList.add('tflash'); setTimeout(() => el.classList.remove('tflash'), 450); }
   setSprite(t); sfxSprite('rip', t, { fitW: 1.15 });
+  if (size === 'mid') { clearTimeout(B.zt); zoomTo(t, 1.3, part); await sleep(1200); }
+  if (size === 'big') { tease = 0; strug = 0; }
   if (tease || strug >= 0) {   // he was just tapped bare: pull back and show the whole man in what is left of his clothes
     const pc = t.side === 'h' && PCARD[t.id], ft = FOOT[t.id] || [4, 176];
     await reveal(pc ? pcSrc(t.id, t._key) : art(t.id, t._key), { px: !pc, mir: t.side === 'e', part, bare: !t.cloth,
