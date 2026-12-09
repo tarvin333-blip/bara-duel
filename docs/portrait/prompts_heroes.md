@@ -39,3 +39,32 @@ black briefs (snug, slight bulge) and his boots/shoes or footwear. Natural body 
 ```
 
 ถ้า ChatGPT ปฏิเสธภาพ B ไม่เป็นไร ส่งแค่ A กับ A1 มาก็พอ เดี๋ยวผมทำส่วนที่เหลือเอง
+
+## 4) พื้นหลังการ์ดตามท่า + ชั้นเอฟเฟกต์ทะลุกรอบ (5 ท่า x 2 ภาพ)
+
+ทำท่าละ 2 ภาพ ไม่ต้องแนบภาพอะไรไป
+- ภาพ BG อยู่ในกรอบการ์ด
+- ภาพ FX เป็นเอฟเฟกต์บนพื้นดำล้วน ผมจะซ้อนด้วยโหมด screen (สีดำจะหายไป เหลือแค่ส่วนที่เรืองแสง) แล้วให้ล้นออกนอกกรอบการ์ด
+- ทะลุกรอบตามความหายาก: N ไม่ล้น, R ล้นนิดเดียว, SR ล้นพอเห็น, UR ล้นเต็มที่และขยับได้
+
+ใส่คำของแต่ละท่าแทน [STANCE]:
+- พลัง: `amber and orange, flying hot sparks and embers, cracked glowing ground energy`
+- ไฟ: `deep crimson and red, roaring flames and fire swirls`
+- เหงื่อ: `teal and aqua, steam clouds and flying water droplets, splashes`
+- เสน่ห์: `pink and violet, swirling perfume smoke, rose petals and small hearts of light`
+- ดาว: `gold and white, stars, sparkles and light rays, a starry nebula`
+
+**BG:**
+```
+An abstract painted background for a fantasy trading card, 1024x1536 portrait, no characters, no
+text, no frame, no border. Theme: [STANCE]. Darker and calmer in the centre (a character will stand
+there), richer and brighter toward the edges and corners. Painterly dark-fantasy style, rich lighting.
+```
+
+**FX:**
+```
+Glowing visual effects only, on a PURE BLACK background, 1024x1536 portrait, no characters, no text,
+no frame. Theme: [STANCE]. The effects burst outward from the centre toward all four edges and
+corners, leaving the centre mostly empty and black. Only bright, glowing elements (nothing dark or
+grey), so it can be layered with a screen blend. Painterly fantasy style.
+```
