@@ -213,3 +213,37 @@ no frame. Theme: [STANCE]. The effects burst outward from the centre toward all 
 corners, leaving the centre mostly empty and black. Only bright, glowing elements (nothing dark or
 grey), so it can be layered with a screen blend. Painterly fantasy style.
 ```
+
+---
+
+## บิ๊กเบน (คนตัดฟืน ขวาน) สไตล์ใหม่แบบเจ/หมิง (Gemini, 2026-12-09)
+
+แชตเดียวต่อเนื่องทุกขั้น ขั้น Edit แนบภาพขั้นก่อนหน้าเสมอ แผน: A ชุดเต็ม -> A1 ขาด -> A2 เกือบหมด -> B กางเกงว่ายน้ำ -> C ผู้ใช้ทำเอง
+
+**ขั้น A** แนบ 2 ภาพ: 1) docs/portrait/style_ref_jay.webp 2) web/art/pcard/ben_A.webp
+```
+This is my own original cartoon character for my game, not a real person.
+Image 1 shows a DIFFERENT man: copy ONLY his drawing style and his chunky bara body
+proportions. Do NOT copy his face, hair, bow or clothes.
+Image 2 shows WHO this is (Ben): copy his face, short messy dark hair, full dark beard and outfit.
+
+Draw ONE new full-body character card illustration of Ben:
+- Who: a 40-year-old lumberjack, the biggest man of the team: huge chunky muscular bara build,
+  very broad shoulders, a thick wide hairy chest, big round arms, a solid thick belly,
+  thick strong thighs, a big head with a friendly rounded face shape like image 1.
+- Face: his own face from image 2, drawn in image 1's style: short messy dark brown hair,
+  full thick dark beard, thick eyebrows, a warm confident grin, eyes looking at the camera.
+- Outfit: red-and-black plaid flannel shirt worn open with rolled-up sleeves, a tight olive-green
+  tank top under it stretched over his chest and belly, chest hair showing at the neckline,
+  brown leather belt with a steel buckle, faded blue jeans worn a little tight on the thighs,
+  brown leather work boots.
+- View: FRONT VIEW, chest, belly and face square to the camera.
+- Pose: ready to chop. He holds a big wood-cutting axe with both hands, lifted high over his
+  right shoulder about to swing down toward the camera, the steel axe head shining. Legs wide
+  apart in a strong stance, both boots on the same ground line. Correct hands, five fingers each.
+- Style (from image 1): clean anime cel-shaded bara card art, thick crisp dark outlines, smooth
+  cel shading, rich saturated colours, smooth skin with no grainy texture, bright even lighting.
+- Canvas: 3:4 portrait PNG, transparent background. The figure fills about 90% of the height,
+  centred, with empty margin on every side. The whole body and the WHOLE axe are inside the
+  canvas, nothing cropped. No floor, no shadow, no scenery, no text, no glow behind him.
+```
