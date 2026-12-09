@@ -1009,6 +1009,33 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes urg{to{box-shadow:0 0 0 2px #fff,0 0 46px #ff8ad8,0 0 70px #ffd88a99}}
 
 
+/* ---- step 7: rarity looks (N iron, R silver foil, SR gold holo, UR prism) + tilt on big cards ---- */
+:root{--tx:0deg;--ty:0deg}
+.cd::after{content:"";position:absolute;inset:0;border-radius:11px;pointer-events:none;opacity:0}
+.cd.r1::after,.cd.r2::after,.cd.r3::after{opacity:1;background:linear-gradient(112deg,#fff0 28%,#ffffff40 44%,#fff0 60%) calc(50% + var(--tx)*3) 0/260% 100%}
+.cd.r1 .nm{background:linear-gradient(135deg,#3a3d44,#16181c 55%,#30333a);border-color:#8a8e98}
+.cd.r2 .nm{background:linear-gradient(135deg,#4a3a18,#17110a 55%,#3d2f12);border-color:#b8923a}
+.cd.r2 .win::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ff6ad538,#ffe36a38,#6affb538,#6ad5ff38,#c46aff38) calc(50% + var(--tx)*4) 50%/220% 100%}
+.cd.r3 .frm{border-color:transparent;background:conic-gradient(#ff8ad8,#ffd88a,#6fd6ff,#b98aff,#ff8ad8) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0)}
+.cd.r3 .win::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle,#fff 0 1px,#0000 2px) 0 0/22px 26px,radial-gradient(circle,#ffe9a8 0 1px,#0000 2px) 11px 13px/22px 26px;opacity:.5}
+.cd.r3 .fig{top:-12px}
+.cd.r2 .nm b,.cd.r3 .nm b{color:#ffe6a8}
+.dkpc .cd,.dropfx>.cd,#cZoom .cd{animation:none}
+.dkpc,.dropfx>.cd,#cZoom .cd{transform-style:flat}
+.dropfx>.cd,#cZoom .cd{transform:perspective(520px) rotateX(var(--ty)) rotateY(var(--tx))}
+.dkpc{transform:perspective(520px) rotateX(var(--ty)) rotateY(var(--tx))}
+.dkpc .cd.r3 .frm,.dropfx .cd.r3 .frm,#cZoom .cd.r3 .frm{animation:prism 5s linear infinite}
+@keyframes prism{to{filter:hue-rotate(360deg)}}
+.dkpc .cd.r2 .fig,.dropfx .cd.r2 .fig,#cZoom .cd.r2 .fig,.dkpc .cd.r3 .fig,.dropfx .cd.r3 .fig,#cZoom .cd.r3 .fig{animation:figf 2.8s ease-in-out infinite alternate}
+@keyframes figf{to{transform:translateY(-3px)}}
+.dropfx.flip>.cd{animation:cflip .75s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cflip{0%{transform:perspective(520px) rotateY(180deg) scale(.6)}100%{transform:perspective(520px) rotateY(0) scale(1)}}
+.dropfx .cback{position:absolute;inset:0;z-index:9;border-radius:11px;border:3px solid #000;background:repeating-linear-gradient(45deg,#2a2320 0 6px,#3a302a 6px 12px);display:grid;place-items:center;font:400 34px var(--hd);color:#e0b64a;animation:cbk .75s steps(1) both}
+@keyframes cbk{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+.dropfx.flip::before{content:"";position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px;border-radius:50%;background:radial-gradient(#fff 0,var(--bc,#ffd88a) 30%,#0000 70%);opacity:0;animation:cburst .9s .35s ease-out}
+.dropfx.r3.flip{--bc:#b98aff}
+@keyframes cburst{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(1.8)}}
+
 /* HUD diet (user 2026-12-09: minor HUD must not be big or cover heads): the target banner is one slim line under the top bar,
    the hint strip is gone (the card preview carries the text), the enemies get the space above */
 #battle.cm .ctip{display:none!important}
@@ -1556,10 +1583,23 @@ function dropCard(u, stage) {
   const inDeck = S.deck.sup.length < SUP_MAX; if (inDeck) S.deck.sup.push(id);
   (RUN.drops = RUN.drops || []).push(id); save(); return { id, rar, inDeck };
 }
+
+/* tilt for big cards: the finger over the deck preview, else the phone's gyro, else a slow sway (sets --tx/--ty on :root) */
+const TILT = { on: false, t0: 0, gyro: false, ptr: false };
+function tiltSet(x, y) { const r = document.documentElement.style; r.setProperty('--tx', (Math.max(-1, Math.min(1, x)) * 14).toFixed(1) + 'deg'); r.setProperty('--ty', (Math.max(-1, Math.min(1, y)) * -14).toFixed(1) + 'deg'); }
+function tiltInit() {
+  if (TILT.on) return; TILT.on = true;
+  addEventListener('pointermove', e => { const h = e.target.closest && e.target.closest('.dkp'); if (!h) return; const b = h.getBoundingClientRect(); TILT.ptr = true; clearTimeout(TILT.pt); TILT.pt = setTimeout(() => TILT.ptr = false, 1500); tiltSet((e.clientX - b.left) / b.width * 2 - 1, (e.clientY - b.top) / b.height * 2 - 1); }, { passive: true });
+  addEventListener('deviceorientation', e => { if (e.gamma == null) return; TILT.gyro = true; if (!TILT.ptr) tiltSet((e.gamma || 0) / 35, ((e.beta || 0) - 45) / 35); }, { passive: true });
+  const sway = t => { if (!TILT.gyro && !TILT.ptr && !document.hidden && document.querySelector('.dkpc,.dropfx,#cZoom.on')) tiltSet(Math.sin(t / 1100) * .7, Math.cos(t / 1700) * .4); requestAnimationFrame(sway); };
+  requestAnimationFrame(sway);
+}
+function tiltAsk() { tiltInit(); try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {} }
 async function dropShow(u, d) {   // a small card pops out of the man and flies to the corner; UR holds the screen a moment
   if (!d || window.SPEED === 0 || window.AUTO || !B) return;
+  tiltInit();
   const c = supCard(d.id, 0), bt = $('#battle'), el = document.createElement('div'), z = cardFace(c, `../art/${c.art}.webp`);
-  el.className = 'dropfx r' + RAR.indexOf(c.rar); el.innerHTML = `<b>${c.rar === 'UR' ? 'การ์ด UR!' : 'ได้การ์ด!'}</b>`; el.prepend(z); bt.appendChild(el);
+  el.className = 'dropfx r' + RAR.indexOf(c.rar) + (c.rar === 'SR' || c.rar === 'UR' ? ' flip' : ''); el.innerHTML = `<b>${c.rar === 'UR' ? 'การ์ด UR!' : 'ได้การ์ด!'}</b>`; if (el.classList.contains('flip')) z.insertAdjacentHTML('beforeend', '<div class="cback">?</div>'); el.prepend(z); bt.appendChild(el);
   sfx(c.rar === 'UR' || c.rar === 'SR' ? 'crit' : 'ui'); await sleep(c.rar === 'UR' ? 1700 : 1000); el.classList.add('out'); setTimeout(() => el.remove(), 400);
 }
 function partyDeck() {
@@ -1846,6 +1886,7 @@ function openTeam() {
 }
 /* ---- deck builder (home tile เด็ค): the party's hero cards come automatically, up to SUP_MAX support cards are picked from the collection ---- */
 function openDeck(sel) {
+  tiltAsk();
   const coll = S.coll || {}, dk = (S.deck = S.deck || { sup: [] }).sup, ids = Object.keys(SUPDEF), used = id => dk.filter(x => x === id).length;
   const own = ids.filter(id => coll[id]), tot = own.reduce((n, id) => n + coll[id], 0), c0 = sel && SUPDEF[sel] ? supCard(sel, 0) : null;
   const cell = (id, mini) => { const c = supCard(id, 0); return `<div class="dkc${sel === id ? ' on' : ''}" data-id="${id}">${coll[id] > 1 ? `<i class="dkn">×${coll[id]}</i>` : ''}${used(id) ? `<i class="dkd">ในเด็ค${used(id) > 1 ? ' ×' + used(id) : ''}</i>` : ''}</div>`; };
