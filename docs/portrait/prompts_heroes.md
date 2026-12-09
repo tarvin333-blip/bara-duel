@@ -43,9 +43,13 @@ left holding the longbow upright, the RIGHT hand pulls the string back to his ri
 arrow rests on the outer side of the bow and points to the viewer's left. One arm holds the bow,
 the other hand is on the string: correct archery anatomy, five fingers on each hand. The WHOLE bow,
 both tips, is visible with empty space above and below it: the bow is shorter than his body
-height. Use a 1536x1536 square canvas, the figure fills about 80% of the height, centred.
+height.
 Legs in a natural archer stance, shoulder width, normal leg size for his build.
-[ท่อนบังคับ]
+Canvas: 1536x1536 square with a TRANSPARENT background (if not possible, pure white #FFFFFF).
+The figure fills about 80% of the height, centred. No floor, no ground shadow, no glow, no scenery,
+no text. The ENTIRE figure AND the ENTIRE bow must be fully inside the canvas with empty margin on
+every side: zoom out if needed, never crop anything. Head not too small, legs not oversized, feet
+fully visible.
 ```
 **ขั้น A1** แนบภาพ A ที่ได้
 ```
@@ -80,7 +84,10 @@ Pose: THROWING CARDS. His right arm has just whipped forward and three razor-edg
 fly from his fingers toward the viewer, glowing faintly gold, still close to his hand. His left
 hand holds a fanned spread of cards at chest height. Body three-quarter toward the viewer, weight
 on the front foot, confident sly smirk.
-[ท่อนบังคับ]
+Canvas: 1024x1536 portrait with a TRANSPARENT background (if not possible, pure white #FFFFFF).
+The figure fills about 85% of the height, centred. No floor, no ground shadow, no scenery, no text.
+The whole figure, his hands AND all flying cards must be fully inside the canvas with empty margin
+on every side: zoom out if needed, never crop anything. Feet fully visible.
 ```
 **ขั้น A1** แนบภาพ A
 ```
@@ -115,7 +122,11 @@ combat boots, black wristbands. Lion tail out the back.
 Pose: STRIKING. His right hand raises a black baton high, about to swing down; his left hand
 thrusts a bright flashlight forward, its beam aimed at the viewer. Wide stable guard stance, body
 three-quarter toward the viewer, a stern but kind growl.
-[ท่อนบังคับ]
+Canvas: 1024x1536 portrait with a TRANSPARENT background (if not possible, pure white #FFFFFF).
+The figure fills about 80% of the height, centred, with room above the raised baton. No floor, no
+ground shadow, no scenery, no text. The whole figure, the WHOLE baton, the flashlight and its beam
+(a short cone that fades out well before the edge) must be fully inside the canvas with empty
+margin on every side: zoom out if needed, never crop anything. Feet and tail fully visible.
 ```
 **ขั้น A1** แนบภาพ A
 ```
