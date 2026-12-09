@@ -1056,6 +1056,19 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #bTiles .cd.hc .nm,.dkc .cd .nm{min-height:0;height:30px;padding:5px 4px 0;background:linear-gradient(#0c090800,#0c0908e6 45%);border:0;box-shadow:none;left:3px;right:3px;bottom:3px;border-radius:0 0 9px 9px}
 #bTiles .cd.hc .nm b,.dkc .cd .nm b{text-align:center;font-size:15px}
 
+/* name bar on top, effect box at the bottom only when there is an effect (user 2026-12-09) */
+.cd .nm,#bTiles .cd.hc .nm,.dkc .cd .nm{top:3px;bottom:auto;left:3px;right:3px;height:auto;min-height:0;padding:5px 34px 6px;border:0;border-radius:9px 9px 0 0;background:linear-gradient(#0c0908f0,#0c0908c0 65%,#0c090800);box-shadow:none;text-align:center}
+.cd .nm b{font-size:14px;line-height:1.15;text-align:center}
+.cd .nm .who{position:static;display:block;font:10px/1.2 var(--bd);color:#d8c9ad;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .tx{position:absolute;left:5px;right:5px;bottom:5px;padding:6px 8px;border-radius:7px;background:#0c0908d0;border:1px solid #ffffff26;box-shadow:0 -6px 14px #0c090888;font:11px/1.3 var(--bd);color:#eadfca;text-shadow:0 1px 2px #000;max-height:64px;overflow:hidden}
+.cd.r2 .tx{border-color:#e0b64a66} .cd.r3 .tx{border-color:#b98aff77}
+.cd .gem,.cd .stn{z-index:3}
+#bTiles .cd.hc .tx,.dkc .cd .tx,#bTiles .cd.hc .nm .who,.dkc .cd .nm .who{display:none}
+#bTiles .cd.hc .nm,.dkc .cd .nm{padding:6px 32px 10px}
+#bTiles .cd.hc .nm b,.dkc .cd .nm b{font-size:16px}
+.dkc .cd .nm b{font-size:21px}
+.dks .cd .nm b{font-size:24px}
+
 /* HUD diet (user 2026-12-09: minor HUD must not be big or cover heads): the target banner is one slim line under the top bar,
    the hint strip is gone (the card preview carries the text), the enemies get the space above */
 #battle.cm .ctip{display:none!important}
@@ -6453,7 +6466,8 @@ function cardFace(c, src) {
   const el = document.createElement('div'), ri = RAR.indexOf(c.rar || 'N');
   el.className = 'cd r' + ri + ' st-' + (c.stance || 'p'); el.dataset.cid = c.cid;
   const hero = c.hid ? (BYID[c.hid] || {}).name || c.hid : (c.sup ? 'การ์ดเสริม' : '');
-  el.innerHTML = `<div class="win"></div><div class="fig"><img alt="" src="${src}"></div><div class="frm"></div><div class="gem">${c.cost}</div><div class="stn">${STANCE[c.stance]}</div><div class="who">${hero}</div><div class="nm"><b>${c.n}</b><i>${c.sk && c.sk.d ? c.sk.d : ''}</i></div>`;
+  const fx = c.sk ? (c.sk.d || (c.sup ? supDesc(c.sk) : '')) : '';   // the bottom box only shows when the card has an effect to explain
+  el.innerHTML = `<div class="win"></div><div class="fig"><img alt="" src="${src}"></div><div class="frm"></div><div class="gem">${c.cost}</div><div class="stn">${STANCE[c.stance]}</div><div class="nm"><b>${c.n}</b><span class="who">${hero}</span></div>${fx ? `<div class="tx">${fx}</div>` : ''}`;
   return el;
 }
 /* chest, belly and hips of the figure as fractions of the figure box; the three knocks follow each other down the body */
