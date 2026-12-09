@@ -966,6 +966,30 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle .cbar .sp.pulse{animation:sppl .5s ease-out}
 @keyframes sppl{0%{transform:scale(1)}30%{transform:scale(1.35);box-shadow:0 0 18px #ffd88a}100%{transform:scale(1)}}
 
+
+/* deck builder + drop pop */
+.dkb{gap:6px}
+.dkrow{display:flex;gap:6px;flex-wrap:wrap}
+.dkslots{justify-content:center;margin:2px 0 4px}
+.dkc{position:relative;flex:none;width:calc(150px*var(--hs,.5));height:calc(226px*var(--hs,.5));cursor:pointer}
+.dkc .cd{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--hs,.5));pointer-events:none}
+.dkc .cd .nm i,.dkc .cd .who{display:none}.dkc .cd .nm{height:34px;padding-top:6px}.dkc .cd .nm b{font-size:16px;text-align:center}.dkc .cd .fig{bottom:42px}
+.dkc.on{outline:2px solid #ffd88a;outline-offset:2px;border-radius:6px}
+.dkn,.dkd{position:absolute;z-index:3;font:700 10px/1 var(--bd);font-style:normal;padding:2px 4px;border-radius:3px;background:#000c;color:#fff}.dkn{right:2px;top:2px}.dkd{left:2px;bottom:2px;color:#9fe0a8}
+.dke,.dkq{flex:none;width:calc(150px*.46);height:calc(226px*.46);display:grid;place-items:center;border:1px dashed var(--line2);border-radius:6px;color:var(--dim);font-size:11px}
+.dkq{width:calc(150px*.5);height:calc(226px*.5);font:400 28px var(--hd);background:#0006}
+.dkh{margin:6px 2px 0;font-size:11px;color:var(--dim)}
+.dkgrid{display:grid;grid-template-columns:repeat(auto-fill,calc(150px*.5));gap:6px;justify-content:center}
+.dkp{display:flex;gap:10px;align-items:flex-start;padding:6px;background:#0007;border-left:2px solid var(--blood2)}
+.dkpc{position:relative;flex:none;width:calc(150px*.66);height:calc(226px*.66)}
+.dkpc .cd{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(.66)}
+.dkpt{display:flex;flex-direction:column;gap:4px;min-width:0}.dkpt b{font:400 16px var(--hd);color:var(--bone)}.dkpt p{margin:0;font-size:12px;color:var(--ink)}
+.sm-drops{margin:4px 0;font-size:12px}.sm-drops .dkrow{margin-top:4px}
+.dropfx{position:absolute;left:50%;top:34%;z-index:60;transform:translate(-50%,-50%) scale(1.15);pointer-events:none;animation:dropin .5s cubic-bezier(.2,1.4,.4,1)}
+.dropfx>b{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);white-space:nowrap;font:400 22px var(--hd);color:#ffd88a;text-shadow:0 0 12px #ff9a2a,0 2px 0 #000}
+.dropfx.out{transition:.38s;opacity:0;transform:translate(-50%,-50%) scale(.3) translateY(260px)}
+@keyframes dropin{from{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-12deg)}}
+
 /* counter window */
 .ctrwin{position:absolute;left:8px;right:8px;bottom:392px;z-index:55;padding:8px 10px;background:linear-gradient(#1a0505f2,#0a0202f2);border:1px solid var(--blood2);box-shadow:0 0 22px #d42a2a88;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .ctrwin .ct{font-size:12.5px;line-height:1.4;color:var(--bone)}
@@ -1475,6 +1499,23 @@ function supCard(id, n) {
   return { cid: `sup:${id}:${n || 0}`, type: 'sup', hu: null, sup: id, n: nm, ic: 'rip', sk, cost, stance, counter: sk.counter, rar, art: `ecard/${en}_${st}` };
 }
 const SUP_MAX = 6; // support cards allowed in a deck
+/* drops: when a painted warden leaves a stage (a layer torn, or HP wearing the torn picture down) that stage's card may drop;
+   N 35% R 25% SR 15% UR 10% (the bare card, when he falls bare); bosses double. Goes straight into the collection and, while the deck has room, into the deck */
+const DROP_P = { N: .35, R: .25, SR: .15, UR: .1 };
+function dropCard(u, stage) {
+  if (!RUN || !isPE(u) || u.spar) return null; const id = `${u.id}_${stage}`, rar = SUPSTAGE[stage]; if (!SUPDEF[id] || RUN.spar) return null;
+  const seen = (u._dropped = u._dropped || {}); if (seen[stage]) return null; seen[stage] = 1;
+  if (Math.random() >= DROP_P[rar] * (u.boss ? 2 : 1)) return null;
+  S.coll = S.coll || {}; S.coll[id] = (S.coll[id] || 0) + 1; S.deck = S.deck || { sup: [] };
+  const inDeck = S.deck.sup.length < SUP_MAX; if (inDeck) S.deck.sup.push(id);
+  (RUN.drops = RUN.drops || []).push(id); save(); return { id, rar, inDeck };
+}
+async function dropShow(u, d) {   // a small card pops out of the man and flies to the corner; UR holds the screen a moment
+  if (!d || window.SPEED === 0 || window.AUTO || !B) return;
+  const c = supCard(d.id, 0), bt = $('#battle'), el = document.createElement('div'), z = cardFace(c, `../art/${c.art}.webp`);
+  el.className = 'dropfx r' + RAR.indexOf(c.rar); el.innerHTML = `<b>${c.rar === 'UR' ? 'การ์ด UR!' : 'ได้การ์ด!'}</b>`; el.prepend(z); bt.appendChild(el);
+  sfx(c.rar === 'UR' || c.rar === 'SR' ? 'crit' : 'ui'); await sleep(c.rar === 'UR' ? 1700 : 1000); el.classList.add('out'); setTimeout(() => el.remove(), 400);
+}
 function partyDeck() {
   const heroes = (RUN && RUN.party ? RUN.party.map(u => S.roster.find(h => h.uid === u)).filter(Boolean) : S.roster.slice(0, 3));
   const deck = []; heroes.forEach(h => deck.push(...heroCards(h)));
@@ -1715,12 +1756,13 @@ const BLD = [
   { id: 'bTailor', hint: 'ห้องของลุงต้นยังลงกลอนอยู่', ic: 'needle', n: 'ร้านตัดเสื้อ', d: 'ซ่อมเสื้อผ้า · ผ้าเหนียว', req: 1 },
   { id: 'bGym', hint: 'ลานหลังค่ายรกร้าง ไม่มีใครใช้', ic: 'gym', n: 'ยิม', d: 'อัปเกรดพลังโจมตี', req: 2 },
   { id: 'bGate', hint: 'ประตูหินเงียบสนิท ยังไม่ตื่น', ic: 'door', n: 'ประตูมิติ', d: 'สุ่มของถาวร ติดตัวทุกรัน', req: 2 },
+  { id: 'bDeck', ic: 'frame', n: 'เด็ค', d: 'การ์ดที่สะสม · จัดเด็ค' },
   { id: 'bBonds', hint: 'ยังไม่มีใครเปิดใจ...', ic: 'heart', n: 'ความสัมพันธ์', d: 'ความสนิท · คู่หู', req: 3 },
   { id: 'bGallery', hint: 'ห้องเก็บของปิดตาย', ic: 'frame', n: 'ห้องภาพ', d: 'ภาพและฉากที่ปลดล็อก', req: 3 },
   { id: 'bHelp', ic: 'book', n: 'วิธีเล่น', d: 'กฎของหอ' },
   { id: 'bMenu', ic: 'menu', n: 'เมนู', d: 'สุสาน · เต็มจอ · ลบเซฟ' },
 ];
-const HM_GRP = { bShop: 'R', bGate: 'R', bGallery: 'R', bOnsen: 'R', bTeam: 'B', bBonds: 'B', bGym: 'B', bTailor: 'B', bEmbark: 'C' }, HM_ORD = ['bTeam', 'bBonds', 'bGym', 'bTailor'];
+const HM_GRP = { bShop: 'R', bDeck: 'R', bGate: 'R', bGallery: 'R', bOnsen: 'R', bTeam: 'B', bBonds: 'B', bGym: 'B', bTailor: 'B', bEmbark: 'C' }, HM_ORD = ['bTeam', 'bBonds', 'bGym', 'bTailor', 'bShop', 'bDeck', 'bOnsen', 'bGate', 'bGallery'];
 BLD.filter(b => HM_GRP[b.id]).sort((a, b) => HM_ORD.indexOf(a.id) - HM_ORD.indexOf(b.id)).forEach(b => $('#tBld' + HM_GRP[b.id]).insertAdjacentHTML('beforeend', `<button class="btn ${b.go ? 'go' : 'tile'}" id="${b.id}"><i class="medal">${I(b.ic)}</i><div><b>${b.n}</b><span>${b.d}</span></div></button>`));
 $('#bQuest .medal').innerHTML = I('ask');
 $('#tTools').innerHTML = BLD.filter(b => ['bHelp', 'bMenu'].includes(b.id)).map(b => `<button class="btn t-tool" id="${b.id}" title="${b.n}">${I(b.ic)}<em>${b.n}</em><span hidden></span></button>`).join('');
@@ -1756,6 +1798,27 @@ function openTeam() {
   modal(`<h3>ทีมในค่าย <span class="dim" style="font-size:12px">(${S.roster.length}/${ROSTER_MAX}) · แตะเพื่อดูรายละเอียด</span></h3><div class="body"><div class="rgrid" id="tRoster">${S.roster.map(h => heroCard(h)).join('') || '<p class="dim">ไม่มีใครเหลือในค่าย... รับคนใหม่ที่ประตูมิติ</p>'}</div></div><div class="row"><button class="btn" data-close>ปิด</button></div>`,
     b => b.querySelectorAll('.hcard').forEach(el => el.onclick = () => heroSheet(S.roster.find(h => h.uid === el.dataset.u))));
 }
+/* ---- deck builder (home tile เด็ค): the party's hero cards come automatically, up to SUP_MAX support cards are picked from the collection ---- */
+function openDeck(sel) {
+  const coll = S.coll || {}, dk = (S.deck = S.deck || { sup: [] }).sup, ids = Object.keys(SUPDEF), used = id => dk.filter(x => x === id).length;
+  const own = ids.filter(id => coll[id]), tot = own.reduce((n, id) => n + coll[id], 0), c0 = sel && SUPDEF[sel] ? supCard(sel, 0) : null;
+  const cell = (id, mini) => { const c = supCard(id, 0); return `<div class="dkc${sel === id ? ' on' : ''}" data-id="${id}">${coll[id] > 1 ? `<i class="dkn">×${coll[id]}</i>` : ''}${used(id) ? `<i class="dkd">ในเด็ค${used(id) > 1 ? ' ×' + used(id) : ''}</i>` : ''}</div>`; };
+  const slots = Array.from({ length: SUP_MAX }, (_, i) => dk[i] ? `<div class="dkc dks" data-slot="${i}" data-id="${dk[i]}"></div>` : `<div class="dke">ว่าง</div>`).join('');
+  const prev = c0 ? `<div class="dkp"><div class="dkpc" data-id="${sel}"></div><div class="dkpt"><b>${c0.n}</b><span class="dim">${RAR_N[c0.rar]} · ${STN[c0.stance]} · ${c0.cost} SP</span><p>${c0.sk.d || supDesc(c0.sk)}</p>${used(sel) < coll[sel] && dk.length < SUP_MAX ? `<button class="btn hi" id="dkAdd">ใส่เด็ค</button>` : used(sel) ? `<button class="btn" id="dkDel">เอาออกจากเด็ค</button>` : `<span class="dim">เด็คเต็ม · แตะใบในเด็คเพื่อเอาออกก่อน</span>`}</div></div>` : '<p class="dim" style="margin:6px 2px">แตะการ์ดเพื่อดู · การ์ดฮีโร่ของทีมที่ออกสำรวจเข้าเด็คเองทุกครั้ง</p>';
+  modal(`<h3>เด็ค <span class="dim" style="font-size:12px">การ์ดเสริมในเด็ค ${dk.length}/${SUP_MAX} · สะสมแล้ว ${own.length}/${ids.length} แบบ (${tot} ใบ)</span></h3><div class="body dkb">
+    <div class="dkrow dkslots">${slots}</div>${prev}
+    <div class="dkh">คลังการ์ด · ผู้คุมที่ถูกแก้ผ้าอาจทำการ์ดตกจากท่านั้น</div>
+    <div class="dkgrid">${ids.map(id => coll[id] ? cell(id) : `<div class="dkq">?</div>`).join('')}</div></div><div class="row"><button class="btn" data-close>ปิด</button></div>`,
+    b => {
+      b.querySelectorAll('.dkc,.dkpc').forEach(w => { const id = w.dataset.id, c = supCard(id, 0); if (!c) return; w.style.setProperty('--hs', w.classList.contains('dkpc') ? .66 : w.classList.contains('dks') ? .46 : .5); w.insertBefore(cardFace(c, `../art/${c.art}.webp`), w.firstChild); });
+      b.querySelectorAll('.dkgrid .dkc').forEach(w => w.onclick = () => { sfx('ui'); openDeck(w.dataset.id); });
+      b.querySelectorAll('.dks').forEach(w => w.onclick = () => { sfx('ui'); dk.splice(+w.dataset.slot, 1); save(); openDeck(sel); });
+      const add = b.querySelector('#dkAdd'); if (add) add.onclick = () => { dk.push(sel); save(); sfx('ui'); openDeck(sel); };
+      const del = b.querySelector('#dkDel'); if (del) del.onclick = () => { dk.splice(dk.lastIndexOf(sel), 1); save(); sfx('ui'); openDeck(sel); };
+    });
+}
+const RAR_N = { N: 'ธรรมดา', R: 'หายาก', SR: 'หายากมาก', UR: 'สุดยอด' };
+function supDesc(sk) { const t = []; if (sk.dmg) t.push(`ดาเมจ ×${sk.dmg}`); if (sk.stun) t.push('มึน'); if (sk.tear) t.push('ฉีกผ้า'); if (sk.bleed) t.push('เลือดออก'); if (sk.heal) t.push('ฮีล'); if (sk.guard) t.push('ป้องกัน'); if (sk.mark) t.push('หมายหัว'); if (sk.aoe) t.push('ทั้งแถว'); if (sk.spGain) t.push(`SP +${sk.spGain}`); return t.join(' · '); }
 function pickHome() {
   const hs = S.roster.filter(h => HOME[h.id]);
   modal(`<h3>ใครอยู่หน้าบ้าน</h3><div class="body"><div class="hm-pick">${hs.map(h => `<button class="btn" data-u="${h.uid}"><i class="por" style="${portrait(h.id, h.cloth, h.clothMax, 56)}"></i><b>${h.name}</b><span>${'♥'.repeat(Math.min(5, Math.ceil((h.love || 0) / 2)))}</span></button>`).join('')}</div></div><div class="row"><button class="btn" data-close>ปิด</button></div>`,
@@ -1929,7 +1992,7 @@ function openQuests() {
     }));
 }
 $('#bQuest').onclick = openQuests;
-$('#bTeam').onclick = openTeam; $('#hmChip').onclick = pickHome;
+$('#bTeam').onclick = openTeam; $('#bDeck').onclick = openDeck; $('#hmChip').onclick = pickHome;
 const cardK = id => { const f = FOOT[id] || [4, 176]; return clamp(166 / (f[1] - f[0]), 1, 1.28).toFixed(3); };   // small-canvas sprites (Dave) are enlarged so every card figure is about the same height
 function heroCard(h, extra = '') {
   const busy = h.busy === S.week; seeSpr(h.id, sprKey(h.cloth, h.clothMax));
@@ -3234,11 +3297,13 @@ function runSummary(R) {
       <div class="rsl-h"><h2>${R.wipe ? 'ล้มทั้งทีม' : R.success ? 'ชนะ!' : 'ถอยกลับ'}</h2><span>${R.title} · ${R.area}</span></div>
       <div class="rsl-p"><div class="sm-gold"><b>${gold(R.total)}</b> <span class="dim">เก็บได้ ${R.gold}${R.bonus ? ` · โบนัส ${R.bonus}` : ''}${R.mult > 1 ? ` · ระยะกลาง ×${R.mult}` : ''} · XP +${R.xp} ทุกคน</span></div>
         <div class="sm-grid">${R.ps.map(card).join('')}</div>
+        ${R.cards && R.cards.length ? `<div class="sm-drops"><b>ได้การ์ดใหม่ ${R.cards.length} ใบ</b><div class="dkrow">${R.cards.map(id => { const c = supCard(id, 0); return `<div class="dkc" style="--hs:.4" data-id="${id}"></div>`; }).join('')}</div></div>` : ''}
         ${R.lost.length ? `<div class="sm-lost">${R.lost.map(n => `✝ ${n} <span class="dim">ล้มลง · พักหนึ่งสัปดาห์</span>`).join('<br>')}</div>` : ''}
         <button class="btn hi" id="smOk">กลับค่าย</button></div>`;
     $('#app').appendChild(ov);
     const go = () => { ov.classList.add('out'); setTimeout(() => { ov.remove(); res(); }, 260); };
     ov.querySelector('#smOk').onclick = go;
+    ov.querySelectorAll('.dkc').forEach(w => { const c = supCard(w.dataset.id, 0); w.appendChild(cardFace(c, `../art/${c.art}.webp`)); });
     requestAnimationFrame(() => ov.classList.add('on'));
     sfx(R.wipe ? 'dread' : 'coin');
   });
@@ -3264,7 +3329,7 @@ function endRun(success, wipe) {
   });
   const lost = RUN.lost.map(n => `<span class="red-t">✝ ${n}</span>`).join('<br>');
   const sum = { title: wipe ? 'ทีมถูกหอกลืนทั้งหมด' : success ? 'ภารกิจสำเร็จ' : 'ถอยกลับค่าย', area: area.n, gold: RUN.gold, bonus, mult: success ? mult : 1, total,
-    xp: Math.round(RUN.xp + (success ? 2 : 0)), st: RUN.st || {}, ps: ps.map(h => ({ h, up: ups.includes(h) })), lost: RUN.lost.slice(), wipe, success };
+    cards: (RUN.drops || []).slice(), xp: Math.round(RUN.xp + (success ? 2 : 0)), st: RUN.st || {}, ps: ps.map(h => ({ h, up: ups.includes(h) })), lost: RUN.lost.slice(), wipe, success };
   S.week++; S.prog = (S.prog || 0) + 1; S.pendingStory = true; rollRecruits(); RUN = null;
   if (!S.roster.some(h => h.busy !== S.week)) S.roster.forEach(h => { if (h.busy === S.week) { h.busy = 0; h.down = 0; } });   // never leave the camp with no one fit to go
   save();
@@ -3962,7 +4027,8 @@ function buildBattleDOM() {
   B.focusH = alive('h')[0]; renderUnits(); log('<span class="o">ศัตรูโผล่ออกมาจากความมืด...</span>'); drawSkills();
 }
 function setSprite(u) {
-  if (isPE(u)) { const k = ecKey(u); if (u._key === k) return; u._key = k; const el = unitEl(u), im = el && el.querySelector('img.pe'); if (im) im.src = ecSrc(u.id, k); return; }
+  if (isPE(u)) { const k = ecKey(u); if (u._key === k) return; const old = u._key; u._key = k; const el = unitEl(u), im = el && el.querySelector('img.pe'); if (im) im.src = ecSrc(u.id, k);
+    if (old && B && !B.over) { const d = dropCard(u, old); if (d) dropShow(u, d); } return; }
   let key = u.dd && u.cloth <= 0 && !u.dead && CAST[u.id] && CAST[u.id].down ? 'D' : sprKey(u.cloth, u.clothMax);
   if (key === 'A1' && u.side === 'h' && PCARD[u.id] === 4 && u.hp < u.hpMax * .5) key = 'S3';   // a four-stage painted card: the torn outfit falls further apart below half HP
   if (u._key === key) return; u._key = key;
@@ -5120,6 +5186,7 @@ function dealRaw(t, dmg, bleedTick) {
     t.hp -= dmg;
     if (t.story && t.hp < 1) t.hp = 1;          // can't be killed — only woken
     if (t.hp <= 0) {
+      if (isPE(t) && !t.corpse && !t.cloth) { const d = dropCard(t, 'C'); if (d) dropShow(t, d); }
       const el = unitEl(t); if (t.corpse) ghostDust(t); else blood(t, 20, true); if (!t.corpse) { sfx('death'); sfxSprite('death', t, { at: 'feet', fitH: .9 }); }
       if (t.corpse || t.boss) { t.hp = 0; t.dead = true; el.classList.add(t.corpse ? 'dust' : 'dying'); setTimeout(() => el.classList.add('gone'), 700); if (t.corpse) floater(t, 'วิญญาณสลาย', '#dfe8f5', 's'); }
       else { // the body stays in the line and blocks the rank until it is smashed
