@@ -1139,7 +1139,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 /* ---- per-skill paintings show the whole composition (user 2026-12-09: the half-body crop cut off the briefs he painted) ---- */
 .cd.sa .fig,#bTiles .cd.hc.sa .fig,.dkc .cd.sa .fig{top:3px;left:3px;right:3px;bottom:3px}
 .cd.sa .fig img,#bTiles .cd.hc.sa .fig img,.dkc .cd.sa .fig img{height:100%;object-fit:cover;object-position:50% 0}
-#bTiles .cd.hc.sa .fig img{height:122%}
+/* at rest: half-body like the other N/R cards (all rarities); played: .open zooms out to the whole painting */
+.cd.sa .fig img,#bTiles .cd.hc.sa .fig img,.dkc .cd.sa .fig img{height:165%;object-position:50% 2%;transition:height .32s cubic-bezier(.2,.8,.3,1)}
+.cd.sa.open .fig img{height:100%}
 
 /* name + effect in one glass box at the very bottom, no tall fade: keeps the crotch/briefs of the painting clear (user 2026-12-09) */
 .cd .bot{left:5px;right:5px;bottom:5px;padding:4px 6px 5px;border-radius:7px;background:#0c0908c4;border:1px solid #ffffff22;box-shadow:0 -4px 10px #0c090855}
@@ -4768,7 +4770,12 @@ const cardArt = c => c.type !== 'sup' && c.sk && (SKART[c.hid] || {})[c.sk.n] ? 
 /* a dragged card let go over its target: it lifts a little, then falls with weight, slams flat (squash, dust ring, shake, thud)
    and the figure inside bounces from the impact; it lands where the finger let it go */
 function tearSwap(g) {   // a pair card lands and its painting strips in steps: intact -> torn (flash) -> briefs (second flash 0.55 s later), the figures bouncing all along
-  const im = g.querySelector('.fig img'); if (!im || !g.dataset.pair) return Promise.resolve();
+  const im = g.querySelector('.fig img');
+  if (im && g.classList.contains('sa')) {   // a skill painting rests as a half-body crop; when the card lands it opens to the whole picture (user 2026-12-09)
+    g.classList.add('open'); const f = document.createElement('i'); f.className = 'tearflash'; g.appendChild(f); setTimeout(() => f.remove(), 450);
+    return new Promise(res => setTimeout(res, 340));
+  }
+  if (!im || !g.dataset.pair) return Promise.resolve();
   const step = suf => new Promise(res => { const src = im.src.replace(/(_torn|_briefs)?\.webp(\?.*)?$/, suf + '.webp'), n = new Image(); n.onload = n.onerror = () => { im.src = src; const f = document.createElement('i'); f.className = 'tearflash'; g.appendChild(f); setTimeout(() => f.remove(), 450); sfx('crit'); (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { const sb = g.querySelector('.fig')._sb; if (sb) sb.rebase(); res(); }); }; n.src = src; });
   return step('_torn').then(() => { setTimeout(() => { if (g.isConnected) { step('_briefs'); } }, 550); });
 }
