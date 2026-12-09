@@ -37,10 +37,14 @@ broad shoulders, defined chest, slim waist, strong thighs). Outfit: sleeveless m
 tunic with a ragged hem, brown leather belt, a leather strap across the chest to a quiver of
 white-feathered arrows on his back, leather bracers on both forearms, brown leather knee boots
 with folded cuffs.
-Pose: SHOOTING. He draws a longbow at full draw: left arm stretched out holding the bow, an arrow
-nocked, right hand pulling the string back to his cheek, eyes focused down the arrow. Body turned
-three-quarter toward the viewer, aiming diagonally toward the viewer's left, legs in a stable wide
-archer stance, focused fierce expression.
+Pose: SHOOTING, seen from his side-front. He stands side-on to the viewer's left with his chest
+turned three-quarter toward the viewer, at full draw: his LEFT arm points straight to the viewer's
+left holding the longbow upright, the RIGHT hand pulls the string back to his right cheek, the
+arrow rests on the outer side of the bow and points to the viewer's left. One arm holds the bow,
+the other hand is on the string: correct archery anatomy, five fingers on each hand. The WHOLE bow,
+both tips, is visible with empty space above and below it: the bow is shorter than his body
+height. Use a 1536x1536 square canvas, the figure fills about 80% of the height, centred.
+Legs in a natural archer stance, shoulder width, normal leg size for his build.
 [ท่อนบังคับ]
 ```
 **ขั้น A1** แนบภาพ A ที่ได้
