@@ -1,6 +1,6 @@
 # Cut card art off a plain/painted background but keep effects (flying cards, swirls, steam).
 # Usage: python3 tools/skill_fxcut.py <name>...  reads <name>_rgb.png (832x1248) and <name>_cut.png (rembg isnet-anime), writes <name>_fx.png
-import sys, numpy as np
+import os, sys, numpy as np
 from PIL import Image, ImageFilter
 from rembg import remove, new_session
 from scipy import ndimage as nd
@@ -14,9 +14,11 @@ for n in sys.argv[1:]:
     fill = np.where(w[..., None] > 0, a, num / np.maximum(den, 1e-3))
     sm = Image.fromarray(np.clip(fill, 0, 255).astype('uint8')).resize((208, 312), Image.BILINEAR)
     bgs = np.stack([nd.median_filter(np.array(sm)[..., c], size=21) for c in range(3)], -1).astype('uint8')
+    if os.environ.get('GREYBG'):   # background is a neutral grey: big glows must not tint the estimate
+        bgs = np.stack([nd.median_filter(np.array(sm).mean(2), size=int(os.environ.get('GREYBG')))] * 3, -1).astype('uint8')
     bg = np.array(Image.fromarray(bgs).resize(im.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(6))).astype(float)
     d = np.abs(a - bg).max(2)
-    fx = np.clip((d - 20) / 44, 0, 1)
+    T = float(os.environ.get('FXT', 20)); fx = np.clip((d - T) / 44, 0, 1)
     fx = np.array(Image.fromarray((fx * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.8))) / 255.
     # grey background trapped inside the figure mask (gaps between legs and chair)
     sat = a.max(2) - a.min(2)
