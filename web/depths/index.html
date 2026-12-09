@@ -1117,6 +1117,10 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle .cbar .chn{color:#ffd88a;font-family:var(--hd);font-size:14px;text-shadow:0 0 8px #ff9a2acc}
 .tearflash{position:absolute;inset:-14px;z-index:9;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#fff 0,#fffd 35%,#fff0 75%);animation:tfl .45s ease-out forwards}
 @keyframes tfl{from{opacity:1}to{opacity:0}}
+/* ---- N/R cards: half-body portrait under the name bar (user 2026-12-09: the name covered the head; SR/UR keep the over-frame figure) ---- */
+.cd.r0 .fig,.cd.r1 .fig,#bTiles .cd.hc.r0 .fig,#bTiles .cd.hc.r1 .fig,.dkc .cd.r0 .fig,.dkc .cd.r1 .fig{top:36px}
+.cd.r0 .fig img,.cd.r1 .fig img,#bTiles .cd.hc.r0 .fig img,#bTiles .cd.hc.r1 .fig img,.dkc .cd.r0 .fig img,.dkc .cd.r1 .fig img{height:175%;object-fit:cover;object-position:50% 3%}
+.cd.r0 .fig img[src$=".png"],.cd.r1 .fig img[src$=".png"]{height:100%;object-fit:contain;object-position:50% 80%}
 </style>
 </head>
 <body>
