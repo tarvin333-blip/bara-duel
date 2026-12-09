@@ -866,22 +866,6 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 @keyframes spin{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 
 /* hand of real cards (step 3) */
-#battle.cm .skp{height:92px}
-#battle.cm .tiles{height:92px;align-items:flex-end;gap:3px;overflow:visible}
-#battle.cm .bmore{bottom:362px}
-#bTiles .cd.hc{flex:1 1 0;width:auto;min-width:0;max-width:58px;height:88px;border-radius:6px;cursor:pointer;transition:transform .16s,filter .16s}
-#bTiles .cd.hc .win{left:3px;right:3px;top:15px;bottom:21px;border-radius:4px}
-#bTiles .cd.hc .fig{left:3px;right:3px;top:3px;bottom:19px}
-#bTiles .cd.hc .frm{border-width:2px;border-radius:6px}
-#bTiles .cd.hc .nm{left:3px;right:3px;bottom:3px;height:19px;padding:2px 2px 0;border-radius:4px}
-#bTiles .cd.hc .nm b{font-size:8.5px;text-align:center}
-#bTiles .cd.hc .nm i,#bTiles .cd.hc .who{display:none}
-#bTiles .cd.hc .gem{left:2px;top:2px;width:15px;height:15px;font-size:10px;line-height:11px;border-width:1.5px}
-#bTiles .cd.hc .stn{right:2px;top:2px;width:15px;height:15px;font-size:9px;line-height:11px;border-width:1.5px}
-#bTiles .cd.hc.on{transform:translateY(-14px) scale(1.12);z-index:3;filter:drop-shadow(0 0 7px #ff5a4acc)}
-#bTiles .cd.hc.off{filter:grayscale(.85) brightness(.5)}
-#bTiles .cd.hc .why{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 10px/1 var(--bd);color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
-#bTiles .cd.hc img[src$=".png"]{image-rendering:pixelated}
 
 /* hand review (Opus): info strip at the top (the order strip means nothing in card mode), centred hand, upper-body crop, enemies kept clear of the hand, short screens */
 #battle .ctip{display:none}
@@ -891,23 +875,50 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle.cm .ctip b{font-family:var(--hd);font-weight:400;color:var(--bone);font-size:13px;margin-right:6px}
 #battle.cm .tban{top:96px}
 #battle.cm .skinfo{display:none}
-#battle.cm .tiles{justify-content:center}
-#battle.cm .side.e{bottom:396px}
+#battle.cm .side.e{bottom:430px}
 #battle.cm .cbar{background:linear-gradient(90deg,#000c,#0006 60%,#000c);padding:0 2px}
-#bTiles .cd.hc .fig{overflow:hidden;border-radius:4px 4px 0 0}
-#bTiles .cd.hc .fig img{height:168%;object-fit:cover;object-position:50% 0}
 @media (max-height:760px){
   #battle.cm .side.h{height:168px}
   #battle.cm .u.h{height:152px}
   #battle.cm .u.h.act{height:168px}
-  #battle.cm .skp{bottom:200px;height:80px}
-  #battle.cm .tiles{height:80px}
-  #bTiles .cd.hc{height:76px}
-  #battle.cm .side.e{bottom:326px;top:150px}
-  #battle.cm .tban{top:92px}
+  #battle.cm .side.e{bottom:336px;top:150px}
+  #battle.cm{--hs:.46;--zs:.56}
+  #battle.cm #cZoom{bottom:336px}
+  #battle.cm .skp{bottom:192px}
   #battle.cm .bmore{bottom:330px}
+  #battle.cm .tban{top:92px}
   .ctrwin{bottom:322px}
 }
+
+
+/* hand like Marvel Snap: big cards that overlap, a lifted card, a full-size preview, drag onto a target (feedback batch F1-F2) */
+#battle.cm{--hs:.58}
+#battle.cm .skp{bottom:250px;height:calc(226px*var(--hs));overflow:visible}
+#battle.cm .tiles{height:calc(226px*var(--hs));display:flex;justify-content:center;align-items:flex-end;gap:0;overflow:visible;padding:0}
+#battle.cm .cbar{margin-bottom:8px}
+#battle.cm .bmore{bottom:420px}
+#bTiles .hw{position:relative;flex:none;width:calc(150px*var(--hs));height:calc(226px*var(--hs));margin-left:var(--ov,0px);transition:transform .18s cubic-bezier(.3,.8,.3,1);touch-action:none}
+#bTiles .hw.on{transform:translateY(-26px);z-index:20}
+#bTiles .hw.drag{transition:none;z-index:40;pointer-events:none}
+#bTiles .hw.back{transition:transform .24s cubic-bezier(.3,.8,.3,1)}
+#bTiles .cd.hc{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--hs));cursor:pointer;touch-action:none}
+#bTiles .hw.drag .cd.hc{transform:scale(calc(var(--hs)*1.25));transform-origin:50% 60%;filter:drop-shadow(0 0 14px #ff5a4acc)}
+#bTiles .cd.hc .nm i,#bTiles .cd.hc .who{display:none}
+#bTiles .cd.hc .nm{height:34px;padding-top:6px}
+#bTiles .cd.hc .nm b{font-size:16px;text-align:center}
+#bTiles .cd.hc .fig{overflow:hidden;border-radius:6px 6px 0 0;bottom:42px}
+#bTiles .cd.hc .fig img{height:150%;object-fit:cover;object-position:50% 0}
+#bTiles .hw.on .cd.hc{filter:drop-shadow(0 0 10px #ff5a4acc)}
+#bTiles .cd.hc.off{filter:grayscale(.85) brightness(.5)}
+#bTiles .cd.hc img[src$=".png"]{image-rendering:pixelated}
+#bTiles .cd.hc .why{position:absolute;left:0;right:0;top:38%;text-align:center;font:700 22px/1 var(--bd);color:#fff;text-shadow:0 0 5px #000,0 0 5px #000;pointer-events:none}
+#bTiles .cd.hc .gem{width:30px;height:30px;font-size:18px;line-height:26px}
+#bTiles .cd.hc .stn{width:30px;height:30px;font-size:17px;line-height:26px}
+#cZoom{position:absolute;left:10px;bottom:430px;z-index:30;pointer-events:none;transform-origin:0 100%;transform:scale(var(--zs,.82));display:none}
+#cZoom.on{display:block;animation:zin .16s ease-out}
+@keyframes zin{from{opacity:0;transform:scale(.6) translateY(30px)}to{opacity:1;transform:scale(var(--zs,.82))}}
+#battle.cm.dragging .u.dragover{filter:brightness(1.35) drop-shadow(0 0 12px #ff5a4a)}
+#battle.cm.dragging #cZoom{display:none}
 
 /* counter window */
 .ctrwin{position:absolute;left:8px;right:8px;bottom:392px;z-index:55;padding:8px 10px;background:linear-gradient(#1a0505f2,#0a0202f2);border:1px solid var(--blood2);box-shadow:0 0 22px #d42a2a88;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
@@ -917,7 +928,6 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .ctrwin .btn{min-height:36px;padding:0 10px;font-size:12px;display:flex;flex-direction:column;justify-content:center;line-height:1.1}
 .ctrwin .btn small{font-size:9px;color:var(--dim)}
 
-#bTiles .cd.hc .gem.dc{background:radial-gradient(circle at 35% 30%,#9affb8,#1d8a48);border-color:#06301a}
 #battle .cbar .chn{color:#ffd88a;font-family:var(--hd);font-size:14px;text-shadow:0 0 8px #ff9a2acc}
 </style>
 </head>
@@ -976,7 +986,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
     </div>
     <div class="hud">
       <div class="frame hp-panel" id="hPanel"></div>
-      <div class="ctip" id="cInfo"></div><div class="frame skp"><div class="cbar" id="cBar" style="display:none"></div><div class="tiles" id="bTiles"></div><div class="skinfo" id="skinfo"></div></div>
+      <div class="ctip" id="cInfo"></div><div id="cZoom"></div><div class="frame skp"><div class="cbar" id="cBar" style="display:none"></div><div class="tiles" id="bTiles"></div><div class="skinfo" id="skinfo"></div></div>
       <div class="frame logp"><div class="lg" id="blog"></div></div>
       <div class="bmore" id="bMore"><button class="btn" data-x="move"></button><button class="btn" data-x="pass"></button><button class="btn" id="bItem"></button><button class="btn" id="bFlee"></button></div>
     </div>
@@ -4445,18 +4455,58 @@ function selectCard(c) {
   if (!PI || !PI.cards || cardWhy(c)) return;
   const sk = { ...c.sk, cd: 0 }, auto = sk.tgt === 'self' || sk.tgt === 'allies' || sk.aoe;
   if (auto && PI.card === c) return commit(validTargets(cardActor(c), sk)[0]);   // second tap confirms
+  if (PI.card === c) { PI.card = null; PI.skill = null; PI.u = null; B.active = null; sfx('ui'); drawHand(); renderUnits(); return; }   // tapping the lifted card puts it back
   sfx('ui'); PI.card = c; PI.u = cardActor(c); PI.skill = sk; B.active = PI.u; drawHand(); renderUnits();
   if (auto) { tipLater('confirm'); flushTips(); }
+}
+/* tap = lift + preview (tap again plays a self/team card), drag = carry the card onto a target and let go */
+function bindCardDrag(w, el, c) {
+  let d = null;
+  const unitAt = (x, y) => { for (const e of document.elementsFromPoint(x, y)) { const u = e.closest && e.closest('#battle .u'); if (u) return B.units.find(q => 'U' + q.uid === u.id); } return null; };
+  const isAuto = sk => sk.tgt === 'self' || sk.tgt === 'allies' || sk.aoe;
+  el.addEventListener('pointerdown', ev => { if (!PI || !PI.cards || cardWhy(c) || ev.button) return; d = { x: ev.clientX, y: ev.clientY, drag: false, id: ev.pointerId }; });
+  el.addEventListener('pointermove', ev => {
+    if (!d) return; const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+    if (!d.drag) {
+      if (Math.hypot(dx, dy) < 10) return;
+      d.drag = true; try { el.setPointerCapture(d.id); } catch (e) {}
+      const sk = { ...c.sk, cd: 0 }; sfx('ui'); PI.card = c; PI.u = cardActor(c); PI.skill = sk; B.active = PI.u;
+      w.classList.add('drag'); $('#battle').classList.add('dragging'); $('#cZoom').classList.remove('on'); renderUnits(); markTargets();
+    }
+    w.style.transform = `translate(${dx}px,${dy}px)`;
+    const sk = PI.skill, ts = validTargets(PI.u, sk), hov = unitAt(ev.clientX, ev.clientY);
+    document.querySelectorAll('#battle .u.dragover').forEach(e => e.classList.remove('dragover'));
+    if (hov && ts.includes(hov) && !isAuto(sk)) unitEl(hov).classList.add('dragover');
+  });
+  const end = async ev => {
+    if (!d) return; const dd = d; d = null; try { el.releasePointerCapture(dd.id); } catch (e) {}
+    document.querySelectorAll('#battle .u.dragover').forEach(e => e.classList.remove('dragover'));
+    if (!dd.drag) { if (ev.type === 'pointerup') selectCard(c); return; }
+    $('#battle').classList.remove('dragging');
+    const sk = PI && PI.skill; let t = null;
+    if (ev.type === 'pointerup' && sk) {
+      const ts = validTargets(PI.u, sk), hov = unitAt(ev.clientX, ev.clientY), top = $('#bTiles').getBoundingClientRect().top - 24;
+      if (isAuto(sk)) { if (ev.clientY < top) t = ts[0]; } else if (hov && ts.includes(hov)) t = hov;
+    }
+    if (t) { w.style.visibility = 'hidden'; return commit(t); }   // the dragged card is read for its place when it flies, then the hand is rebuilt
+    w.classList.remove('drag'); w.classList.add('back'); w.style.transform = '';   // dropped on nothing: spring back
+    PI.card = null; PI.skill = null; PI.u = null; B.active = null; setTimeout(() => { if (PI && PI.cards) { drawHand(); renderUnits(); } }, 240);
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 function drawHand() {
   const cs = B.cs, live = !!(PI && PI.cards && !B.over), sel = PI && PI.card;
   const tl = $('#bTiles'); tl.innerHTML = '';
+  const hsv = parseFloat(getComputedStyle($('#battle')).getPropertyValue('--hs')) || .58, cw = 150 * hsv, n = cs.hand.length, avail = tl.clientWidth || 374;
+  tl.style.setProperty('--ov', (n > 1 ? Math.min(6, (avail - n * cw) / (n - 1)) : 0) + 'px');
   cs.hand.forEach((c, i) => {
-    const ok = live && !cardWhy(c), el = cardFace(c, cardArt(c)); el.classList.add('hc'); if (sel === c) el.classList.add('on'); if (!ok) el.classList.add('off');
-    const w = live ? cardWhy(c) : ''; if (w && w !== 'SP') el.insertAdjacentHTML('beforeend', `<span class="why">${w}</span>`);
+    const ok = live && !cardWhy(c), el = cardFace(c, cardArt(c)), w = document.createElement('div'); w.className = 'hw'; el.classList.add('hc'); if (sel === c) { el.classList.add('on'); w.classList.add('on'); } if (!ok) el.classList.add('off');
+    const wy = live ? cardWhy(c) : ''; if (wy && wy !== 'SP') el.insertAdjacentHTML('beforeend', `<span class="why">${wy}</span>`);
     const nc = live ? costNow(c) : c.cost; if (nc !== c.cost) { const g = el.querySelector('.gem'); g.textContent = nc; g.classList.add('dc'); }
-    el.onclick = () => selectCard(c); tl.appendChild(el);
+    w.appendChild(el); bindCardDrag(w, el, c); tl.appendChild(w);
   });
+  const zm = $('#cZoom'); zm.innerHTML = ''; zm.classList.toggle('on', !!sel);
+  if (sel) { const z = cardFace(sel, cardArt(sel)); zm.appendChild(z); const nc = costNow(sel); if (nc !== sel.cost) z.querySelector('.gem').textContent = nc; }
   if (!cs.hand.length) tl.innerHTML = '<div class="dim" style="padding:8px">ไม่มีการ์ดในมือ</div>';
   const bar = $('#cBar'); bar.style.display = B.over ? 'none' : '';
   bar.innerHTML = `<span class="sp">SP <b>${cs.sp}</b>/${SP_MAX}</span><span class="dim">${cs.chain >= 2 ? `<b class="chn">CHAIN ${cs.chain}</b> ` : ''}${cs.last && live ? `ต่อ: คนอื่น+ไม่ใช่ ${STANCE[cs.last.stance]}` : `รอบ ${B.round} · กอง ${cs.pile.length}`}</span><button class="btn" id="cMore">⋯</button><button class="btn hi" id="cEnd">จบเทิร์น</button>`;
