@@ -1008,6 +1008,33 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .dropfx.r3 .cd{box-shadow:0 0 0 2px #fff,0 0 36px #b98aff,0 0 60px #6fd6ff88;animation:urg 1.2s ease-in-out infinite alternate}
 @keyframes urg{to{box-shadow:0 0 0 2px #fff,0 0 46px #ff8ad8,0 0 70px #ffd88a99}}
 
+
+/* HUD diet (user 2026-12-09: minor HUD must not be big or cover heads): the target banner is one slim line under the top bar,
+   the hint strip is gone (the card preview carries the text), the enemies get the space above */
+#battle.cm .ctip{display:none!important}
+#battle.cm .tban{top:44px;left:10px;right:10px;width:auto;transform:none;display:flex;align-items:center;gap:8px;padding:3px 10px 3px 6px;min-height:0;opacity:.92}
+#battle.cm .tban .r1{flex:1;min-width:0;align-items:center;gap:5px}
+#battle.cm .tban h3{font-size:13px}
+#battle.cm .tban .rk{font-size:9px;line-height:13px}
+#battle.cm .tban .hpn{font-size:11px;margin-left:auto}
+#battle.cm .tban .hp{flex:none;width:64px;height:5px;margin:0}
+#battle.cm .tban .r2{margin:0;min-height:0;gap:4px}
+#battle.cm .tban .r2>span:first-child{display:none}
+#battle.cm .tban .pips i{width:8px;height:5px}
+#battle.cm .tban .tags .tag{font-size:9px;line-height:12px}
+#battle.cm .side.e{top:78px}
+#battle.cm{--enW:var(--enWc)}
+#battle.cm #comboN{top:12%}#battle.cm #comboN b{font-size:22px}#battle.cm #comboN span{font-size:11px}
+@media (max-height:760px){   /* short phones: declared last so it wins over the card-mode blocks above */
+  #battle.cm{--hs:.5;--zs:.56}
+  #battle.cm .skp{bottom:186px}
+  #battle.cm .side.e{top:74px;bottom:338px}
+  #battle.cm #cZoom{bottom:338px}
+  #battle.cm .bmore{bottom:340px}
+  #battle.cm .tban{top:42px}
+  .ctrwin{bottom:340px}
+}
+
 /* counter window */
 .ctrwin{position:absolute;left:8px;right:8px;bottom:392px;z-index:55;padding:8px 10px;background:linear-gradient(#1a0505f2,#0a0202f2);border:1px solid var(--blood2);box-shadow:0 0 22px #d42a2a88;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .ctrwin .ct{font-size:12.5px;line-height:1.4;color:var(--bone)}
@@ -1232,6 +1259,7 @@ function fit() {
   const st = app.style;
   st.setProperty('--W', cw + 'px'); st.setProperty('--H', ch + 'px'); st.setProperty('--hud', '0px');
   st.setProperty('--uw', Math.floor(cw * .26) + 'px'); st.setProperty('--enW', enW + 'px'); st.setProperty('--ringH', ringH + 'px');
+  { const zc = Math.max(150, ch - (ch < 760 ? 74 + 338 : 78 + 430) - 30); st.setProperty('--enWc', Math.floor(Math.min(cw * .62, zc * 128 / 180 * .95)) + 'px'); }   // card mode: the enemy zone runs from under the slim banner to the SP bar
 }
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); fit();
 function goFull() { try { const d = document.documentElement; if (!d.requestFullscreen || document.fullscreenElement) return; d.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait')).catch(() => {}).finally(() => setTimeout(fit, 300)); } catch (e) {} }
