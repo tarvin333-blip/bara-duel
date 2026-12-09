@@ -923,6 +923,49 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #battle.cm.dragging .u.dragover{filter:brightness(1.35) drop-shadow(0 0 12px #ff5a4a)}
 #battle.cm.dragging #cZoom{display:none}
 
+
+/* stance colours on cards and in battle (F4-F5); a painted backdrop can drop in later through --stimg (web/art/cardbg/<stance>.webp) */
+.cd{--s1:#8a8a8e;--s2:#1b1512}
+.cd.st-p{--s1:#e08a2e;--s2:#2a1205}
+.cd.st-f{--s1:#ef3b2c;--s2:#2c0507}
+.cd.st-w{--s1:#36b8dc;--s2:#03202c}
+.cd.st-c{--s1:#e45dc0;--s2:#26082a}
+.cd.st-a{--s1:#f2cc4e;--s2:#2a1f05}
+.cd[class*=st-]{background:linear-gradient(color-mix(in srgb,var(--s2) 70%,#15110f),#120e0c)}
+.cd[class*=st-] .win{background:var(--stimg,none) center/cover,var(--stpat,none),radial-gradient(ellipse at 50% 36%,color-mix(in srgb,var(--s1) 62%,#000),var(--s2) 80%)}
+.cd.st-p .win{--stpat:repeating-linear-gradient(135deg,#ffd9a010 0 5px,transparent 5px 13px)}
+.cd.st-f .win{--stpat:radial-gradient(ellipse 85% 50% at 50% 108%,#ffb347aa,transparent 72%)}
+.cd.st-w .win{--stpat:radial-gradient(circle at 22% 28%,#c8f6ff66 0 2px,transparent 3px),radial-gradient(circle at 74% 64%,#c8f6ff55 0 3px,transparent 4px),radial-gradient(circle at 48% 86%,#c8f6ff44 0 2px,transparent 3px)}
+.cd.st-c .win{--stpat:radial-gradient(circle at 26% 30%,#ffc6ef55,transparent 14%),radial-gradient(circle at 78% 22%,#ffc6ef40,transparent 11%),radial-gradient(circle at 66% 74%,#ffc6ef33,transparent 16%)}
+.cd.st-a .win{--stpat:repeating-conic-gradient(from 0deg at 50% 40%,#fff3c41c 0 8deg,transparent 8deg 22deg)}
+.cd[class*=st-] .stn{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--s1) 70%,#fff),var(--s1) 55%,var(--s2));border-color:#000;box-shadow:0 0 8px var(--s1)}
+.cd[class*=st-] .nm{border-top:2px solid var(--s1)}
+#bTiles .cd.hc .stn{width:34px;height:34px;font-size:19px;line-height:30px;left:3px;right:auto;top:38px}
+#battle .cbar span.dim{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bTiles .cd.hc.ext .stn{animation:extp .7s ease-in-out infinite alternate}
+@keyframes extp{from{box-shadow:0 0 6px var(--s1)}to{box-shadow:0 0 0 3px #fff,0 0 22px 6px var(--s1)}}
+#bTiles .cd.hc .xch{position:absolute;left:8px;right:8px;top:78px;padding:3px 0;text-align:center;font:700 15px/1.1 var(--bd);color:#fff;background:linear-gradient(90deg,transparent,var(--s1) 20%,var(--s1) 80%,transparent);text-shadow:0 1px 2px #000;pointer-events:none}
+#battle .cbar .chp{display:inline-flex;gap:2px;margin-right:6px;vertical-align:middle}
+#battle .cbar .chp i{font-style:normal;width:18px;height:18px;border-radius:50%;font-size:11px;line-height:18px;text-align:center;background:radial-gradient(circle at 35% 30%,#fff8,var(--sc) 50%,#000a);box-shadow:0 0 6px var(--sc)}
+.stb{position:absolute;z-index:46;width:0;height:0;pointer-events:none}
+.stb s{position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:5px solid var(--sc);box-shadow:0 0 24px var(--sc),inset 0 0 20px var(--sc);animation:stbr .7s ease-out forwards}
+.stb s+s{animation-delay:.12s;border-width:3px}
+.stb i{position:absolute;left:-40px;top:-40px;width:80px;height:80px;font-style:normal;font-size:54px;line-height:80px;text-align:center;filter:drop-shadow(0 0 10px var(--sc));animation:stbi .85s ease-out forwards}
+.stb b{position:absolute;left:-80px;width:160px;top:42px;text-align:center;font:400 20px var(--hd);color:#fff;text-shadow:0 0 10px var(--sc),0 2px 0 #000;animation:stbi .85s ease-out forwards}
+@keyframes stbr{from{transform:scale(.2);opacity:1}to{transform:scale(1.9);opacity:0}}
+@keyframes stbi{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.25);opacity:1}70%{opacity:1}100%{transform:scale(1) translateY(-26px);opacity:0}}
+.chfl{position:absolute;inset:0;z-index:45;pointer-events:none;mix-blend-mode:screen;animation:chfl .7s ease-out forwards}
+@keyframes chfl{from{opacity:.9}to{opacity:0}}
+/* SP roll: the 3D d6 each round, then the gain flies into the SP counter (F6) */
+.d20.d6r{cursor:pointer}
+.d20.d6r .d20-t b{display:block;font:400 30px var(--hd);color:#fff3df;letter-spacing:.06em}
+.d20.d6r .d20-r{bottom:auto;top:60%;transition:.2s}
+.d20.d6r .d20-r b{font-size:64px}
+.d20.d6r .d20-r em{color:#ffd88a;font-size:30px}
+.spfly{position:absolute;z-index:61;pointer-events:none;font:400 30px var(--hd);color:#ffd88a;text-shadow:0 0 12px #ff9a2a,0 2px 0 #000;white-space:nowrap}
+#battle .cbar .sp.pulse{animation:sppl .5s ease-out}
+@keyframes sppl{0%{transform:scale(1)}30%{transform:scale(1.35);box-shadow:0 0 18px #ffd88a}100%{transform:scale(1)}}
+
 /* counter window */
 .ctrwin{position:absolute;left:8px;right:8px;bottom:392px;z-index:55;padding:8px 10px;background:linear-gradient(#1a0505f2,#0a0202f2);border:1px solid var(--blood2);box-shadow:0 0 22px #d42a2a88;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .ctrwin .ct{font-size:12.5px;line-height:1.4;color:var(--bone)}
@@ -1366,6 +1409,8 @@ function kit(h) {
    Hero cards come from kit(h) (so gym tiers and paths apply), support cards from enemy stage drops.
    stance: p=💪 พลัง, f=🔥 ร้อน, w=💦 อึด, c=❤️ เสน่ห์, a=⭐ any. Resolving a card is still useSkill(u, sk, t). */
 const STANCE = { p: '💪', f: '🔥', w: '💦', c: '❤️', a: '⭐' };
+const STN = { p: 'พลัง', f: 'ไฟ', w: 'เหงื่อ', c: 'เสน่ห์', a: 'ดาว' };
+const STC = { p: '#e08a2e', f: '#ef3b2c', w: '#36b8dc', c: '#e45dc0', a: '#f2cc4e' };   // stance colours: card background, burst, chain pips
 const RAR = ['N', 'R', 'SR', 'UR'];
 const CCOUNTER = { // one class counter per tribe: played in the enemy phase (step 4 gives them their effects through `ctr`)
   bear:  { n: 'รับแทน',  ic: 'shield', use: [1, 2, 3], tgt: 'ally', guard: 1, ctr: 'take',   d: 'รับการโจมตีที่เพื่อนกำลังโดนแทน' },
@@ -4349,9 +4394,64 @@ function pruneCards() {   // a fallen hero's cards leave the hand and the piles 
   const gone = c => c.hu && (B.units.find(x => x.uid === c.hu) || { dead: true }).dead;
   ['hand', 'pile', 'disc'].forEach(k => { B.cs[k] = B.cs[k].filter(c => !gone(c)); });
 }
+/* the SP die: the same red resin and gold numbers as the d20, as a cube; shows the round, lands, shows the gain, closes by itself (tap skips) */
+const D6N = [3, 4, 1, 6, 2, 5];   // BoxGeometry faces +x -x +y -y +z -z (opposite faces add to 7)
+function makeD6(r) {
+  const g = new THREE.Group(), box = new THREE.BoxGeometry(r * 1.6, r * 1.6, r * 1.6);
+  const m = new THREE.Mesh(box, D6N.map(n => new THREE.MeshStandardMaterial({ map: faceTex(n), roughness: .28, metalness: .15 }))); m.castShadow = true; g.add(m);
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineBasicMaterial({ color: 0xe8c27a }))); return g;
+}
+async function rollD6_3d(n, round) {
+  if (!(await Promise.race([loadThree(), sleep(1500).then(() => false)]))) return null;
+  return new Promise(res => {
+    const app = $('#app'), W = app.clientWidth, H = app.clientHeight, ov = document.createElement('div'); ov.className = 'd20 d6r';
+    ov.innerHTML = `<div class="d20-t"><b>รอบ ${round}</b>ทอยเต๋าเติม SP</div><div class="d20-r"></div>`;
+    let rd; try { rd = diceRD(); } catch (e) { return res(null); }
+    rd.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rd.setSize(W, H); rd.clear(); Object.assign(rd.domElement.style, { position: 'absolute', inset: 0 }); ov.prepend(rd.domElement); app.appendChild(ov);
+    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, W / H, .1, 100); cam.position.set(0, 9, 9.5); cam.lookAt(0, 0, .4); diceLights(sc);
+    { const need = 2.1 / (Math.tan(16 * Math.PI / 180) * Math.min(1, W / H)), d0 = cam.position.distanceTo(new THREE.Vector3(0, 0, .4));
+      if (need > d0) { cam.position.sub(new THREE.Vector3(0, 0, .4)).multiplyScalar(need / d0).add(new THREE.Vector3(0, 0, .4)); cam.lookAt(0, 0, .4); } }
+    const R = .8, g = makeD6(R); sc.add(g);
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), NRM = [V(1, 0, 0), V(-1, 0, 0), V(0, 1, 0), V(0, -1, 0), V(0, 0, 1), V(0, 0, -1)], TOP = [V(0, 1, 0), V(0, 1, 0), V(0, 0, -1), V(0, 0, 1), V(0, 1, 0), V(0, 1, 0)];
+    const fi = D6N.indexOf(n), toCam = cam.position.clone().sub(V(0, R, .9)).normalize(), q0 = new THREE.Quaternion().setFromUnitVectors(NRM[fi], toCam);
+    const up = V(0, 1, 0).applyQuaternion(cam.quaternion), proj = v => v.clone().sub(toCam.clone().multiplyScalar(v.dot(toCam))).normalize();
+    const tv = proj(TOP[fi].clone().applyQuaternion(q0)), uv = proj(up), ang = Math.atan2(new THREE.Vector3().crossVectors(tv, uv).dot(toCam), tv.dot(uv)) + (Math.random() - .5) * .3;
+    const qf = q0.premultiply(new THREE.Quaternion().setFromAxisAngle(toCam, ang)), ax = V(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize();
+    const spin = 8 + Math.random() * 3, sx = -6.5 - Math.random(), sz = 1.5 - Math.random() * 3, T = 1300, t0 = performance.now(), bB = [0, 0];
+    let lastR = 0, raf, done = false, landed = false;
+    const end = () => { if (done) return; done = true; cancelAnimationFrame(raf); sc.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); }); rd.domElement.remove(); ov.remove(); res(n); };
+    const frame = now => {
+      const t = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - t, 3);
+      if (t < .45 && now - lastR > 120) { lastR = now; diceSnd('rattle'); }
+      [.42, .78].forEach((b, i) => { if (!bB[i] && t >= b) { bB[i] = 1; diceSnd(i ? 'settle' : 'clack'); } });
+      const hop = t < .42 ? Math.abs(Math.sin(t / .42 * Math.PI)) * (1 - t / .42) * 3 + (1 - t / .42) * 1.2 : t < .78 ? Math.abs(Math.sin((t - .42) / .36 * Math.PI)) * .5 : 0;
+      g.position.set(sx * (1 - e), R + hop, .9 + sz * (1 - e)); g.quaternion.copy(qf).premultiply(new THREE.Quaternion().setFromAxisAngle(ax, spin * (1 - e) * Math.PI));
+      rd.render(sc, cam);
+      if (t < 1) raf = requestAnimationFrame(frame); else land();
+    };
+    const land = () => {
+      if (landed) return; landed = true;
+      const glow = new THREE.PointLight(0xf2d48a, 1.1, 6); glow.position.copy(g.position).add(V(0, 2.4, 1.6)); sc.add(glow); rd.render(sc, cam); diceSnd('pass');
+      const rr = ov.querySelector('.d20-r'); rr.innerHTML = `<b>${n}</b><span>+ 2</span><em>= +${n + 2} SP</em>`; rr.classList.add('on');
+      setTimeout(end, 1000);
+    };
+    ov.onclick = () => { if (!landed) { cancelAnimationFrame(raf); g.position.set(0, R, .9); g.quaternion.copy(qf); land(); } else end(); };
+    diceSnd('rattle'); raf = requestAnimationFrame(frame);
+  });
+}
+/* the gain flies from the middle of the screen into the SP counter, which counts up */
+async function spFly(from, to) {
+  drawHand(); const gb = $('#cBar .sp b'); if (window.SPEED === 0 || window.AUTO || !gb || to <= from) return;
+  gb.textContent = from; const bt = $('#battle'), br = bt.getBoundingClientRect(), r = gb.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'spfly'; f.textContent = `+${to - from} SP`; f.style.left = (br.width / 2 - 50) + 'px'; f.style.top = (br.height * .45) + 'px'; bt.appendChild(f);
+  await f.animate([{ transform: 'scale(1.3)', opacity: 1 }, { transform: `translate(${r.left - br.left - br.width / 2 + 40}px,${r.top - br.top - br.height * .45 - 8}px) scale(.55)`, opacity: .9 }], { duration: 480, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }).finished.catch(() => {});
+  f.remove(); const sp = gb.parentElement; sp.classList.remove('pulse'); void sp.offsetWidth; sp.classList.add('pulse');
+  for (let v = from + 1; v <= to; v++) { gb.textContent = v; sfx('ui'); await sleep(70); }
+}
 async function rollSP() {
   const d = R(1, 6);
   if (window.SPEED === 0 || window.AUTO) return d;
+  const r3 = await rollD6_3d(d, B.round); if (r3 != null) return d;
   const el = document.createElement('div'); el.className = 'spRoll'; el.innerHTML = `<i>${d}</i><span>+2 = ${d + 2} SP</span>`; $('#battle').appendChild(el);
   await sleep(1100); el.remove(); return d;
 }
@@ -4433,10 +4533,11 @@ async function playCard(c, t) {
   const cs = B.cs, u = cardActor(c); if (!u) return;
   const hel = document.querySelector(`#bTiles [data-cid="${c.cid}"]`), hb = hel && hel.getBoundingClientRect(), fly = hb && window.SPEED !== 0 && !window.AUTO;
   const n = chainNext(c), cost = costNow(c), prev = cs.last;
-  cs.sp -= cost; cs.hand.splice(cs.hand.indexOf(c), 1); cs.disc.push(c); cs.chain = n; cs.last = { stance: c.stance, hu: u.uid }; B.chainMax = Math.max(B.chainMax || 0, n);
+  cs.sp -= cost; cs.hand.splice(cs.hand.indexOf(c), 1); cs.disc.push(c); cs.chain = n; cs.last = { stance: c.stance, hu: u.uid }; (cs.hist = n === 1 ? [] : cs.hist || []).push(c.stance); B.chainMax = Math.max(B.chainMax || 0, n);
   B.active = u; B.focusH = u; B.front = t && t.side === 'e' ? t.uid : B.front; renderUnits(); drawHand();
   log(`<span class="o">การ์ด</span> ${c.n} (${cost} SP)${n >= 2 ? ` <span class="o">CHAIN ${n}</span>` : ''}`);
   if (fly) await Promise.race([flyCard(c, hb), sleep(1000)]);
+  if (!(window.SPEED === 0 || window.AUTO)) { stanceBurst(t && !t.dead ? t : u, c.stance, n); if (n >= 3) chainFlash(cs.hist); }
   const quick = window.SPEED === 0 || window.AUTO;
   if (n === 3) { alive('h').forEach(h => { h.fx.push({ k: 'buff', dmg: .2, t: 1, pump: 1 }); floater(h, 'PUMP', '#ffd88a', 's'); }); log('<span class="o">PUMP!</span> ทั้งทีมแรง +20% ถึงจบรอบ'); if (!quick) await banner('PUMP!'); }
   let duo = null;   // a DUO pair playing back to back: the second card hits 25% harder
@@ -4476,6 +4577,17 @@ function selectCard(c) {
   if (PI.card === c) { PI.card = null; PI.skill = null; PI.u = null; B.active = null; sfx('ui'); drawHand(); renderUnits(); return; }   // tapping the lifted card puts it back
   sfx('ui'); PI.card = c; PI.u = cardActor(c); PI.skill = sk; B.active = PI.u; drawHand(); renderUnits();
   if (auto) { tipLater('confirm'); flushTips(); }
+}
+/* a played card bursts in its stance colour on the target; chain 3+ washes the screen with the chain's colours */
+function stanceBurst(u, st, n) {
+  const el = unitEl(u), bt = $('#battle'); if (!el) return;
+  const r = (el.querySelector('.body') || el).getBoundingClientRect(), br = bt.getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'stb'; d.style.cssText = `left:${r.left + r.width / 2 - br.left}px;top:${r.top + r.height * (u.side === 'e' ? .42 : .4) - br.top}px;--sc:${STC[st]}`;
+  d.innerHTML = `<s></s><s></s><i>${STANCE[st]}</i>${n >= 2 ? `<b>CHAIN ${n}</b>` : ''}`; bt.appendChild(d); setTimeout(() => d.remove(), 900);
+}
+function chainFlash(hist) {
+  const cs = hist.slice(-3).map(k => STC[k]), d = document.createElement('div'); d.className = 'chfl';
+  d.style.background = `linear-gradient(115deg,${cs.map((c, i) => `${c}66 ${i / Math.max(1, cs.length - 1) * 100}%`).join(',')})`; $('#battle').appendChild(d); setTimeout(() => d.remove(), 700);
 }
 /* tap = lift + preview (tap again plays a self/team card), drag = carry the card onto a target and let go */
 function bindCardDrag(w, el, c) {
@@ -4521,13 +4633,16 @@ function drawHand() {
     const ok = live && !cardWhy(c), el = cardFace(c, cardArt(c)), w = document.createElement('div'); w.className = 'hw'; el.classList.add('hc'); if (sel === c) { el.classList.add('on'); w.classList.add('on'); } if (!ok) el.classList.add('off');
     const wy = live ? cardWhy(c) : ''; if (wy && wy !== 'SP') el.insertAdjacentHTML('beforeend', `<span class="why">${wy}</span>`);
     const nc = live ? costNow(c) : c.cost; if (nc !== c.cost) { const g = el.querySelector('.gem'); g.textContent = nc; g.classList.add('dc'); }
+    if (ok && cs.chain >= 1 && chainNext(c) > cs.chain) { el.classList.add('ext'); el.insertAdjacentHTML('beforeend', `<span class="xch">ต่อ CHAIN ${chainNext(c)}</span>`); }
     w.appendChild(el); bindCardDrag(w, el, c); tl.appendChild(w);
   });
   const zm = $('#cZoom'); zm.innerHTML = ''; zm.classList.toggle('on', !!sel);
   if (sel) { const z = cardFace(sel, cardArt(sel)); zm.appendChild(z); const nc = costNow(sel); if (nc !== sel.cost) z.querySelector('.gem').textContent = nc; }
   if (!cs.hand.length) tl.innerHTML = '<div class="dim" style="padding:8px">ไม่มีการ์ดในมือ</div>';
   const bar = $('#cBar'); bar.style.display = B.over ? 'none' : '';
-  bar.innerHTML = `<span class="sp">SP <b>${cs.sp}</b>/${SP_MAX}</span><span class="dim">${cs.chain >= 2 ? `<b class="chn">CHAIN ${cs.chain}</b> ` : ''}${cs.last && live ? `ต่อ: คนอื่น+ไม่ใช่ ${STANCE[cs.last.stance]}` : `รอบ ${B.round} · กอง ${cs.pile.length}`}</span><button class="btn" id="cMore">⋯</button><button class="btn hi" id="cEnd">จบเทิร์น</button>`;
+  const hist = (cs.hist || []).slice(-4), lastU = cs.last && B.units.find(q => q.uid === cs.last.hu);
+  const hint = cs.last && live ? `ต่อ ${Object.keys(STANCE).filter(k => k !== cs.last.stance && k !== 'a').map(k => STANCE[k]).join('')} · ไม่ใช่${lastU ? lastU.name : ''}` : `รอบ ${B.round} · กอง ${cs.pile.length}`;
+  bar.innerHTML = `<span class="sp">SP <b>${cs.sp}</b>/${SP_MAX}</span><span class="dim">${hist.length ? `<span class="chp">${hist.map(k => `<i style="--sc:${STC[k]}">${STANCE[k]}</i>`).join('')}</span>` : ''}${cs.chain >= 2 ? `<b class="chn">CHAIN ${cs.chain}</b> ` : ''}${hint}</span><button class="btn" id="cMore">⋯</button><button class="btn hi" id="cEnd">จบเทิร์น</button>`;
   $('#cEnd').disabled = !live; $('#cMore').disabled = !live;
   $('#cEnd').onclick = endCards; $('#cMore').onclick = () => $('#bMore').classList.toggle('on');
   const mv = $('#bMore [data-x=move]'), ps = $('#bMore [data-x=pass]'); mv.innerHTML = `${I('move')} สลับแถว`; ps.innerHTML = `${I('pass')} จบเทิร์น`; mv.disabled = !live || cs.sp < 1; ps.disabled = !live;
@@ -4542,10 +4657,10 @@ function drawHand() {
 async function cardLoop() {
   B.cardMode = true; B.cs = mkCardState(partyDeck()); $('#battle').classList.add('cm');
   while (!B.over) {
-    B.round++; B.units.forEach(u => { u.stunR = false; }); B.cs.chain = 0; B.cs.last = null;
+    B.round++; B.units.forEach(u => { u.stunR = false; }); B.cs.chain = 0; B.cs.last = null; B.cs.hist = [];
     for (const u of alive('h')) { await heroRoundStart(u); if (checkEnd()) return; }
     pruneCards();
-    const die = await rollSP(); B.cs.sp = Math.min(SP_MAX, B.cs.sp + die + 2); log(`<span class="o">ทอยได้ ${die}</span> +2 = SP ${B.cs.sp}`);
+    drawHand(); const sp0 = B.cs.sp, die = await rollSP(); B.cs.sp = Math.min(SP_MAX, B.cs.sp + die + 2); await spFly(sp0, B.cs.sp); log(`<span class="o">ทอยได้ ${die}</span> +2 = SP ${B.cs.sp}`);
     if (B.cs.hand.length >= HAND_MAX) { const bad = B.cs.hand.filter(c => { const w = cardWhy(c); return w && w !== 'SP'; }), dead = bad.find(c => !c.sk.ctr) || bad[0]; if (dead) { B.cs.hand.splice(B.cs.hand.indexOf(dead), 1); B.cs.disc.push(dead); log(`<span class="dim">มือเต็ม ทิ้ง ${dead.n} ที่ใช้ไม่ได้</span>`); } }   // a hand clogged with cards nobody can play loses one per round
     const dr = drawCards(B.cs, B.round === 1 ? 5 : 3); if (dr.burnt.length) log(`<span class="dim">มือเต็ม ทิ้ง ${dr.burnt.length} ใบ</span>`);
     planIntents(); renderUnits(); showIntents();
@@ -6162,7 +6277,7 @@ $('#bNew').onclick = async () => {
 /* ---- card face and the play bounce: the figure on the card squashes and jiggles when the card lands ---- */
 function cardFace(c, src) {
   const el = document.createElement('div'), ri = RAR.indexOf(c.rar || 'N');
-  el.className = 'cd r' + ri; el.dataset.cid = c.cid;
+  el.className = 'cd r' + ri + ' st-' + (c.stance || 'p'); el.dataset.cid = c.cid;
   const hero = c.hid ? (BYID[c.hid] || {}).name || c.hid : (c.sup ? 'การ์ดเสริม' : '');
   el.innerHTML = `<div class="win"></div><div class="fig"><img alt="" src="${src}"></div><div class="frm"></div><div class="gem">${c.cost}</div><div class="stn">${STANCE[c.stance]}</div><div class="who">${hero}</div><div class="nm"><b>${c.n}</b><i>${c.sk && c.sk.d ? c.sk.d : ''}</i></div>`;
   return el;
