@@ -79,42 +79,69 @@ the quiver strap, bracers and boots. Natural body hair stays.
 
 ---
 
-## เฮียหมิง (นักพนัน ปาไพ่)
+## เฮียหมิง (นักพนัน ปาไพ่) สไตล์ใหม่แบบเจ (Gemini, 2026-12-09)
 
-**ขั้น A** แนบ 2 ภาพ: ภาพที่ 1 style_ref, ภาพที่ 2 https://tarvin333-blip.github.io/bara-duel/web/art/paint/ming_1.webp
-```
-Image 1 shows two OTHER characters: copy ONLY their drawing style (clean anime cel-shaded bara
-card art: crisp dark outlines, smooth soft-gradient shading, clean saturated colours, smooth skin
-with no grainy texture, no speckles, no painterly noise, bright even lighting). Do NOT copy their
-faces, hair, bodies or clothes.
-Image 2 shows WHO he is: keep his exact face, slicked-back black hair, thick black moustache,
-gold chain, outfit and build.
+ใช้ Gemini แชตเดียวต่อเนื่องทุกขั้น ทุกขั้นที่เป็น "Edit" ต้องแนบภาพของขั้นก่อนหน้าเสมอ (ภาพที่ดาวน์โหลดมา) ดาวน์โหลดเป็น PNG ส่งมาทุกขั้น
 
-Ming, a 45-year-old suave gambler, tall muscular bara build with a hairy chest, smug and charming.
-Outfit: red silk dress shirt with rolled-up sleeves, unbuttoned halfway down the chest, gold chain,
-black belt with a gold buckle, black slacks, black polished shoes.
-Pose: THROWING CARDS AT THE VIEWER. His right arm has just snapped forward toward the camera and
-three razor-edged playing cards fly straight at the viewer (foreshortened, glowing faintly gold,
-still close to his hand). His left hand holds a fanned spread of cards beside his chest.
-A confident sly smirk, one eyebrow raised.
-Canvas: 1024x1536 portrait PNG with a transparent background. The figure fills about 85% of the
-height, centred. No floor, no ground shadow, no glow, no scenery, no text. The whole figure AND the
-whole weapon must be inside the canvas with empty margin on every side (at least 5%): zoom out if
-needed, never crop anything. Head not too small, legs not oversized, feet fully visible.
-He FACES THE CAMERA (body square to the viewer, at most very slightly turned), eyes on the viewer.
+**ขั้น A (ก๊อปทีเดียว)** แนบ 2 ภาพ:
+1) https://tarvin333-blip.github.io/bara-duel/docs/portrait/style_ref_jay.webp (เจ: เอาแค่สไตล์)
+2) https://tarvin333-blip.github.io/bara-duel/web/art/paint/ming_1.webp (หมิง: เอาหน้า ผม หนวด ชุด)
 ```
-**ขั้น A1** แนบภาพ A
+Image 1 shows a DIFFERENT man (Jay): copy ONLY his drawing style and his chunky bara body
+proportions. Do NOT copy his face, hair, beard, bow or clothes.
+Image 2 shows WHO this is (Ming): copy his face, slicked-back black hair, thick black moustache,
+gold chain and outfit.
+
+Draw ONE new full-body character card illustration of Ming:
+- Who: a 45-year-old suave gambler, big chunky muscular bara man with the same build as image 1:
+  very broad shoulders, thick hairy chest, big round arms, a solid thick waist with a little belly,
+  thick strong thighs, a big head with a friendly rounded face shape like image 1.
+- Face: his own face from image 2, drawn in image 1's style: slicked-back black hair with a few
+  loose strands, thick black moustache, light stubble, thick eyebrows, a confident sly smirk with
+  one eyebrow raised, eyes looking at the camera.
+- Outfit: red silk dress shirt with rolled-up sleeves, unbuttoned to mid-chest showing chest hair,
+  thin gold chain, black belt with a gold buckle, black slacks, black polished shoes.
+- View: FRONT VIEW. His chest, belly and face are square to the camera; we see his front.
+- Pose: a playful card-trick throw. His right arm is stretched forward toward the camera with the
+  hand open, and three playing cards fly out of it toward the camera, spinning, foreshortened,
+  edged with a faint gold shine. His left hand holds a fanned spread of cards beside his chest.
+  Legs apart in a relaxed confident stance, both shoes on the same ground line.
+  Correct hands, five fingers each.
+- Style (from image 1): clean anime cel-shaded bara card art, thick crisp dark outlines, smooth
+  cel shading, rich saturated colours, smooth skin with no grainy texture, bright even lighting.
+- Canvas: 3:4 portrait PNG, transparent background. The figure fills about 90% of the height,
+  centred, with empty margin on every side. The whole body, both hands and all the cards are
+  inside the canvas, nothing cropped. No floor, no shadow, no scenery, no text, no glow behind him.
 ```
-Edit the attached image. Keep everything else exactly the same (face, body, pose, weapon, skin,
-drawing style, canvas size, transparent background). Only change the clothing: the red shirt is torn wide open, one sleeve ripped off, hanging off one shoulder, showing
-his hairy chest and abs; the slacks are slashed at one thigh. Gold chain and shoes stay.
+
+**ขั้น A1 (ขาด)** แนบภาพ A
 ```
-**ขั้น B** แนบภาพ A1
+Edit the attached image. Keep everything else exactly the same (face, body, pose, hands, cards,
+skin, drawing style, canvas size, transparent background). Only change the clothing: the red shirt
+is torn wide open and ripped off one shoulder, one sleeve gone, hanging in shreds so his hairy
+chest and belly show; the slacks are slashed open at one thigh. Gold chain, belt and shoes stay.
+A few light scratches on the skin.
 ```
-Edit the attached image. Keep everything else exactly the same (face, body, pose, weapon, skin,
-drawing style, canvas size, transparent background). Only change the clothing: shirt and slacks are gone; he wears only small tight red silk briefs (snug, slight bulge),
-the gold chain, black socks and shoes. Natural body hair stays.
+
+**ขั้น A2 (เกือบหมด)** แนบภาพ A1
 ```
+Edit the attached image. Keep everything else exactly the same (face, body, pose, hands, cards,
+skin, drawing style, canvas size, transparent background). Only change the clothing: the shirt is
+gone except one torn red sleeve scrap on his arm; the slacks are torn into ragged shorts hanging low
+on his hips from the belt, showing the waistband of red silk briefs. Gold chain and shoes stay.
+```
+
+**ขั้น B (ชุดชั้นใน)** แนบภาพ A2
+```
+Edit the attached image. Keep everything else exactly the same (face, body, pose, hands, cards,
+skin, drawing style, canvas size, transparent background). Only change the clothing: the slacks,
+belt and shirt scraps are all gone; he wears only plain tight red silk briefs with a snug pouch,
+the gold chain, black socks and black shoes. Natural body hair stays. No scraps of cloth anywhere.
+```
+
+**ขั้น C (เปลือย)** แบบเดียวกับเจ: คุณทำภาพเปลือยที่หว่างขาไม่มีอวัยวะจากขั้น B แล้วแปะอวัยวะจากคลัง (`art/src/organs/hang_front.png`) ปรับสีเอง ส่งมาให้ผมจัดตำแหน่งและทำโมเสค
+
+ข้อควรระวัง: ทุกขั้นต้องได้ผืนผ้าขนาดเดิมกับขั้น A (ถ้า Gemini เปลี่ยนขนาด บอกผม ผมจัดให้ตรงได้) และไพ่ทั้งสามใบต้องอยู่ในภาพครบ
 
 ---
 
