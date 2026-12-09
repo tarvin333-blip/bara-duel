@@ -1150,6 +1150,20 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .cd .bot .nm .who{display:inline}
 .cd .bot .tx{margin:2px 0 0;padding:3px 2px 0;border:0;border-top:1px solid #ffffff1f;border-radius:0;background:none;max-height:44px}
 #bTiles .cd.hc .bot,.dkc .cd .bot{left:3px;right:3px;bottom:3px;padding:2px 2px 4px;border:0;border-radius:0 0 9px 9px;background:linear-gradient(#0c090800,#0c0908d0 45%);box-shadow:none}
+
+/* ---- every painted card: half-body in the hand and the battle preview, whole figure over the frame once played (user 2026-12-09) ---- */
+#bTiles .cd.cd.hc.hc .fig,#cZoom .cd.cd.cd .fig,#battle > .cd.cd.cd .fig{left:3px;right:3px;top:3px;bottom:3px;overflow:hidden;clip-path:none;filter:none;border-radius:9px;animation:none}
+#bTiles .cd.cd.hc.hc .fig img,#cZoom .cd.cd.cd .fig img,#battle > .cd.cd.cd .fig img{width:100%;height:165%;object-fit:cover;object-position:50% 2%;transition:height .34s cubic-bezier(.2,.8,.3,1)}
+#bTiles .cd.cd.hc.hc .fig img[src$=".png"],#cZoom .cd.cd.cd .fig img[src$=".png"],#battle > .cd.cd.cd .fig img[src$=".png"]{height:100%;object-fit:contain;object-position:50% 80%}
+#battle > .cd.cd.cd.open .fig{left:-24px;right:-24px;top:-52px;bottom:-6px;overflow:visible;border-radius:0;clip-path:inset(-400px -400px 8px -400px);filter:drop-shadow(0 4px 8px #000c);transition:left .34s,right .34s,top .34s,bottom .34s cubic-bezier(.2,.8,.3,1)}
+#battle > .cd.cd.cd.open .fig img{height:100%;object-fit:contain;object-position:50% 0}
+/* drawing: new cards fly in from the deck at the right, face down, and turn over */
+#bTiles .hw.drw{animation:cdraw .62s cubic-bezier(.2,.85,.3,1) both;animation-delay:calc(var(--di)*110ms)}
+@keyframes cdraw{0%{transform:translate(220px,40px) rotate(28deg) scale(.55);opacity:0}18%{opacity:1}70%{transform:translate(0,-18px) rotate(-3deg) scale(1.06)}100%{transform:none}}
+#bTiles .hw .dbk{position:absolute;inset:0;z-index:30;border-radius:8px;border:2px solid #000;background:repeating-linear-gradient(45deg,#2a2320 0 5px,#3a302a 5px 10px);display:grid;place-items:center;font:400 24px var(--hd);color:#e0b64a;pointer-events:none;animation:dbk .62s both;animation-delay:calc(var(--di)*110ms);backface-visibility:hidden}
+@keyframes dbk{0%,40%{opacity:1;transform:scaleX(1)}55%{opacity:1;transform:scaleX(0)}56%,100%{opacity:0;transform:scaleX(0)}}
+#bTiles .hw.drw > .cd{animation:dfr .62s both;animation-delay:calc(var(--di)*110ms)}
+@keyframes dfr{0%,55%{clip-path:inset(0 50% 0 50%)}75%,100%{clip-path:inset(0 0 0 0)}}
 </style>
 </head>
 <body>
@@ -4771,13 +4785,11 @@ const cardArt = c => c.type !== 'sup' && c.sk && (SKART[c.hid] || {})[c.sk.n] ? 
    and the figure inside bounces from the impact; it lands where the finger let it go */
 function tearSwap(g) {   // a pair card lands and its painting strips in steps: intact -> torn (flash) -> briefs (second flash 0.55 s later), the figures bouncing all along
   const im = g.querySelector('.fig img');
-  if (im && g.classList.contains('sa')) {   // a skill painting rests as a half-body crop; when the card lands it opens to the whole picture (user 2026-12-09)
-    g.classList.add('open'); const f = document.createElement('i'); f.className = 'tearflash'; g.appendChild(f); setTimeout(() => f.remove(), 450);
-    return new Promise(res => setTimeout(res, 340));
-  }
-  if (!im || !g.dataset.pair) return Promise.resolve();
+  // every painted card rests as a half-body crop in the hand; when it lands it opens to the whole figure breaking out of the frame (user 2026-12-09)
+  const open = im && !/\.png(\?|$)/.test(im.src) ? new Promise(res => { g.classList.add('open'); const f = document.createElement('i'); f.className = 'tearflash'; g.appendChild(f); setTimeout(() => f.remove(), 450); setTimeout(res, 360); }) : Promise.resolve();
+  if (!im || !g.dataset.pair) return open;
   const step = suf => new Promise(res => { const src = im.src.replace(/(_torn|_briefs)?\.webp(\?.*)?$/, suf + '.webp'), n = new Image(); n.onload = n.onerror = () => { im.src = src; const f = document.createElement('i'); f.className = 'tearflash'; g.appendChild(f); setTimeout(() => f.remove(), 450); sfx('crit'); (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { const sb = g.querySelector('.fig')._sb; if (sb) sb.rebase(); res(); }); }; n.src = src; });
-  return step('_torn').then(() => { setTimeout(() => { if (g.isConnected) { step('_briefs'); } }, 550); });
+  return open.then(() => step('_torn')).then(() => { setTimeout(() => { if (g.isConnected) { step('_briefs'); } }, 550); });
 }
 function slamCard(c, r, rot = 0) {
   const host = $('#battle'), hb = host.getBoundingClientRect(), g = cardFace(c, cardArt(c)), L = .8; if (c.sk.pair) g.dataset.pair = 1;
@@ -4926,13 +4938,16 @@ function drawHand() {
   const tl = $('#bTiles'); tl.innerHTML = '';
   const hsv = parseFloat(getComputedStyle($('#battle')).getPropertyValue('--hs')) || .58, cw = 150 * hsv, n = cs.hand.length, avail = tl.clientWidth || 374;
   tl.style.setProperty('--ov', (n > 1 ? Math.min(6, (avail - n * cw) / (n - 1)) : 0) + 'px');
+  let nd = 0;
   cs.hand.forEach((c, i) => {
     const ok = live && !cardWhy(c), el = cardFace(c, cardArt(c)), w = document.createElement('div'); w.className = 'hw'; el.classList.add('hc'); if (sel === c) { el.classList.add('on'); w.classList.add('on'); } if (!ok) el.classList.add('off');
     const wy = live ? cardWhy(c) : ''; if (wy && wy !== 'SP') el.insertAdjacentHTML('beforeend', `<span class="why">${wy}</span>`);
     const nc = live ? costNow(c) : c.cost; if (nc !== c.cost) { const g = el.querySelector('.gem'); g.textContent = nc; g.classList.add('dc'); }
     if (ok && cs.chain >= 1 && chainNext(c) > cs.chain) { el.classList.add('ext'); el.insertAdjacentHTML('beforeend', `<span class="xch">ต่อ CHAIN ${chainNext(c)}</span>`); }
     w.appendChild(el); bindCardDrag(w, el, c); tl.appendChild(w);
+    if (!(B.prevHand || new Set()).has(c.cid)) { if (window.SPEED !== 0 && !window.AUTO) { w.classList.add('drw'); w.style.setProperty('--di', nd++); w.insertAdjacentHTML('beforeend', '<i class="dbk">♦</i>'); setTimeout(() => { w.classList.remove('drw'); const k = w.querySelector('.dbk'); if (k) k.remove(); }, 900 + nd * 110); sfx('ui'); } }
   });
+  B.prevHand = new Set(cs.hand.map(c => c.cid));   // cards not in the last render fly in from the deck
   const zm = $('#cZoom'); zm.innerHTML = ''; zm.classList.toggle('on', !!sel);
   if (sel) { const z = cardFace(sel, cardArt(sel)); zm.appendChild(z); const nc = costNow(sel); if (nc !== sel.cost) z.querySelector('.gem').textContent = nc; }
   if (!cs.hand.length) tl.innerHTML = '<div class="dim" style="padding:8px">ไม่มีการ์ดในมือ</div>';
