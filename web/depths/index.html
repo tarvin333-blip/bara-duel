@@ -912,6 +912,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .ctrwin .cb{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .ctrwin .btn{min-height:36px;padding:0 10px;font-size:12px;display:flex;flex-direction:column;justify-content:center;line-height:1.1}
 .ctrwin .btn small{font-size:9px;color:var(--dim)}
+
+#bTiles .cd.hc .gem.dc{background:radial-gradient(circle at 35% 30%,#9affb8,#1d8a48);border-color:#06301a}
+#battle .cbar .chn{color:#ffd88a;font-family:var(--hd);font-size:14px;text-shadow:0 0 8px #ff9a2acc}
 </style>
 </head>
 <body>
@@ -4294,11 +4297,18 @@ function cardActor(c) {   // the hero who plays it: a hero card is his own, a su
   if (c.hu) return B.units.find(x => x.uid === c.hu && !x.dead);
   const hs = alive('h').filter(x => !x.stunR); return (B.focusH && hs.includes(B.focusH)) ? B.focusH : hs[0];
 }
+/* Pose Chain: a card of another stance played by another hero extends the chain; chain 2+ costs 1 less, 3 = PUMP, 4+ = BURST */
+function chainNext(c) {
+  const cs = B.cs, u = cardActor(c), l = cs.last;
+  const ext = l && u && u.uid !== l.hu && (c.stance === 'a' || l.stance === 'a' || c.stance !== l.stance);
+  return ext ? cs.chain + 1 : 1;
+}
+const costNow = c => c.counter && c.sk.ctr ? c.cost : Math.max(0, c.cost - (chainNext(c) >= 2 ? 1 : 0));
 function cardWhy(c) {     // why a card cannot be played right now ('' = playable)
   const u = cardActor(c); if (!u) return 'ล้ม';
   if (u.stunR) return 'มึน';
   if (c.sk.ctr) return 'สวน';   // class counters are played in the enemy phase only (counterWindow)
-  if (c.cost > B.cs.sp) return 'SP';
+  if (costNow(c) > B.cs.sp) return 'SP';
   const sk = { ...c.sk, cd: 0 };
   if (!(occ(u).some(r => sk.use.includes(r)) && validTargets(u, sk).length)) return 'แถว';
   return '';
@@ -4390,13 +4400,20 @@ function flyCard(c, b) {   // the played card drops to the middle of the screen 
 async function playCard(c, t) {
   const cs = B.cs, u = cardActor(c); if (!u) return;
   const hel = document.querySelector(`#bTiles [data-cid="${c.cid}"]`), hb = hel && hel.getBoundingClientRect(), fly = hb && window.SPEED !== 0 && !window.AUTO;
-  cs.sp -= c.cost; cs.hand.splice(cs.hand.indexOf(c), 1); cs.disc.push(c);
+  const n = chainNext(c), cost = costNow(c), prev = cs.last;
+  cs.sp -= cost; cs.hand.splice(cs.hand.indexOf(c), 1); cs.disc.push(c); cs.chain = n; cs.last = { stance: c.stance, hu: u.uid }; B.chainMax = Math.max(B.chainMax || 0, n);
   B.active = u; B.focusH = u; B.front = t && t.side === 'e' ? t.uid : B.front; renderUnits(); drawHand();
-  log(`<span class="o">การ์ด</span> ${c.n} (${c.cost} SP)`);
+  log(`<span class="o">การ์ด</span> ${c.n} (${cost} SP)${n >= 2 ? ` <span class="o">CHAIN ${n}</span>` : ''}`);
   if (fly) await Promise.race([flyCard(c, hb), sleep(1000)]);
+  const quick = window.SPEED === 0 || window.AUTO;
+  if (n === 3) { alive('h').forEach(h => { h.fx.push({ k: 'buff', dmg: .2, t: 1, pump: 1 }); floater(h, 'PUMP', '#ffd88a', 's'); }); log('<span class="o">PUMP!</span> ทั้งทีมแรง +20% ถึงจบรอบ'); if (!quick) await banner('PUMP!'); }
+  let duo = null;   // a DUO pair playing back to back: the second card hits 25% harder
+  if (prev && prev.hu !== u.uid) { const pr = duoPartners(u).find(x => x.o.uid === prev.hu); if (pr) { duo = { k: 'buff', dmg: .25, t: 1, duoTmp: 1 }; u.fx.push(duo); floater(u, 'คู่หู', '#ff9ec4', 's'); log(`<span class="o">คู่หู</span> ${u.name} + ${pr.o.name}`); } }
   await useSkill(u, { ...c.sk, cd: 0 }, t);
+  if (duo) u.fx = u.fx.filter(f => f !== duo);
+  if (n >= 4 && t && t.side === 'e' && !t.dead && !t.corpse && t.cloth > 0) { if (!quick) await banner('BURST!'); log('<span class="o">BURST!</span> ฉีกผ้าทุกชั้น'); while (t.cloth > 0 && !t.dead) await tearCloth(t, true); }
   if (c.sk.spGain) cs.sp = Math.min(SP_MAX, cs.sp + c.sk.spGain);
-  cs.last = { stance: c.stance, hu: c.hu }; B.active = null; pruneCards(); renderUnits(); drawHand(); showIntents();
+  B.active = null; pruneCards(); renderUnits(); drawHand(); showIntents();
 }
 async function autoCards() {   // headless / auto player: cheap damage first, heal when someone is hurt, everything else after
   for (let g = 0; g < 30 && !B.over; g++) {
@@ -4408,7 +4425,7 @@ async function autoCards() {   // headless / auto player: cheap damage first, he
       if (!best) break; swapRow(best.a, best.b); renderUnits(); continue;
     }
     const hurt = alive('h').some(h => h.hp < h.hpMax * .5);
-    const score = o => (Array.isArray(o.sk.tgt) && o.sk.dmg > 0) ? 10 - o.c.cost : (o.sk.heal && hurt) ? 20 : (o.sk.heal ? 0 : 3);
+    const score = o => (chainNext(o.c) >= 2 ? 2 : 0) + ((Array.isArray(o.sk.tgt) && o.sk.dmg > 0) ? 10 - o.c.cost : (o.sk.heal && hurt) ? 20 : (o.sk.heal ? 0 : 3));
     opts.sort((a, b) => score(b) - score(a)); const o = opts[0]; if (score(o) <= 0) break;
     let t = o.ts[0];
     if (Array.isArray(o.sk.tgt)) t = o.ts.slice().sort((a, b) => a.hp - b.hp)[0];
@@ -4433,11 +4450,12 @@ function drawHand() {
   cs.hand.forEach((c, i) => {
     const ok = live && !cardWhy(c), el = cardFace(c, cardArt(c)); el.classList.add('hc'); if (sel === c) el.classList.add('on'); if (!ok) el.classList.add('off');
     const w = live ? cardWhy(c) : ''; if (w && w !== 'SP') el.insertAdjacentHTML('beforeend', `<span class="why">${w}</span>`);
+    const nc = live ? costNow(c) : c.cost; if (nc !== c.cost) { const g = el.querySelector('.gem'); g.textContent = nc; g.classList.add('dc'); }
     el.onclick = () => selectCard(c); tl.appendChild(el);
   });
   if (!cs.hand.length) tl.innerHTML = '<div class="dim" style="padding:8px">ไม่มีการ์ดในมือ</div>';
   const bar = $('#cBar'); bar.style.display = B.over ? 'none' : '';
-  bar.innerHTML = `<span class="sp">SP <b>${cs.sp}</b>/${SP_MAX}</span><span class="dim">รอบ ${B.round} · กอง ${cs.pile.length}</span><button class="btn" id="cMore">⋯</button><button class="btn hi" id="cEnd">จบเทิร์น</button>`;
+  bar.innerHTML = `<span class="sp">SP <b>${cs.sp}</b>/${SP_MAX}</span><span class="dim">${cs.chain >= 2 ? `<b class="chn">CHAIN ${cs.chain}</b> ` : ''}${cs.last && live ? `ต่อ: คนอื่น+ไม่ใช่ ${STANCE[cs.last.stance]}` : `รอบ ${B.round} · กอง ${cs.pile.length}`}</span><button class="btn" id="cMore">⋯</button><button class="btn hi" id="cEnd">จบเทิร์น</button>`;
   $('#cEnd').disabled = !live; $('#cMore').disabled = !live;
   $('#cEnd').onclick = endCards; $('#cMore').onclick = () => $('#bMore').classList.toggle('on');
   const mv = $('#bMore [data-x=move]'), ps = $('#bMore [data-x=pass]'); mv.innerHTML = `${I('move')} สลับแถว`; ps.innerHTML = `${I('pass')} จบเทิร์น`; mv.disabled = !live || cs.sp < 1; ps.disabled = !live;
@@ -4452,7 +4470,7 @@ function drawHand() {
 async function cardLoop() {
   B.cardMode = true; B.cs = mkCardState(partyDeck()); $('#battle').classList.add('cm');
   while (!B.over) {
-    B.round++; B.units.forEach(u => { u.stunR = false; });
+    B.round++; B.units.forEach(u => { u.stunR = false; }); B.cs.chain = 0; B.cs.last = null;
     for (const u of alive('h')) { await heroRoundStart(u); if (checkEnd()) return; }
     pruneCards();
     const die = await rollSP(); B.cs.sp = Math.min(SP_MAX, B.cs.sp + die + 2); log(`<span class="o">ทอยได้ ${die}</span> +2 = SP ${B.cs.sp}`);
