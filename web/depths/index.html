@@ -4129,7 +4129,7 @@ const PCARD = { tiger: 'C', ben: 'C', dave: 4, jay: 4, ming: 6 };   // 6: ming, 
 const MING_ST = ['A', 'A1', 'A2', 'A3', 'B', 'C'];
 const mingStage = u => { if (u.cloth <= 0) return 'C'; const f = u.hp / u.hpMax; if (u.clothMax === 1) return f >= .8 ? 'A' : f >= .6 ? 'A1' : f >= .4 ? 'A2' : f >= .2 ? 'A3' : 'B'; if (u.cloth >= u.clothMax) return f >= .7 ? 'A' : 'A1'; return f >= .2 ? (f >= .5 ? 'A2' : 'A3') : 'B'; };   // 2 layers: A/A1 (full cloth), A2/A3, briefs when nearly down, C when bare
 const pcKey = (k, id) => PCARD[id] === 6 ? (String(k).startsWith('m:') ? k.slice(2) : ({ B: 'C', D: 'C' }[k] || 'A')) : PCARD[id] === 4 ? ({ A: 'A', A1: 'A1', B: 'C', D: 'C', S1: 'A', S2: 'A1', S3: 'A2', S4: 'C' }[k] || 'A') : ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
-const PC_NOBARE = {};   // jay_C is live WITHOUT mosaic on purpose (user asked to try it 2026-12-09); put jay: 'B' back to show briefs
+const PC_NOBARE = {};   // jay_C is now the censored card (user's mosaic 2026-12-09); the uncensored one is jay_Cx.webp (bonus, unused)
 const pcSrc = (id, k) => { let st = pcKey(k, id); if (st === 'C' && PC_NOBARE[id]) st = PC_NOBARE[id]; return `../art/pcard/${id}_${st === 'B' && typeof PCARD[id] === 'string' ? PCARD[id] : st}.webp`; };
 /* painted wardens (art/ecard): the stage follows the cloth, and while he is half stripped his HP picks the torn stage */
 const ECARD = { wchain: ['A', 'A1', 'A2', 'C'], wneedle: ['A', 'A1', 'A2', 'C'], wchub: ['A', 'A1', 'A2', 'A3', 'A4', 'C'], wsumo: ['A', 'A1', 'C'] };
