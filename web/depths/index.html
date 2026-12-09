@@ -1135,6 +1135,19 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .dkc .cd .bot .nm b{font-size:21px}
 .dks .cd .bot .nm b{font-size:24px}
 .cd.r0 .fig img,.cd.r1 .fig img{object-position:50% 2%}
+
+/* ---- per-skill paintings show the whole composition (user 2026-12-09: the half-body crop cut off the briefs he painted) ---- */
+.cd.sa .fig,#bTiles .cd.hc.sa .fig,.dkc .cd.sa .fig{top:3px;left:3px;right:3px;bottom:3px}
+.cd.sa .fig img,#bTiles .cd.hc.sa .fig img,.dkc .cd.sa .fig img{height:100%;object-fit:cover;object-position:50% 0}
+#bTiles .cd.hc.sa .fig img{height:122%}
+
+/* name + effect in one glass box at the very bottom, no tall fade: keeps the crotch/briefs of the painting clear (user 2026-12-09) */
+.cd .bot{left:5px;right:5px;bottom:5px;padding:4px 6px 5px;border-radius:7px;background:#0c0908c4;border:1px solid #ffffff22;box-shadow:0 -4px 10px #0c090855}
+.cd.r2 .bot{border-color:#e0b64a66}.cd.r3 .bot{border-color:#b98aff77}
+.cd .bot .nm{padding:0 2px 1px;display:flex;align-items:baseline;justify-content:center;gap:6px}
+.cd .bot .nm .who{display:inline}
+.cd .bot .tx{margin:2px 0 0;padding:3px 2px 0;border:0;border-top:1px solid #ffffff1f;border-radius:0;background:none;max-height:44px}
+#bTiles .cd.hc .bot,.dkc .cd .bot{left:3px;right:3px;bottom:3px;padding:2px 2px 4px;border:0;border-radius:0 0 9px 9px;background:linear-gradient(#0c090800,#0c0908d0 45%);box-shadow:none}
 </style>
 </head>
 <body>
@@ -6556,7 +6569,7 @@ $('#bNew').onclick = async () => {
 /* ---- card face and the play bounce: the figure on the card squashes and jiggles when the card lands ---- */
 function cardFace(c, src) {
   const el = document.createElement('div'), ri = RAR.indexOf(c.rar || 'N');
-  el.className = 'cd r' + ri + ' st-' + (c.stance || 'p'); el.dataset.cid = c.cid;
+  el.className = 'cd r' + ri + ' st-' + (c.stance || 'p') + (/\/skill\//.test(src) ? ' sa' : ''); el.dataset.cid = c.cid;
   const hero = c.hid ? (BYID[c.hid] || {}).name || c.hid : (c.sup ? 'การ์ดเสริม' : '');
   const fx = c.sk ? (c.sk.d || (c.sup ? supDesc(c.sk) : '')) : '';   // the bottom box only shows when the card has an effect to explain
   el.innerHTML = `<div class="win"></div><div class="fig"><img alt="" src="${src}"></div><div class="frm"></div><div class="gem">${c.cost}</div><div class="stn">${STANCE[c.stance]}</div><div class="bot"><div class="nm"><b>${c.n}</b><span class="who">${hero}</span></div>${fx ? `<div class="tx">${fx}</div>` : ''}</div>`;
