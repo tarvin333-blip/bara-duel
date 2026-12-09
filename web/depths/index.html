@@ -1069,6 +1069,17 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .dkc .cd .nm b{font-size:21px}
 .dks .cd .nm b{font-size:24px}
 
+/* over-frame figures (user 2026-12-09): SR and UR figures break out of the card at the top AND the sides, neighbours may overlap;
+   the box keeps the painting's aspect so the canvas bounce lines up; only the bottom is clipped at the card edge */
+.cd.r2 .fig,#bTiles .cd.hc.r2 .fig,.dkc .cd.r2 .fig{left:-9px;right:-9px;top:-22px;bottom:-6px;overflow:visible;border-radius:0;clip-path:inset(-300px -300px 9px -300px);filter:drop-shadow(0 3px 5px #000b)}
+.cd.r3 .fig,#bTiles .cd.hc.r3 .fig,.dkc .cd.r3 .fig{left:-20px;right:-20px;top:-40px;bottom:-29px;overflow:visible;border-radius:0;clip-path:inset(-300px -300px 32px -300px);filter:drop-shadow(0 4px 7px #000c)}
+.cd.r2 .fig img,.cd.r3 .fig img,#bTiles .cd.hc.r2 .fig img,#bTiles .cd.hc.r3 .fig img,.dkc .cd.r2 .fig img,.dkc .cd.r3 .fig img{object-fit:contain;object-position:50% 0;height:100%}
+#bTiles .hw.drag .cd.hc{transform:scale(calc(var(--hs)*1.3));filter:drop-shadow(0 22px 16px #000c)}
+.slamr{position:absolute;z-index:44;width:10px;height:10px;margin:-5px;border-radius:50%;border:3px solid #fff8;pointer-events:none;animation:slamr .45s ease-out forwards}
+@keyframes slamr{to{transform:scale(var(--sr,22),calc(var(--sr,22)*.32));opacity:0;border-width:1px}}
+.slamd{position:absolute;z-index:44;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(#d8c4a2aa,#d8c4a200 70%);pointer-events:none;animation:slamd .6s ease-out forwards}
+@keyframes slamd{to{transform:translate(var(--dx),var(--dy)) scale(3.2);opacity:0}}
+
 /* HUD diet (user 2026-12-09: minor HUD must not be big or cover heads): the target banner is one slim line under the top bar,
    the hint strip is gone (the card preview carries the text), the enemies get the space above */
 #battle.cm .ctip{display:none!important}
@@ -4710,6 +4721,34 @@ async function counterWindow(u, p) {
   return p;
 }
 const cardArt = c => c.type === 'sup' ? `../art/${c.art}.webp` : PCARD[c.hid] ? pcSrc(c.hid, 'A') : art(c.hid, 'A');
+
+/* a dragged card let go over its target: it lifts a little, then falls with weight, slams flat (squash, dust ring, shake, thud)
+   and the figure inside bounces from the impact; it lands where the finger let it go */
+function slamCard(c, r, rot = 0) {
+  const host = $('#battle'), hb = host.getBoundingClientRect(), g = cardFace(c, cardArt(c)), L = .8;
+  const rx = r.left + r.width / 2 - hb.left, rb = r.bottom - hb.top;
+  const cx = Math.max(150 * L / 2 + 8, Math.min(hb.width - 150 * L / 2 - 8, rx)), by = Math.max(70 + 226 * L, Math.min(hb.height - 150, rb));
+  g.style.cssText = `position:absolute;left:${cx - 75}px;top:${by - 226}px;margin:0;z-index:45;transform-origin:50% 100%;pointer-events:none`;
+  host.appendChild(g);
+  const s0 = r.width / 150, dx0 = rx - cx, dy0 = rb - by;
+  const T = (x, y, sx, sy, rz = 0) => `translate(${x}px,${y}px) rotate(${rz}deg) scale(${sx},${sy})`;
+  g.animate([
+    { transform: T(dx0, dy0, s0, s0, rot), filter: 'drop-shadow(0 26px 16px #000b)' },
+    { transform: T(dx0 * .5, dy0 * .5 - 46, L * 1.24, L * 1.24, rot * .4), filter: 'drop-shadow(0 52px 26px #0008)', offset: .36, easing: 'cubic-bezier(.6,0,1,.55)' },
+    { transform: T(0, 0, L * 1.02, L * 1.02, 0), filter: 'drop-shadow(0 3px 3px #000e)', offset: .6 },
+    { transform: T(0, 0, L * 1.18, L * .78, 0), offset: .68 },
+    { transform: T(0, 0, L * .94, L * 1.08, 0), offset: .8 },
+    { transform: T(0, 0, L * 1.03, L * .97, 0), offset: .9 },
+    { transform: T(0, 0, L, L, 0), filter: 'drop-shadow(0 6px 6px #000c)' }], { duration: 600, fill: 'forwards' });
+  return new Promise(res => {
+    setTimeout(() => {   // impact
+      shake(); sfx('hit');
+      const ring = document.createElement('i'); ring.className = 'slamr'; ring.style.cssText = `left:${cx}px;top:${by}px;--sr:${Math.round(150 * L / 7)}`; host.appendChild(ring); setTimeout(() => ring.remove(), 500);
+      for (let i = 0; i < 6; i++) { const p = document.createElement('i'), a = (i < 3 ? -1 : 1) * (20 + Math.random() * 50); p.className = 'slamd'; p.style.cssText = `left:${cx + (i < 3 ? -1 : 1) * 150 * L * .4}px;top:${by - 4}px;--dx:${a}px;--dy:${-8 - Math.random() * 18}px`; host.appendChild(p); setTimeout(() => p.remove(), 650); }
+      setTimeout(() => { const sb = cardBounce(g, .11); setTimeout(() => { sb && sb.stop(); g.animate([{ opacity: 1 }, { opacity: 0, transform: `translate(0,-60px) scale(${L * .7})` }], { duration: 280, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove()); }, 1100); res(); }, 40);
+    }, 360);
+  });
+}
 function flyCard(c, b) {   // the played card drops to the middle of the screen at full size, squashes, and the figure inside bounces
   const host = $('#battle'), hb = host.getBoundingClientRect(), tmp = cardFace(c, cardArt(c));
   tmp.style.cssText = `position:absolute;left:${b.left + b.width / 2 - 75 - hb.left}px;top:${b.bottom - 226 - hb.top}px;margin:0;z-index:5`; host.appendChild(tmp);
@@ -4722,7 +4761,9 @@ async function playCard(c, t) {
   cs.sp -= cost; cs.hand.splice(cs.hand.indexOf(c), 1); cs.disc.push(c); cs.chain = n; cs.last = { stance: c.stance, hu: u.uid }; (cs.hist = n === 1 ? [] : cs.hist || []).push(c.stance); B.chainMax = Math.max(B.chainMax || 0, n);
   B.active = u; B.focusH = u; B.front = t && t.side === 'e' ? t.uid : B.front; renderUnits(); drawHand();
   log(`<span class="o">การ์ด</span> ${c.n} (${cost} SP)${n >= 2 ? ` <span class="o">CHAIN ${n}</span>` : ''}`);
-  if (fly) await Promise.race([flyCard(c, hb), sleep(1000)]);
+  const dr = B.drop && B.drop.cid === c.cid && performance.now() - B.drop.at < 3000 ? B.drop : null; B.drop = null;
+  if (dr && window.SPEED !== 0 && !window.AUTO) await Promise.race([slamCard(c, dr.r, dr.rot), sleep(1100)]);
+  else if (fly) await Promise.race([flyCard(c, hb), sleep(1000)]);
   if (!(window.SPEED === 0 || window.AUTO)) { stanceBurst(t && !t.dead ? t : u, c.stance, n); if (n >= 3) chainFlash(cs.hist); }
   const quick = window.SPEED === 0 || window.AUTO;
   if (n === 3) { alive('h').forEach(h => { h.fx.push({ k: 'buff', dmg: .2, t: 1, pump: 1 }); floater(h, 'PUMP', '#ffd88a', 's'); }); log('<span class="o">PUMP!</span> ทั้งทีมแรง +20% ถึงจบรอบ'); if (!quick) await banner('PUMP!'); }
@@ -4789,7 +4830,10 @@ function bindCardDrag(w, el, c) {
       const sk = { ...c.sk, cd: 0 }; sfx('ui'); PI.card = c; PI.u = cardActor(c); PI.skill = sk; B.active = PI.u;
       w.classList.add('drag'); $('#battle').classList.add('dragging'); $('#cZoom').classList.remove('on'); renderUnits(); markTargets();
     }
-    w.style.transform = `translate(${dx}px,${dy}px)`;
+    const now = performance.now(), vx = d.lt ? (ev.clientX - d.lx) / Math.max(8, now - d.lt) : 0; d.lx = ev.clientX; d.lt = now;
+    d.rot = (d.rot || 0) * .72 + Math.max(-18, Math.min(18, vx * 16)) * .28; d.dx = dx; d.dy = dy;   // the card leans the way it is pulled, like a real card held at the top
+    w.style.transform = `translate(${dx}px,${dy}px) rotate(${d.rot.toFixed(1)}deg)`;
+    if (!d.raf) { const dd = d, f = () => { if (d !== dd || !dd.drag) return; dd.rot *= .9; w.style.transform = `translate(${dd.dx}px,${dd.dy}px) rotate(${dd.rot.toFixed(1)}deg)`; dd.raf = requestAnimationFrame(f); }; d.raf = requestAnimationFrame(f); }
     const sk = PI.skill, ts = validTargets(PI.u, sk), hov = unitAt(ev.clientX, ev.clientY);
     document.querySelectorAll('#battle .u.dragover').forEach(e => e.classList.remove('dragover'));
     if (hov && ts.includes(hov) && !isAuto(sk)) unitEl(hov).classList.add('dragover');
@@ -4804,7 +4848,7 @@ function bindCardDrag(w, el, c) {
       const ts = validTargets(PI.u, sk), hov = unitAt(ev.clientX, ev.clientY), top = $('#bTiles').getBoundingClientRect().top - 24;
       if (isAuto(sk)) { if (ev.clientY < top) t = ts[0]; } else if (hov && ts.includes(hov)) t = hov;
     }
-    if (t) { w.style.visibility = 'hidden'; return commit(t); }   // the dragged card is read for its place when it flies, then the hand is rebuilt
+    if (t) { B.drop = { r: el.getBoundingClientRect(), rot: dd.rot || 0, cid: c.cid, at: performance.now() }; w.style.visibility = 'hidden'; return commit(t); }   // it lands where it was let go   // the dragged card is read for its place when it flies, then the hand is rebuilt
     w.classList.remove('drag'); w.classList.add('back'); w.style.transform = '';   // dropped on nothing: spring back
     PI.card = null; PI.skill = null; PI.u = null; B.active = null; setTimeout(() => { if (PI && PI.cards) { drawHand(); renderUnits(); } }, 240);
   };
