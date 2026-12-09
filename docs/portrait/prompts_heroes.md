@@ -7,7 +7,6 @@
 - 1 แชตต่อ 1 คน ทำ A ก่อน แล้ว A1 แล้ว B ขั้นโป๊ (C) ผมวาดเอง
 
 ดาวน์โหลดภาพอ้างอิง:
-- สไตล์ (ทุกคนใช้ภาพนี้): https://tarvin333-blip.github.io/bara-duel/web/art/pcard/ben_A.webp
 - เจ: https://tarvin333-blip.github.io/bara-duel/web/art/paint/jay_a1.webp และ https://tarvin333-blip.github.io/bara-duel/web/art/paint/jay_a5.webp
 - หมิง: https://tarvin333-blip.github.io/bara-duel/web/art/paint/ming_1.webp
 - สิงห์: https://tarvin333-blip.github.io/bara-duel/web/art/paint/singh_1.webp
@@ -18,7 +17,7 @@ Canvas: 1024x1536 portrait with a TRANSPARENT background (if transparency is not
 white #FFFFFF). No floor, no ground shadow, no glow, no scenery, no text. The ENTIRE figure AND the
 ENTIRE weapon must be fully inside the canvas with about 5% empty margin on every side: zoom out if
 needed, never crop anything. If the pose cannot fit, use a 1536x1536 square canvas instead.
-Natural bara proportions like image 1: head not too small, legs not oversized, feet fully visible.
+Natural bara proportions: head not too small, legs not oversized, feet fully visible.
 Three-quarter view toward the viewer so the face, chest and belly read clearly. Dynamic action pose.
 ```
 
@@ -26,11 +25,12 @@ Three-quarter view toward the viewer so the face, chest and belly read clearly. 
 
 ## เจ (นักธนู)
 
-**ขั้น A** แนบ 3 ภาพ: ben_A, jay_a1, jay_a5
+**ขั้น A** แนบ 2 ภาพ: jay_a1, jay_a5 (ห้ามแนบภาพเบน หน้าจะกลายเป็นเบน)
 ```
-Image 1 = STYLE reference only (painterly bara card art: rendering, outline weight, skin shading).
-Images 2 and 3 = WHO he is: keep his face, short dark brown messy hair, full short beard, tanned
-skin, body hair and his outfit. Do not copy image 1's character.
+The attached images show WHO he is AND the art style: keep his exact face (his own face, not a
+generic one), short dark brown messy hair, full short beard, tanned skin, body hair and outfit.
+Style: painterly bara trading-card illustration, clean dark outlines, rich warm skin shading,
+detailed body hair, the same rendering as the attached image(s).
 
 Jay, a 35-year-old ranger archer, lean-muscular athletic bara build (strong but NOT a bodybuilder:
 broad shoulders, defined chest, slim waist, strong thighs). Outfit: sleeveless moss-green hooded
@@ -66,10 +66,12 @@ Natural body hair stays.
 
 ## เฮียหมิง (นักพนัน ปาไพ่)
 
-**ขั้น A** แนบ 2 ภาพ: ben_A, ming_1
+**ขั้น A** แนบ 1 ภาพ: ming_1
 ```
-Image 1 = STYLE reference only. Image 2 = WHO he is: keep his face, slicked-back black hair, thick
-black moustache, gold chain, his outfit and build. Do not copy image 1's character.
+The attached image shows WHO he is AND the art style: keep his exact face, slicked-back black hair,
+thick black moustache, gold chain, outfit and build.
+Style: painterly bara trading-card illustration, clean dark outlines, rich warm skin shading,
+detailed body hair, the same rendering as the attached image(s).
 
 Ming, a 45-year-old suave gambler, tall muscular bara build with a hairy chest. Outfit: red silk
 dress shirt with sleeves rolled up, unbuttoned halfway down the chest, gold chain, black belt with
@@ -99,11 +101,12 @@ Natural body hair stays.
 
 ## ยามสิงห์ (ยามสิงโต: กระบอง + ไฟฉาย)
 
-**ขั้น A** แนบ 2 ภาพ: ben_A, singh_1
+**ขั้น A** แนบ 1 ภาพ: singh_1
 ```
-Image 1 = STYLE reference only. Image 2 = WHO he is: an anthro LION man. Keep his lion head, golden
-fur, dark brown mane in a ponytail, beard-like mane, tail, his uniform and heavy build. Do not copy
-image 1's character.
+The attached image shows WHO he is AND the art style: an anthro LION man. Keep his lion head,
+golden fur, dark brown mane in a ponytail, beard-like mane, tail, uniform and heavy build.
+Style: painterly bara trading-card illustration, clean dark outlines, rich warm skin shading,
+detailed body hair, the same rendering as the attached image(s).
 
 Singh, a big middle-aged lion night guard, heavy bara build with a round belly and thick arms.
 Outfit: navy police-style guard cap with a gold badge, navy short-sleeve uniform shirt with a
