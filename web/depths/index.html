@@ -1118,9 +1118,23 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .tearflash{position:absolute;inset:-14px;z-index:9;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#fff 0,#fffd 35%,#fff0 75%);animation:tfl .45s ease-out forwards}
 @keyframes tfl{from{opacity:1}to{opacity:0}}
 /* ---- N/R cards: half-body portrait under the name bar (user 2026-12-09: the name covered the head; SR/UR keep the over-frame figure) ---- */
-.cd.r0 .fig,.cd.r1 .fig,#bTiles .cd.hc.r0 .fig,#bTiles .cd.hc.r1 .fig,.dkc .cd.r0 .fig,.dkc .cd.r1 .fig{top:36px}
+.cd.r0 .fig,.cd.r1 .fig,#bTiles .cd.hc.r0 .fig,#bTiles .cd.hc.r1 .fig,.dkc .cd.r0 .fig,.dkc .cd.r1 .fig{top:3px}
 .cd.r0 .fig img,.cd.r1 .fig img,#bTiles .cd.hc.r0 .fig img,#bTiles .cd.hc.r1 .fig img,.dkc .cd.r0 .fig img,.dkc .cd.r1 .fig img{height:175%;object-fit:cover;object-position:50% 3%}
 .cd.r0 .fig img[src$=".png"],.cd.r1 .fig img[src$=".png"]{height:100%;object-fit:contain;object-position:50% 80%}
+
+/* ---- name bar at the bottom, sitting on top of the effect box (user 2026-12-09: a name bar on top still covered heads) ---- */
+.cd .bot{position:absolute;left:3px;right:3px;bottom:3px;z-index:4;display:flex;flex-direction:column;border-radius:0 0 9px 9px;padding:18px 3px 3px;background:linear-gradient(#0c090800,#0c0908c8 30%,#0c0908ee);pointer-events:none}
+.cd .bot .nm,#bTiles .cd.hc .bot .nm,.dkc .cd .bot .nm{position:static;inset:auto;height:auto;min-height:0;padding:0 4px 3px;border:0;border-radius:0;background:none;box-shadow:none;text-align:center}
+.cd .bot .nm b{font-size:15px;line-height:1.15;text-shadow:0 1px 2px #000,0 0 6px #000}
+.cd .bot .nm .who{font-size:10px}
+.cd .bot .tx{position:static;max-height:58px;margin-top:2px;box-shadow:none}
+.cd.r2 .bot .nm b,.cd.r3 .bot .nm b{color:#ffe6a8}
+#bTiles .cd.hc .bot,.dkc .cd .bot{padding:16px 2px 6px}
+#bTiles .cd.hc .bot .nm,.dkc .cd .bot .nm{padding:0 2px}
+#bTiles .cd.hc .bot .nm b{font-size:17px}
+.dkc .cd .bot .nm b{font-size:21px}
+.dks .cd .bot .nm b{font-size:24px}
+.cd.r0 .fig img,.cd.r1 .fig img{object-position:50% 2%}
 </style>
 </head>
 <body>
@@ -6543,7 +6557,7 @@ function cardFace(c, src) {
   el.className = 'cd r' + ri + ' st-' + (c.stance || 'p'); el.dataset.cid = c.cid;
   const hero = c.hid ? (BYID[c.hid] || {}).name || c.hid : (c.sup ? 'การ์ดเสริม' : '');
   const fx = c.sk ? (c.sk.d || (c.sup ? supDesc(c.sk) : '')) : '';   // the bottom box only shows when the card has an effect to explain
-  el.innerHTML = `<div class="win"></div><div class="fig"><img alt="" src="${src}"></div><div class="frm"></div><div class="gem">${c.cost}</div><div class="stn">${STANCE[c.stance]}</div><div class="nm"><b>${c.n}</b><span class="who">${hero}</span></div>${fx ? `<div class="tx">${fx}</div>` : ''}`;
+  el.innerHTML = `<div class="win"></div><div class="fig"><img alt="" src="${src}"></div><div class="frm"></div><div class="gem">${c.cost}</div><div class="stn">${STANCE[c.stance]}</div><div class="bot"><div class="nm"><b>${c.n}</b><span class="who">${hero}</span></div>${fx ? `<div class="tx">${fx}</div>` : ''}</div>`;
   return el;
 }
 /* chest, belly and hips of the figure as fractions of the figure box; the three knocks follow each other down the body */
