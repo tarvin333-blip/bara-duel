@@ -7,7 +7,7 @@ S = dict(cx=398, top=626, sc=1.22, cell=26)
 im = Image.open('art/src/jay/B4_nude.webp').convert('RGB'); ar = np.asarray(im).astype(float)
 # cut the black background out (flood from the border; dark outlines stay because they are not connected through pure black)
 dark = ar.max(2) < 22; lab, n = ndi.label(dark); edge = set(lab[0]) | set(lab[-1]) | set(lab[:, 0]) | set(lab[:, -1]); edge.discard(0)
-bg = np.isin(lab, list(edge))
+sizes = ndi.sum(dark, lab, range(n + 1)); big = {i for i in range(1, n + 1) if sizes[i] > 300}; bg = np.isin(lab, list(edge | big))
 alpha = (~bg).astype(float); alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.7))).astype(float) / 255
 o = Image.open('art/src/jay/organ_ref.png').convert('RGBA'); oa = np.asarray(o).astype(float)
 box = o.getbbox(); o = o.crop((80, 40, 170, 172)); oa = np.asarray(o).astype(float)
