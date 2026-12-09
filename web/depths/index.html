@@ -1586,7 +1586,7 @@ function heroCards(h) {
   return out;
 }
 /* support cards: every painted stage of a painted enemy is a card (A=N, A1=R, A2/A3/A4=SR, C=UR); any hero can play them, no rank rule */
-const SUPSTAGE = { A: 'N', A1: 'R', A2: 'SR', A3: 'SR', A4: 'SR', C: 'UR' };
+const SUPSTAGE = { A: 'N', A1: 'R', A2: 'SR', A3: 'SR', A4: 'SR', C: 'UR', P: 'UR' };   // P = pair card (two heroes, unlocked by a bond task, see PAIR_TASK)
 const SUPDEF = { // id: [enemy, stage, name, cost, stance, skill fields]
   wchain_A:   ['wchain',  'A',  'ฟาดโซ่',          1, 'p', { dmg: .7 }],
   wchain_A1:  ['wchain',  'A1', 'ล่ามโซ่',         2, 'c', { dmg: .5, stun: .45 }],
@@ -1605,6 +1605,7 @@ const SUPDEF = { // id: [enemy, stage, name, cost, stance, skill fields]
   wsumo_A:    ['wsumo',   'A',  'ตบซูโม่',          1, 'p', { dmg: .9, tear: .5 }],
   wsumo_A1:   ['wsumo',   'A1', 'สะเทือนพื้น',      2, 'f', { dmg: .35, aoe: true, tear: .5 }],
   wsumo_C:    ['wsumo',   'C',  'ซูโม่ยอมแพ้',      3, 'a', { dmg: .5, stun: .5, aoe: true, spGain: 2 }],
+  pair_jay_ming: ['pair', 'P', 'ไพ่ตาย ลูกศรเดียว', 4, 'a', { dmg: .5, aoe: true, acc: 95, weak: .2, weakT: -1, tearWeak: 1, pair: ['jay', 'ming'] }],   // Ming flings his cards across the line, Jay's arrow follows: all enemies, weak 2 rounds, already-weak ones lose a cloth layer
 };
 function supCard(id, n) {
   const d = SUPDEF[id]; if (!d) return null;
@@ -1613,7 +1614,7 @@ function supCard(id, n) {
   if (f.aoe) { sk.tgt = f.heal ? 'allies' : [1, 2, 3]; }
   if (sk.dmg) sk.dmg = +(sk.dmg * k).toFixed(2);
   sk.counter = isCounter(sk);
-  return { cid: `sup:${id}:${n || 0}`, type: 'sup', hu: null, sup: id, n: nm, ic: 'rip', sk, cost, stance, counter: sk.counter, rar, art: `ecard/${en}_${st}` };
+  return { cid: `sup:${id}:${n || 0}`, type: 'sup', hu: null, sup: id, n: nm, ic: 'rip', sk, cost, stance, counter: sk.counter, rar, art: f.pair ? `pcard/pair_${f.pair.join('_')}` : `ecard/${en}_${st}` };
 }
 const SUP_MAX = 6; // support cards allowed in a deck
 /* drops: when a painted warden leaves a stage (a layer torn, or HP wearing the torn picture down) that stage's card may drop;
@@ -1650,7 +1651,7 @@ function partyDeck() {
   const heroes = (RUN && RUN.party ? RUN.party.map(u => S.roster.find(h => h.uid === u)).filter(Boolean) : S.roster.slice(0, 3));
   const deck = []; heroes.forEach(h => deck.push(...heroCards(h)));
   const have = Object.assign({}, S.coll || {}), used = {};
-  (S.deck && S.deck.sup || []).slice(0, SUP_MAX).forEach(id => { if ((have[id] || 0) > (used[id] || 0)) { const c = supCard(id, used[id] || 0); if (c) { deck.push(c); used[id] = (used[id] || 0) + 1; } } });
+  (S.deck && S.deck.sup || []).slice(0, SUP_MAX).forEach(id => { const pr = SUPDEF[id] && SUPDEF[id][5].pair; if (pr && !pr.every(x => heroes.some(h => h.id === x))) return; if ((have[id] || 0) > (used[id] || 0)) { const c = supCard(id, used[id] || 0); if (c) { deck.push(c); used[id] = (used[id] || 0) + 1; } } });
   return deck;
 }
 function shuffleA(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -4574,6 +4575,7 @@ const cardsOn = () => { const q = /[?&]cards=(\d)/.exec(location.search); return
 const SP_MAX = 10;
 function cardActor(c) {   // the hero who plays it: a hero card is his own, a support card goes to the hero in focus
   if (c.hu) return B.units.find(x => x.uid === c.hu && !x.dead);
+  const pr = c.sk.pair; if (pr) { const m = alive('h').filter(x => pr.includes(x.id) && !x.stunR); return m.includes(B.focusH) ? B.focusH : m[0]; }   // a pair card is played by one of the two
   const hs = alive('h').filter(x => !x.stunR); return (B.focusH && hs.includes(B.focusH)) ? B.focusH : hs[0];
 }
 /* Pose Chain: a card of another stance played by another hero extends the chain; chain 2+ costs 1 less, 3 = PUMP, 4+ = BURST */
@@ -4586,6 +4588,7 @@ const costNow = c => c.counter && c.sk.ctr ? c.cost : Math.max(0, c.cost - (chai
 function cardWhy(c) {     // why a card cannot be played right now ('' = playable)
   const u = cardActor(c); if (!u) return 'ล้ม';
   if (u.stunR) return 'มึน';
+  if (c.sk.pair && !c.sk.pair.every(x => alive('h').some(h => h.id === x && !h.stunR))) return 'คู่ไม่ครบ';
   if (c.sk.ctr) return 'สวน';   // class counters are played in the enemy phase only (counterWindow)
   if (costNow(c) > B.cs.sp) return 'SP';
   const sk = { ...c.sk, cd: 0 };
@@ -4759,6 +4762,15 @@ function flyCard(c, b) {   // the played card drops to the middle of the screen 
   tmp.style.cssText = `position:absolute;left:${b.left + b.width / 2 - 75 - hb.left}px;top:${b.bottom - 226 - hb.top}px;margin:0;z-index:5`; host.appendChild(tmp);
   const p = cardPlayFx(tmp, host); p.then(() => tmp.remove(), () => tmp.remove()); return p;
 }
+const PAIR_TASK = { 'jay|ming': { id: 'pair_jay_ming', n: 5 } };   // play the two back to back (the DUO combo) N times while their bond is max, then the pair card is yours
+function pairTask(u, prev) {
+  const o = B.units.find(x => x.uid === prev.hu); if (!o || !u.ref || !o.ref) return;
+  const key = [u.id, o.id].sort().join('|'), pt = PAIR_TASK[key]; if (!pt || (S.coll && S.coll[pt.id]) || bondLv(u.ref, o.ref) < 3) return;
+  S.bq = S.bq || {}; S.bq[pt.id] = (S.bq[pt.id] || 0) + 1;
+  if (S.bq[pt.id] >= pt.n) { S.coll = S.coll || {}; S.coll[pt.id] = 1; S.deck = S.deck || { sup: [] }; if (S.deck.sup.length < SUP_MAX) S.deck.sup.push(pt.id); (RUN && (RUN.drops = RUN.drops || []).push(pt.id)); log('<span class="o">ปลดการ์ดคู่!</span> ' + SUPDEF[pt.id][2]); if (window.SPEED !== 0 && !window.AUTO) banner('ปลดการ์ดคู่!'); }
+  else log(`<span class="o">ภารกิจคู่</span> ${S.bq[pt.id]}/${pt.n}`);
+  save();
+}
 async function playCard(c, t) {
   const cs = B.cs, u = cardActor(c); if (!u) return;
   const hel = document.querySelector(`#bTiles [data-cid="${c.cid}"]`), hb = hel && hel.getBoundingClientRect(), fly = hb && window.SPEED !== 0 && !window.AUTO;
@@ -4774,8 +4786,11 @@ async function playCard(c, t) {
   if (n === 3) { alive('h').forEach(h => { h.fx.push({ k: 'buff', dmg: .2, t: 1, pump: 1 }); floater(h, 'PUMP', '#ffd88a', 's'); }); log('<span class="o">PUMP!</span> ทั้งทีมแรง +20% ถึงจบรอบ'); if (!quick) await banner('PUMP!'); }
   let duo = null;   // a DUO pair playing back to back: the second card hits 25% harder
   if (prev && prev.hu !== u.uid) { const pr = duoPartners(u).find(x => x.o.uid === prev.hu); if (pr) { duo = { k: 'buff', dmg: .25, t: 1, duoTmp: 1 }; u.fx.push(duo); floater(u, 'คู่หู', '#ff9ec4', 's'); log(`<span class="o">คู่หู</span> ${u.name} + ${pr.o.name}`); } }
+  const wk = c.sk.tearWeak ? B.units.filter(x => x.side === 'e' && !x.dead && !x.corpse && hasFx(x, 'weak')).map(x => x.uid) : [];
   await useSkill(u, { ...c.sk, cd: 0 }, t);
   if (duo) u.fx = u.fx.filter(f => f !== duo);
+  for (const id of wk) { const e = B.units.find(x => x.uid === id); if (e && !e.dead && !e.corpse && e.cloth > 0) { floater(e, 'ผ้าขาด', '#ff9ec4', 's'); await tearCloth(e, true); } }   // pair card: the already weakened lose a layer
+  if (duo) pairTask(u, prev);
   if (n >= 4 && t && t.side === 'e' && !t.dead && !t.corpse && t.cloth > 0) { if (!quick) await banner('BURST!'); log('<span class="o">BURST!</span> ฉีกผ้าทุกชั้น'); while (t.cloth > 0 && !t.dead) await tearCloth(t, true); }
   if (c.sk.spGain) cs.sp = Math.min(SP_MAX, cs.sp + c.sk.spGain);
   B.active = null; pruneCards(); renderUnits(); drawHand(); showIntents();
