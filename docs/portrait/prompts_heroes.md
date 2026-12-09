@@ -1,44 +1,131 @@
-# การ์ดภาพวาดของ เจ / เฮียหมิง / ยามสิงห์: prompt ส่ง ChatGPT
+# การ์ดภาพวาดของ เจ / เฮียหมิง / ยามสิงห์: prompt ส่ง ChatGPT (แยกรายตัว)
 
-วิธีใช้: เปิดแชตใหม่ 1 แชตต่อ 1 คน แล้วแนบ 2 ภาพ:
-1. ภาพอ้างอิงสไตล์ `web/art/pcard/ben_A.webp`
-2. ภาพของฮีโร่คนนั้นที่มีอยู่แล้ว เอาไว้ให้หน้าตาตรง: เจ `web/art/paint/jay_a1.webp`, หมิง `web/art/paint/ming_1.webp`, สิงห์ `web/art/paint/singh_1.webp`
+กติกาทุกภาพ:
+- พื้นหลังโปร่งใส (ถ้า ChatGPT ทำไม่ได้ ให้ใช้ขาวล้วน #FFFFFF) ไม่มีพื้น ไม่มีเงาที่เท้า ไม่มีแสงฟุ้งรอบตัว
+- ตัวละคร **และอาวุธทั้งชิ้น** ต้องอยู่ในภาพครบ ห้ามโดนขอบตัด เว้นขอบรอบด้านไว้ประมาณ 5%
+- ถ้าท่ายิงธนูหรือปาไพ่ไม่พอดีภาพแนวตั้ง 1024x1536 ให้ใช้ภาพสี่เหลี่ยมจัตุรัส 1536x1536 ได้ ผมจะจัดเข้าการ์ดเอง (ภาพใหญ่กว่าการ์ดได้ แต่ห้ามโดนตัด)
+- 1 แชตต่อ 1 คน ทำ A ก่อน แล้ว A1 แล้ว B ขั้นโป๊ (C) ผมวาดเอง
 
-เริ่มจากภาพ A (ชุดเต็ม) ก่อน ถ้าได้ภาพที่ชอบแล้วค่อยขอ A1 โดยแนบภาพ A ไปด้วย แล้วต่อด้วย B โดยแนบภาพ A1
-ส่วนขั้นโป๊ (C) ผมวาดเองด้วยโค้ด ไม่ต้องขอ ChatGPT
+ดาวน์โหลดภาพอ้างอิง:
+- สไตล์ (ทุกคนใช้ภาพนี้): https://tarvin333-blip.github.io/bara-duel/web/art/pcard/ben_A.webp
+- เจ: https://tarvin333-blip.github.io/bara-duel/web/art/paint/jay_a1.webp และ https://tarvin333-blip.github.io/bara-duel/web/art/paint/jay_a5.webp
+- หมิง: https://tarvin333-blip.github.io/bara-duel/web/art/paint/ming_1.webp
+- สิงห์: https://tarvin333-blip.github.io/bara-duel/web/art/paint/singh_1.webp
 
-## 1) ภาพ A: ชุดเต็ม
-
+ท่อนบังคับ (ต่อท้ายทุก prompt ขั้น A):
 ```
-Image 1 is a STYLE reference only (painterly bara card illustration: rendering, skin, outline
-weight, lighting). Image 2 shows WHO the character is: keep his face, hair, beard, skin tone, body
-build and usual outfit. Do not copy image 1's character.
-
-Draw this character full body, head to toe, standing and facing the viewer (turned at most a little),
-on a plain pure white background, 1024x1536 portrait, no text, no frame, no ground shadow.
-A confident heroic battle pose that fits him. Hands and weapon stay inside the frame.
-He wears his full usual outfit from image 2.
-Keep the whole figure inside the frame with a small white margin on every side.
-```
-
-## 2) ภาพ A1: เสื้อขาด (แนบภาพ A)
-
-```
-Edit the attached image. Keep everything else exactly the same (face, body, pose, skin tone, style,
-canvas size, white background). Only change the clothing: after a hard fight his top is torn open
-and half ripped off, showing his chest and belly, with scratches on the cloth. His trousers/lower
-clothing are still on but torn at the edges.
+Canvas: 1024x1536 portrait with a TRANSPARENT background (if transparency is not possible, pure
+white #FFFFFF). No floor, no ground shadow, no glow, no scenery, no text. The ENTIRE figure AND the
+ENTIRE weapon must be fully inside the canvas with about 5% empty margin on every side: zoom out if
+needed, never crop anything. If the pose cannot fit, use a 1536x1536 square canvas instead.
+Natural bara proportions like image 1: head not too small, legs not oversized, feet fully visible.
+Three-quarter view toward the viewer so the face, chest and belly read clearly. Dynamic action pose.
 ```
 
-## 3) ภาพ B: เหลือแต่กางเกงในดำตัวเล็ก (แนบภาพ A1)
+---
 
+## เจ (นักธนู)
+
+**ขั้น A** แนบ 3 ภาพ: ben_A, jay_a1, jay_a5
 ```
-Edit the attached image. Keep everything else exactly the same (face, body, pose, skin tone, style,
-canvas size, white background). Only change the clothing: all clothes are gone except small tight
-black briefs (snug, slight bulge) and his boots/shoes or footwear. Natural body hair stays.
+Image 1 = STYLE reference only (painterly bara card art: rendering, outline weight, skin shading).
+Images 2 and 3 = WHO he is: keep his face, short dark brown messy hair, full short beard, tanned
+skin, body hair and his outfit. Do not copy image 1's character.
+
+Jay, a 35-year-old ranger archer, lean-muscular athletic bara build (strong but NOT a bodybuilder:
+broad shoulders, defined chest, slim waist, strong thighs). Outfit: sleeveless moss-green hooded
+tunic with a ragged hem, brown leather belt, a leather strap across the chest to a quiver of
+white-feathered arrows on his back, leather bracers on both forearms, brown leather knee boots
+with folded cuffs.
+Pose: SHOOTING. He draws a longbow at full draw: left arm stretched out holding the bow, an arrow
+nocked, right hand pulling the string back to his cheek, eyes focused down the arrow. Body turned
+three-quarter toward the viewer, aiming diagonally toward the viewer's left, legs in a stable wide
+archer stance, focused fierce expression.
+[ท่อนบังคับ]
+```
+**ขั้น A1** แนบภาพ A ที่ได้
+```
+Edit the attached image. Keep everything else exactly the same (face, body, pose, bow, arrow,
+skin tone, style, canvas, background). Only change the clothing: the green tunic is torn open and
+slashed, ripped off one shoulder, hanging in shreds so his chest and belly show, the hood torn.
+The hem is shredded shorter. Chest strap, quiver, bracers and boots stay. A few light scratches.
+```
+**ขั้น B** แนบภาพ A1
+```
+Edit the attached image. Keep everything else exactly the same (face, body, pose, bow, arrow,
+skin tone, style, canvas, background). Only change the clothing: the tunic is gone; he wears only a
+small moss-green loincloth on a thin leather belt, plus the quiver strap, bracers and boots.
+Natural body hair stays.
 ```
 
-ถ้า ChatGPT ปฏิเสธภาพ B ไม่เป็นไร ส่งแค่ A กับ A1 มาก็พอ เดี๋ยวผมทำส่วนที่เหลือเอง
+---
+
+## เฮียหมิง (นักพนัน ปาไพ่)
+
+**ขั้น A** แนบ 2 ภาพ: ben_A, ming_1
+```
+Image 1 = STYLE reference only. Image 2 = WHO he is: keep his face, slicked-back black hair, thick
+black moustache, gold chain, his outfit and build. Do not copy image 1's character.
+
+Ming, a 45-year-old suave gambler, tall muscular bara build with a hairy chest. Outfit: red silk
+dress shirt with sleeves rolled up, unbuttoned halfway down the chest, gold chain, black belt with
+a gold buckle, black slacks, black polished shoes.
+Pose: THROWING CARDS. His right arm has just whipped forward and three razor-edged playing cards
+fly from his fingers toward the viewer, glowing faintly gold, still close to his hand. His left
+hand holds a fanned spread of cards at chest height. Body three-quarter toward the viewer, weight
+on the front foot, confident sly smirk.
+[ท่อนบังคับ]
+```
+**ขั้น A1** แนบภาพ A
+```
+Edit the attached image. Keep everything else exactly the same (face, body, pose, cards, skin
+tone, style, canvas, background). Only change the clothing: the red shirt is torn wide open,
+one sleeve ripped off, the shirt hanging off one shoulder, showing his hairy chest and abs. The
+slacks are slashed at one thigh. Gold chain and shoes stay.
+```
+**ขั้น B** แนบภาพ A1
+```
+Edit the attached image. Keep everything else exactly the same (face, body, pose, cards, skin
+tone, style, canvas, background). Only change the clothing: shirt and slacks are gone; he wears
+only small tight red silk briefs (snug, slight bulge), the gold chain, black socks and shoes.
+Natural body hair stays.
+```
+
+---
+
+## ยามสิงห์ (ยามสิงโต: กระบอง + ไฟฉาย)
+
+**ขั้น A** แนบ 2 ภาพ: ben_A, singh_1
+```
+Image 1 = STYLE reference only. Image 2 = WHO he is: an anthro LION man. Keep his lion head, golden
+fur, dark brown mane in a ponytail, beard-like mane, tail, his uniform and heavy build. Do not copy
+image 1's character.
+
+Singh, a big middle-aged lion night guard, heavy bara build with a round belly and thick arms.
+Outfit: navy police-style guard cap with a gold badge, navy short-sleeve uniform shirt with a
+gold badge, a grey tank top under it, black duty belt with pouches, navy cargo trousers, black
+combat boots, black wristbands. Lion tail out the back.
+Pose: STRIKING. His right hand raises a black baton high, about to swing down; his left hand
+thrusts a bright flashlight forward, its beam aimed at the viewer. Wide stable guard stance, body
+three-quarter toward the viewer, a stern but kind growl.
+[ท่อนบังคับ]
+```
+**ขั้น A1** แนบภาพ A
+```
+Edit the attached image. Keep everything else exactly the same (face, fur, body, pose, baton,
+flashlight, style, canvas, background). Only change the clothing: the uniform shirt is ripped
+open with buttons gone, one sleeve torn, and the grey tank top is torn and pushed up over his
+belly, showing his furry chest and belly. Trousers torn at one knee. Cap, belt and boots stay.
+```
+**ขั้น B** แนบภาพ A1
+```
+Edit the attached image. Keep everything else exactly the same (face, fur, body, pose, baton,
+flashlight, style, canvas, background). Only change the clothing: shirt, tank top, belt and
+trousers are gone; he wears only small tight camouflage-pattern briefs (snug, slight bulge), the
+cap, wristbands and boots.
+```
+
+---
 
 ## 4) พื้นหลังการ์ดตามท่า + ชั้นเอฟเฟกต์ทะลุกรอบ (5 ท่า x 2 ภาพ)
 
