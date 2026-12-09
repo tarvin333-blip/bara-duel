@@ -4125,7 +4125,7 @@ function battle(boss) {
   });
 }
 /* painted hero cards (generated full-body art, cut out) replace the pixel sprite on the battle card */
-const PCARD = { tiger: 'C', ben: 'C', dave: 4 };   // 'C': the file of the bare stage (briefs painted out, mosaic + SECRET); 4: four painted stages A, A1, A2, C (one per cloth layer)
+const PCARD = { tiger: 'C', ben: 'C', dave: 4, jay: 4 };   // 'C': the file of the bare stage (briefs painted out, mosaic + SECRET); 4: four painted stages A, A1, A2, C (one per cloth layer)
 const pcKey = (k, id) => PCARD[id] === 4 ? ({ A: 'A', A1: 'A1', B: 'C', D: 'C', S1: 'A', S2: 'A1', S3: 'A2', S4: 'C' }[k] || 'A') : ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
 const pcSrc = (id, k) => { const st = pcKey(k, id); return `../art/pcard/${id}_${st === 'B' && typeof PCARD[id] === 'string' ? PCARD[id] : st}.webp`; };
 /* painted wardens (art/ecard): the stage follows the cloth, and while he is half stripped his HP picks the torn stage */
@@ -4162,6 +4162,7 @@ function setSprite(u) {
     if (old && B && !B.over) { const d = dropCard(u, old); if (d) dropShow(u, d); } return; }
   let key = u.dd && u.cloth <= 0 && !u.dead && CAST[u.id] && CAST[u.id].down ? 'D' : sprKey(u.cloth, u.clothMax);
   if (key === 'A1' && u.side === 'h' && PCARD[u.id] === 4 && u.hp < u.hpMax * .5) key = 'S3';   // a four-stage painted card: the torn outfit falls further apart below half HP
+  if (key === 'A' && u.side === 'h' && PCARD[u.id] === 4 && u.clothMax === 1) key = u.hp < u.hpMax * .34 ? 'S3' : u.hp < u.hpMax * .67 ? 'S2' : 'A';   // one cloth layer (jay): the painted stages follow his HP until the cloth is gone
   if (u._key === key) return; u._key = key;
   const el = unitEl(u); if (!el) return;
   if (u.side === 'h' && PCARD[u.id]) { const im = el.querySelector('img.pc'); if (im) im.src = pcSrc(u.id, key); return; }
