@@ -975,7 +975,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .dkc .cd{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--hs,.5));pointer-events:none}
 .dkc .cd .nm i,.dkc .cd .who{display:none}.dkc .cd .nm{height:34px;padding-top:6px}.dkc .cd .nm b{font-size:16px;text-align:center}.dkc .cd .fig{bottom:42px}
 .dkc.on{outline:2px solid #ffd88a;outline-offset:2px;border-radius:6px}
-.dkn,.dkd{position:absolute;z-index:3;font:700 10px/1 var(--bd);font-style:normal;padding:2px 4px;border-radius:3px;background:#000c;color:#fff}.dkn{right:2px;top:2px}.dkd{left:2px;bottom:2px;color:#9fe0a8}
+.dkn,.dkd{position:absolute;z-index:3;font:700 10px/1 var(--bd);font-style:normal;padding:2px 4px;border-radius:3px;background:#000c;color:#fff}.dkn{right:2px;top:2px}.dkd{left:2px;top:22px;color:#9fe0a8}
 .dke,.dkq{flex:none;width:calc(150px*.46);height:calc(226px*.46);display:grid;place-items:center;border:1px dashed var(--line2);border-radius:6px;color:var(--dim);font-size:11px}
 .dkq{width:calc(150px*.5);height:calc(226px*.5);font:400 28px var(--hd);background:#0006}
 .dkh{margin:6px 2px 0;font-size:11px;color:var(--dim)}
@@ -989,6 +989,24 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .dropfx>b{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);white-space:nowrap;font:400 22px var(--hd);color:#ffd88a;text-shadow:0 0 12px #ff9a2a,0 2px 0 #000}
 .dropfx.out{transition:.38s;opacity:0;transform:translate(-50%,-50%) scale(.3) translateY(260px)}
 @keyframes dropin{from{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-12deg)}}
+
+
+/* deck sheet review (Opus): one row of slots, readable names, locked cards as dark silhouettes */
+.dkslots{flex-wrap:nowrap;gap:4px;padding:6px 4px;background:linear-gradient(#0009,#0004);border:1px solid var(--line2)}
+.dke{width:calc(150px*.34);height:calc(226px*.34);font:400 14px var(--hd);border-color:#5a4a3a}
+.dkx{position:absolute;right:-4px;top:-5px;z-index:4;width:16px;height:16px;border-radius:50%;background:#7a1010;color:#fff;font:700 12px/15px var(--bd);font-style:normal;text-align:center;box-shadow:0 0 0 1px #000}
+.dkc .cd .nm b{font-size:21px}
+.dks .cd .nm b{font-size:24px}
+.dkc.lock{cursor:default}
+.dkc.lock .cd{filter:grayscale(1) brightness(.32)}
+.dkc.lock .cd .fig img{filter:brightness(0) drop-shadow(0 0 3px #ffffff55)}
+.dkc.lock .cd .nm b,.dkc.lock .cd .gem{visibility:hidden}
+.dkqm{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font:400 28px var(--hd);font-style:normal;color:#e8c27a99;text-shadow:0 2px 0 #000}
+.dkc.on .cd{box-shadow:0 0 0 2px #ffd88a,0 0 14px #ffb347}
+.dkc.on{outline:0}
+.dropfx.r2 .cd{box-shadow:0 0 0 2px #e0b64a,0 0 30px #e0b64acc}
+.dropfx.r3 .cd{box-shadow:0 0 0 2px #fff,0 0 36px #b98aff,0 0 60px #6fd6ff88;animation:urg 1.2s ease-in-out infinite alternate}
+@keyframes urg{to{box-shadow:0 0 0 2px #fff,0 0 46px #ff8ad8,0 0 70px #ffd88a99}}
 
 /* counter window */
 .ctrwin{position:absolute;left:8px;right:8px;bottom:392px;z-index:55;padding:8px 10px;background:linear-gradient(#1a0505f2,#0a0202f2);border:1px solid var(--blood2);box-shadow:0 0 22px #d42a2a88;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
@@ -1803,15 +1821,15 @@ function openDeck(sel) {
   const coll = S.coll || {}, dk = (S.deck = S.deck || { sup: [] }).sup, ids = Object.keys(SUPDEF), used = id => dk.filter(x => x === id).length;
   const own = ids.filter(id => coll[id]), tot = own.reduce((n, id) => n + coll[id], 0), c0 = sel && SUPDEF[sel] ? supCard(sel, 0) : null;
   const cell = (id, mini) => { const c = supCard(id, 0); return `<div class="dkc${sel === id ? ' on' : ''}" data-id="${id}">${coll[id] > 1 ? `<i class="dkn">×${coll[id]}</i>` : ''}${used(id) ? `<i class="dkd">ในเด็ค${used(id) > 1 ? ' ×' + used(id) : ''}</i>` : ''}</div>`; };
-  const slots = Array.from({ length: SUP_MAX }, (_, i) => dk[i] ? `<div class="dkc dks" data-slot="${i}" data-id="${dk[i]}"></div>` : `<div class="dke">ว่าง</div>`).join('');
+  const slots = Array.from({ length: SUP_MAX }, (_, i) => dk[i] ? `<div class="dkc dks" data-slot="${i}" data-id="${dk[i]}"><i class="dkx">×</i></div>` : `<div class="dke">${i + 1}</div>`).join('');
   const prev = c0 ? `<div class="dkp"><div class="dkpc" data-id="${sel}"></div><div class="dkpt"><b>${c0.n}</b><span class="dim">${RAR_N[c0.rar]} · ${STN[c0.stance]} · ${c0.cost} SP</span><p>${c0.sk.d || supDesc(c0.sk)}</p>${used(sel) < coll[sel] && dk.length < SUP_MAX ? `<button class="btn hi" id="dkAdd">ใส่เด็ค</button>` : used(sel) ? `<button class="btn" id="dkDel">เอาออกจากเด็ค</button>` : `<span class="dim">เด็คเต็ม · แตะใบในเด็คเพื่อเอาออกก่อน</span>`}</div></div>` : '<p class="dim" style="margin:6px 2px">แตะการ์ดเพื่อดู · การ์ดฮีโร่ของทีมที่ออกสำรวจเข้าเด็คเองทุกครั้ง</p>';
   modal(`<h3>เด็ค <span class="dim" style="font-size:12px">การ์ดเสริมในเด็ค ${dk.length}/${SUP_MAX} · สะสมแล้ว ${own.length}/${ids.length} แบบ (${tot} ใบ)</span></h3><div class="body dkb">
     <div class="dkrow dkslots">${slots}</div>${prev}
     <div class="dkh">คลังการ์ด · ผู้คุมที่ถูกแก้ผ้าอาจทำการ์ดตกจากท่านั้น</div>
-    <div class="dkgrid">${ids.map(id => coll[id] ? cell(id) : `<div class="dkq">?</div>`).join('')}</div></div><div class="row"><button class="btn" data-close>ปิด</button></div>`,
+    <div class="dkgrid">${ids.map(id => coll[id] ? cell(id) : `<div class="dkc lock" data-id="${id}"><i class="dkqm">?</i></div>`).join('')}</div></div><div class="row"><button class="btn" data-close>ปิด</button></div>`,
     b => {
-      b.querySelectorAll('.dkc,.dkpc').forEach(w => { const id = w.dataset.id, c = supCard(id, 0); if (!c) return; w.style.setProperty('--hs', w.classList.contains('dkpc') ? .66 : w.classList.contains('dks') ? .46 : .5); w.insertBefore(cardFace(c, `../art/${c.art}.webp`), w.firstChild); });
-      b.querySelectorAll('.dkgrid .dkc').forEach(w => w.onclick = () => { sfx('ui'); openDeck(w.dataset.id); });
+      b.querySelectorAll('.dkc,.dkpc').forEach(w => { const id = w.dataset.id, c = supCard(id, 0); if (!c) return; w.style.setProperty('--hs', w.classList.contains('dkpc') ? .66 : w.classList.contains('dks') ? .34 : .5); w.insertBefore(cardFace(c, `../art/${c.art}.webp`), w.firstChild); });
+      b.querySelectorAll('.dkgrid .dkc:not(.lock)').forEach(w => w.onclick = () => { sfx('ui'); openDeck(w.dataset.id); });
       b.querySelectorAll('.dks').forEach(w => w.onclick = () => { sfx('ui'); dk.splice(+w.dataset.slot, 1); save(); openDeck(sel); });
       const add = b.querySelector('#dkAdd'); if (add) add.onclick = () => { dk.push(sel); save(); sfx('ui'); openDeck(sel); };
       const del = b.querySelector('#dkDel'); if (del) del.onclick = () => { dk.splice(dk.lastIndexOf(sel), 1); save(); sfx('ui'); openDeck(sel); };
