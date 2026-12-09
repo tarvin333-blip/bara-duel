@@ -34,6 +34,35 @@ whole weapon must be inside the canvas with empty margin on every side (at least
 needed, never crop anything. Head not too small, legs not oversized, feet fully visible.
 He FACES THE CAMERA (body square to the viewer, at most very slightly turned), eyes on the viewer.
 ```
+
+### เจ ขั้น A ฉบับสำเร็จรูป (Gemini, ก๊อปทีเดียว)
+แนบ 2 ภาพ: 1) docs/portrait/style_ref.jpg 2) web/art/paint/jay_a1.webp
+```
+Image 1 shows two OTHER characters: copy ONLY their drawing style. Do NOT copy their faces, hair,
+bodies or clothes. Image 2 shows WHO he is: copy his face, hair, beard and outfit.
+
+Draw ONE new full-body character card illustration of Jay:
+- Who: a 35-year-old ranger archer, big muscular bara man: broad shoulders, a thick wide hairy
+  chest, big arms, solid waist, strong thighs. His upper body is as massive as image 1's men.
+- Face: his own face from image 2: short dark brown messy hair, full short dark beard, thick
+  eyebrows, tanned skin, a focused fierce look.
+- Outfit: sleeveless moss-green hooded tunic with a deep V-neck showing his hairy chest, a ragged
+  hem at mid-thigh, worn-cloth texture and stitching; brown leather belt; leather strap across the
+  chest to a quiver of white-feathered arrows on his back; leather bracers on both forearms; bare
+  thighs; brown leather knee boots with folded cuffs and buckles.
+- View: FRONT VIEW. His chest, belly and face face the camera, we see his front, NOT his back.
+- Pose: drawing a short recurve bow at full draw toward the left foreground: left arm extended
+  forward-left holding the bow, right hand pulling the string back to his right cheek, the arrow
+  angled forward and slightly toward us. Correct archery anatomy, five fingers on each hand.
+  Legs apart in a firm stance, both boots on the same ground line.
+- Style (from image 1): clean anime cel-shaded bara card art, thick crisp dark outlines, smooth
+  soft-gradient shading with strong contrast, rich saturated colours, smooth skin with no grainy
+  texture and no speckles, bright even lighting.
+- Canvas: 1024x1536 portrait PNG, transparent background. The figure fills about 85% of the
+  height, centred, with empty margin on every side. The whole body, the WHOLE bow and the arrow
+  are inside the canvas, nothing cropped. No floor, no shadow, no scenery, no text.
+```
+
 **ขั้น A1** แนบภาพ A
 ```
 Edit the attached image. Keep everything else exactly the same (face, body, pose, weapon, skin,
