@@ -2599,7 +2599,7 @@ function preloadRun(area, party) {
   const jobs = [], seen = new Set(), img = src => { if (seen.has(src) || RUN_WARM[src]) return; seen.add(src); jobs.push(artImg(src).then(() => { RUN_WARM[src] = 1; })); };
   party.forEach(h => { const A = ARTS[h.id] || {};
     ['crit', 'tear', 'tear2'].forEach(k => [].concat(A[k] || []).forEach(x => typeof x === 'string' && /\.webp$/.test(x) && img(x)));
-    if (PCARD[h.id]) ['S1', 'S2', 'S3', 'S4'].forEach(k => img(pcSrc(h.id, k))); });
+    if (PCARD[h.id]) (PCARD[h.id] === 6 ? MING_ST.map(s => 'm:' + s) : ['S1', 'S2', 'S3', 'S4']).forEach(k => img(pcSrc(h.id, k))); });
   [...(area.pool || []), ...(area.boss || []), area.bossId].forEach(id => (ECARD[id] || []).forEach(k => img(ecSrc(id, k))));
   Object.keys(VFXM).forEach(k => img(`../art/vfx/${k}.png`));
   img(`../art/bg/battle_${area.id}.webp`);
@@ -4125,8 +4125,10 @@ function battle(boss) {
   });
 }
 /* painted hero cards (generated full-body art, cut out) replace the pixel sprite on the battle card */
-const PCARD = { tiger: 'C', ben: 'C', dave: 4, jay: 4 };   // 'C': the file of the bare stage (briefs painted out, mosaic + SECRET); 4: four painted stages A, A1, A2, C (one per cloth layer)
-const pcKey = (k, id) => PCARD[id] === 4 ? ({ A: 'A', A1: 'A1', B: 'C', D: 'C', S1: 'A', S2: 'A1', S3: 'A2', S4: 'C' }[k] || 'A') : ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
+const PCARD = { tiger: 'C', ben: 'C', dave: 4, jay: 4, ming: 6 };   // 6: ming, painted stages A A1 A2 A3 B C (`m:<stage>` keys, see mingStage)   // 'C': the file of the bare stage (briefs painted out, mosaic + SECRET); 4: four painted stages A, A1, A2, C (one per cloth layer)
+const MING_ST = ['A', 'A1', 'A2', 'A3', 'B', 'C'];
+const mingStage = u => { if (u.cloth <= 0) return 'C'; const f = u.hp / u.hpMax; if (u.clothMax === 1) return f >= .8 ? 'A' : f >= .6 ? 'A1' : f >= .4 ? 'A2' : f >= .2 ? 'A3' : 'B'; if (u.cloth >= u.clothMax) return f >= .7 ? 'A' : 'A1'; return f >= .2 ? (f >= .5 ? 'A2' : 'A3') : 'B'; };   // 2 layers: A/A1 (full cloth), A2/A3, briefs when nearly down, C when bare
+const pcKey = (k, id) => PCARD[id] === 6 ? (String(k).startsWith('m:') ? k.slice(2) : ({ B: 'C', D: 'C' }[k] || 'A')) : PCARD[id] === 4 ? ({ A: 'A', A1: 'A1', B: 'C', D: 'C', S1: 'A', S2: 'A1', S3: 'A2', S4: 'C' }[k] || 'A') : ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
 const PC_NOBARE = {};   // jay_C is live WITHOUT mosaic on purpose (user asked to try it 2026-12-09); put jay: 'B' back to show briefs
 const pcSrc = (id, k) => { let st = pcKey(k, id); if (st === 'C' && PC_NOBARE[id]) st = PC_NOBARE[id]; return `../art/pcard/${id}_${st === 'B' && typeof PCARD[id] === 'string' ? PCARD[id] : st}.webp`; };
 /* painted wardens (art/ecard): the stage follows the cloth, and while he is half stripped his HP picks the torn stage */
@@ -4145,13 +4147,13 @@ function buildBattleDOM() {
     const box = side === 'h' ? $('#hSide') : $('#eSide'); box.innerHTML = '';
     B.units.filter(u => u.side === side).forEach(u => {
       const d = document.createElement('div'); d.className = 'u ' + side; d.id = 'U' + u.uid;
-      const pc = side === 'h' && PCARD[u.id], pe = isPE(u), spr = pc ? `<img class="pc" src="${pcSrc(u.id, sprKey(u.cloth, u.clothMax))}" alt="">` : pe ? `<img class="pe" src="${ecSrc(u.id, ecKey(u))}" alt="">` : spriteHTML(u.id, sprKey(u.cloth, u.clothMax)), bars = '<div class="bars"><div class="hp"><b></b><i></i><s></s></div><div class="fd"><i></i></div></div>';
+      const pc = side === 'h' && PCARD[u.id], pe = isPE(u), spr = pc ? `<img class="pc" src="${pcSrc(u.id, PCARD[u.id] === 6 ? 'm:' + mingStage(u) : sprKey(u.cloth, u.clothMax))}" alt="">` : pe ? `<img class="pe" src="${ecSrc(u.id, ecKey(u))}" alt="">` : spriteHTML(u.id, sprKey(u.cloth, u.clothMax)), bars = '<div class="bars"><div class="hp"><b></b><i></i><s></s></div><div class="fd"><i></i></div></div>';
       d.innerHTML = side === 'h'
         ? `<div class="cfr"></div><div class="mk"></div><div class="bw"><div class="body${pc ? ' pcb' : ''}"><div class="flip">${spr}</div></div></div><span class="cl"></span><i class="crk"></i><i class="crl"></i><div class="st"></div>
           <div class="cinfo"><div class="nm"><b></b><small></small></div>${bars}<div class="row2"><span class="cp"></span><small class="fdn"></small></div></div>`
         : `<div class="mk"></div><div class="st"></div><div class="body"><div class="flip">${spr}</div></div><span class="cl"></span>${bars}`;
       d.onclick = () => onUnitTap(u); if (pe) d.classList.add('pe');
-      box.appendChild(d); jigBind(u.uid, d, u.id); u._key = pe ? ecKey(u) : sprKey(u.cloth, u.clothMax);
+      box.appendChild(d); jigBind(u.uid, d, u.id); u._key = pe ? ecKey(u) : pc === 6 ? 'm:' + mingStage(u) : sprKey(u.cloth, u.clothMax);
     });
   });
   $('#bStage').classList.remove('focus'); $('#bStage').style.transform = '';
@@ -4164,6 +4166,7 @@ function setSprite(u) {
   let key = u.dd && u.cloth <= 0 && !u.dead && CAST[u.id] && CAST[u.id].down ? 'D' : sprKey(u.cloth, u.clothMax);
   if (key === 'A1' && u.side === 'h' && PCARD[u.id] === 4 && u.hp < u.hpMax * .5) key = 'S3';   // a four-stage painted card: the torn outfit falls further apart below half HP
   if (key === 'A' && u.side === 'h' && PCARD[u.id] === 4 && u.clothMax === 1) key = u.hp < u.hpMax * .34 ? 'S3' : u.hp < u.hpMax * .67 ? 'S2' : 'A';   // one cloth layer (jay): the painted stages follow his HP until the cloth is gone
+  if (u.side === 'h' && PCARD[u.id] === 6) key = 'm:' + mingStage(u);   // ming: six painted stages by cloth layer and HP
   if (u._key === key) return; u._key = key;
   const el = unitEl(u); if (!el) return;
   if (u.side === 'h' && PCARD[u.id]) { const im = el.querySelector('img.pc'); if (im) im.src = pcSrc(u.id, key); return; }
