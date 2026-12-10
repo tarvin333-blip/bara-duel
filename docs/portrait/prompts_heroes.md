@@ -249,3 +249,15 @@ Draw ONE new full-body character card illustration of Ben:
   centred, with empty margin on every side. The whole body and the WHOLE axe are inside the
   canvas, nothing cropped. No floor, no shadow, no scenery, no text, no glow behind him.
 ```
+
+**เบน ขั้น A (ใช้จริง, 2026-12-10)**: `art/src/ben/A3_orig.webp` (1500x2000, ขวานพาดบ่า หุ่นหนาแบบหมิง) -> `A3.png`
+
+**เบน ขั้น A1 (ขาด)** แนบภาพ A3_orig
+```
+Edit the attached image. Keep everything else exactly the same (face, stern expression, hair,
+beard, body, pose, axe, skin, drawing style, canvas size, white background). Only change the
+clothing: the plaid flannel shirt is torn, both sleeves ripped off at the shoulder seams with
+ragged edges, the front shredded and hanging open; the ribbed tank top is ripped down the middle
+from the neckline to the belly, showing his hairy chest and the top of his round belly; the jeans
+are torn open at one knee and one thigh. Belt and boots stay. A few light scratches on the skin.
+```
