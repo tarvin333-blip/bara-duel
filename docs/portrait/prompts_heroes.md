@@ -232,13 +232,15 @@ Draw ONE new full-body character card illustration of Ben:
   very broad shoulders, a thick wide hairy chest, big round arms, a solid thick belly,
   thick strong thighs, a big head with a friendly rounded face shape like image 1.
 - Face: his own face from image 2, drawn in image 1's style: short messy dark brown hair,
-  full thick dark beard, thick eyebrows, a warm confident grin, eyes looking at the camera.
+  full thick dark beard, thick heavy eyebrows drawn low, a stern serious face: mouth closed in a
+  firm straight line, no smile, a calm intense stare straight at the camera, quiet and stoic like
+  a man of few words.
 - Outfit: red-and-black plaid flannel shirt worn open with rolled-up sleeves, a tight olive-green
   tank top under it stretched over his chest and belly, chest hair showing at the neckline,
   brown leather belt with a steel buckle, faded blue jeans worn a little tight on the thighs,
   brown leather work boots.
 - View: FRONT VIEW, chest, belly and face square to the camera.
-- Pose: ready to chop. He holds a big wood-cutting axe with both hands, lifted high over his
+- Pose: ready to chop, steady and grim, no flourish. He holds a big wood-cutting axe with both hands, lifted high over his
   right shoulder about to swing down toward the camera, the steel axe head shining. Legs wide
   apart in a strong stance, both boots on the same ground line. Correct hands, five fingers each.
 - Style (from image 1): clean anime cel-shaded bara card art, thick crisp dark outlines, smooth
