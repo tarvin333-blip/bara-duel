@@ -276,3 +276,16 @@ The jeans are badly shredded: big rips on both thighs and knees, the belt is unb
 loose, the top button is open and the zip is half down, showing the waistband of dark brown swim
 briefs underneath. Boots stay. A few light scratches on the skin, a light sheen of sweat.
 ```
+
+### Ben A2 (done 2026-12-10)
+`art/src/ben/A2_orig.png` (1752x2336 -> 1500x2000, lines up). User chose WHITE swim briefs. Sheet `docs/portrait/ben_stages.jpg`.
+
+### Ben B prompt (attach A2_orig.png)
+```
+This is my own original cartoon character for my game, not a real person.
+Edit the attached image. Keep everything else exactly the same (face, stern expression, hair,
+beard, body, pose, axe, skin, sweat, red plaid scrap tied on his wrist, drawing style, canvas
+size, background). Only change the clothing: the jeans and the belt are gone completely. He now
+wears only tight white swim briefs and his brown work boots. Show his thick hairy thighs and
+knees. Keep the red plaid scrap on his wrist.
+```
