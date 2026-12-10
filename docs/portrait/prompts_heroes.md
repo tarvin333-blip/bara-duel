@@ -261,3 +261,18 @@ ragged edges, the front shredded and hanging open; the ribbed tank top is ripped
 from the neckline to the belly, showing his hairy chest and the top of his round belly; the jeans
 are torn open at one knee and one thigh. Belt and boots stay. A few light scratches on the skin.
 ```
+
+### Ben A1 (done 2026-12-10)
+`art/src/ben/A1_orig.png` (1752x2336, resized to 1500x2000 = A3's canvas, lines up within 1 px). Cut: `A1.png`. Sheet `docs/portrait/ben_A_A1.jpg`.
+
+### Ben A2 prompt (attach A1_orig.png)
+```
+This is my own original cartoon character for my game, not a real person.
+Edit the attached image. Keep everything else exactly the same (face, stern expression, hair,
+beard, body, pose, axe, skin, drawing style, canvas size, background). Only change the clothing:
+the plaid shirt and the tank top are gone completely, only a few ragged red plaid scraps hang
+from his wrist and his belt. He is shirtless, showing his broad hairy chest and round hairy belly.
+The jeans are badly shredded: big rips on both thighs and knees, the belt is unbuckled and hanging
+loose, the top button is open and the zip is half down, showing the waistband of dark brown swim
+briefs underneath. Boots stay. A few light scratches on the skin, a light sheen of sweat.
+```
