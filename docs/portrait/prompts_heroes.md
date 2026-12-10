@@ -289,3 +289,6 @@ size, background). Only change the clothing: the jeans and the belt are gone com
 wears only tight white swim briefs and his brown work boots. Show his thick hairy thighs and
 knees. Keep the red plaid scrap on his wrist.
 ```
+
+### Ben B (done 2026-12-10)
+`art/src/ben/B_orig.png` (white swim briefs, lines up). Sheet `docs/portrait/ben_stages.jpg` (A / A1 / A2 / B). Next: C = user's own nude + pasted organ (attach B_orig.png).
