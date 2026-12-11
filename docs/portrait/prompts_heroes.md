@@ -292,3 +292,14 @@ knees. Keep the red plaid scrap on his wrist.
 
 ### Ben B (done 2026-12-10)
 `art/src/ben/B_orig.png` (white swim briefs, lines up). Sheet `docs/portrait/ben_stages.jpg` (A / A1 / A2 / B). Next: C = user's own nude + pasted organ (attach B_orig.png).
+
+### Ben C prompt (attach B_orig.png) — user pastes + mosaics the organ himself afterwards
+```
+This is my own original cartoon character for my game, not a real person. Adult man.
+Edit the attached image. Keep everything else exactly the same (face, stern expression, hair,
+beard, body, pose, axe, skin, sweat, red plaid scrap on his wrist, brown work boots, drawing
+style, canvas size, background). Only change: the white swim briefs are gone, he stands
+completely bare except for his boots and the wrist scrap. Show natural dark pubic hair under
+his round hairy belly, thick hairy thighs, same lighting and cel shading as the rest of him.
+```
+Fallback if refused: "...the white swim briefs are gone; he covers his groin with one hand..." (no mosaic needed then, like Dave's hat).
