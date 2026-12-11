@@ -396,6 +396,9 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #vn .vch{position:absolute;top:0;height:100%;aspect-ratio:128/180;transition:all .9s cubic-bezier(.2,.8,.3,1);opacity:0;pointer-events:none}
 #vn .vch img{position:absolute;left:0;bottom:0;width:100%;image-rendering:pixelated;transform-origin:50% 100%}
 #vn .vch.on{opacity:1}
+#vn .vch img.pt{height:100%;object-fit:contain;object-position:50% 100%;image-rendering:auto}
+#explore .party .u.h .body .xpt{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 4px 6px #000a)}
+img.pt{image-rendering:auto;object-fit:contain;object-position:50% 100%}.hs-spr.pt{width:100%;max-height:240px}.fslot img.pt{height:78px;width:auto}
 #vn .vch.close img{animation:vbreath 4s ease-in-out infinite}
 #vn .vch img{transition:filter .5s}
 #vn .vch.dimmed img{filter:brightness(.45) saturate(.7)!important}
@@ -808,9 +811,27 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #runLoad b{font-size:24px;letter-spacing:.06em}#runLoad i{font-style:normal;font-size:14px;color:#c9a9a0}
 #runLoad .rl-bar{width:min(70%,280px);height:6px;border-radius:3px;background:#3a2226;overflow:hidden}#runLoad .rl-bar s{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8862e,#f2d48a);transition:width .2s}
 #runLoad.out{opacity:0}
+.sti{width:1.05em;height:1.05em;vertical-align:-.17em;fill:currentColor;filter:drop-shadow(0 1px 0 #0009)}
+.cd .stn{color:#fff;display:flex;align-items:center;justify-content:center}.cd .stn .sti{width:15px;height:15px}
+.cd.st-p .stn{background:radial-gradient(circle at 35% 30%,#ffc46b,#b05a10)}.cd.st-f .stn{background:radial-gradient(circle at 35% 30%,#ff8a6b,#a3160c)}.cd.st-w .stn{background:radial-gradient(circle at 35% 30%,#8fe6ff,#14708f)}.cd.st-c .stn{background:radial-gradient(circle at 35% 30%,#ff9be6,#9c2a82)}.cd.st-a .stn{background:radial-gradient(circle at 35% 30%,#fff0a0,#b08a12)}
+#rdy{position:absolute;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#1a0d0fcc,#050304f2 70%);transition:opacity .35s;pointer-events:auto}
+#rdy b{font:900 54px/1 Cinzel,Georgia,serif;letter-spacing:.12em;color:#f2d48a;text-shadow:0 0 18px #b8862e,0 4px 0 #000}
+#rdy i{font-style:normal;margin-top:12px;color:#c9a9a0;font-size:14px}
+#rdy .rl-bar{width:min(60%,240px);height:5px;border-radius:3px;background:#3a2226;overflow:hidden;margin-top:12px}#rdy .rl-bar s{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8862e,#f2d48a);transition:width .2s}
+#rdy.fight b{font-size:80px;color:#fff3df;text-shadow:0 0 30px #ff3b3b,0 0 8px #ff8a6b,0 5px 0 #000;animation:fgt .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes fgt{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}
+#rdy.out{opacity:0;pointer-events:none}
+#rdy .rdw{position:absolute;left:0;bottom:0;display:flex;opacity:.01;pointer-events:none}#rdy .rdw img{height:60px}
+#cFx{position:absolute;right:8px;bottom:430px;z-index:31;width:calc(100% - 150px*var(--zs,.82) - 30px);max-width:210px;display:none;pointer-events:none;background:#0d0a09e6;border:1px solid #4a3a2c;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.35;color:#e9dcc4;box-shadow:0 6px 18px #000a}
+#cFx.on{display:block;animation:zin .16s ease-out}
+#cFx h4{margin:0 0 5px;font:700 13px var(--bd,serif);color:#f2d48a}
+#cFx .cl{display:flex;gap:3px;margin:4px 0 6px}#cFx .cl span{flex:1;text-align:center;border-radius:5px;padding:3px 0;background:#2a2220;color:#8d7d68;font-size:10.5px;line-height:1.2}
+#cFx .cl span.on{background:var(--sc,#b8862e);color:#fff;font-weight:700;box-shadow:0 0 10px var(--sc,#b8862e)}#cFx .cl span.was{background:#4a3a2c;color:#d8c8b0}
+#cFx p{margin:3px 0}#cFx .ok{color:#9fe0a8}#cFx .no{color:#ff9a8a}#cFx .big{font-size:15px;font-weight:700;color:#fff3df}
+
 #runLoad::before{content:'';position:absolute;inset:0;background:var(--rlbg) center 20%/cover no-repeat;opacity:.38;z-index:-1;animation:rlz 9s ease-out forwards}#runLoad{isolation:isolate;justify-content:flex-end;padding-bottom:18%}#runLoad b,#runLoad i{text-shadow:0 2px 8px #000}
 @keyframes rlz{from{transform:scale(1.08)}to{transform:scale(1)}}
-#battle .u.h .body.pcb{width:128%;left:-14%;top:-2px;aspect-ratio:auto;height:auto}
+#battle .u.h .body.pcb{width:min(128%,190px);left:max(-14%,calc(50% - 95px));top:-2px;aspect-ratio:auto;height:auto}
 #battle .u.h .body.pcb .flip{display:block}
 #battle .u.h .pc{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 5px #000a)}
 #battle .u.h.act:has(.pcb) .bw{inset:-76px -8px 0 -8px;clip-path:none;-webkit-mask:linear-gradient(#000 calc(100% - 46px),transparent calc(100% - 4px));mask:linear-gradient(#000 calc(100% - 46px),transparent calc(100% - 4px))}   /* mask clips to its own box, so the box itself is made taller to let the head break out */
@@ -962,6 +983,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 .d20.d6r{cursor:pointer}
 .d20.d6r .d20-t b{display:block;font:400 30px var(--hd);color:#fff3df;letter-spacing:.06em}
 .d20.d6r .d20-r{bottom:auto;top:60%;transition:.2s}
+.d20:not(.d6r) .d20-r{bottom:auto;top:20%;flex-wrap:wrap;justify-content:center;max-width:92%;padding:8px 18px;border-radius:14px;background:#000b;box-shadow:0 0 24px #000}.d20:not(.d6r) .d20-r em{flex-basis:100%;text-align:center;margin:0}
 .d20.d6r .d20-r b{font-size:64px}
 .d20.d6r .d20-r em{color:#ffd88a;font-size:30px}
 .spfly{position:absolute;z-index:61;pointer-events:none;font:400 30px var(--hd);color:#ffd88a;text-shadow:0 0 12px #ff9a2a,0 2px 0 #000;white-space:nowrap}
@@ -1159,6 +1181,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
 #bTiles .cd.cd.hc.hc .fig img[src$=".png"],#cZoom .cd.cd.cd .fig img[src$=".png"],#battle > .cd.cd.cd .fig img[src$=".png"]{height:100%;object-fit:contain;object-position:50% 80%}
 #battle > .cd.cd.cd.open .fig{left:-24px;right:-24px;top:-52px;bottom:-6px;overflow:visible;border-radius:0;clip-path:inset(-400px -400px 8px -400px);filter:drop-shadow(0 4px 8px #000c);transition:left .34s,right .34s,top .34s,bottom .34s cubic-bezier(.2,.8,.3,1)}
 #battle > .cd.cd.cd.open .fig img{height:100%;object-fit:contain;object-position:50% 0}
+#battle > .cd.open .fig{z-index:2}#battle > .cd.open .frm{z-index:1}#battle > .cd.open .gem,#battle > .cd.open .stn,#battle > .cd.open .bot{z-index:3}   /* played: the figure stands in front of the frame */
 /* drawing: new cards fly in from the deck at the right, face down, and turn over */
 #bTiles .hw.drw{animation:cdraw .62s cubic-bezier(.2,.85,.3,1) both;animation-delay:calc(var(--di)*110ms)}
 @keyframes cdraw{0%{transform:translate(220px,40px) rotate(28deg) scale(.55);opacity:0}18%{opacity:1}70%{transform:translate(0,-18px) rotate(-3deg) scale(1.06)}100%{transform:none}}
@@ -1223,7 +1246,7 @@ h1,h2,h3{font-family:var(--hd);font-weight:400;margin:0;color:var(--bone);letter
     </div>
     <div class="hud">
       <div class="frame hp-panel" id="hPanel"></div>
-      <div class="ctip" id="cInfo"></div><div id="cZoom"></div><div class="frame skp"><div class="cbar" id="cBar" style="display:none"></div><div class="tiles" id="bTiles"></div><div class="skinfo" id="skinfo"></div></div>
+      <div class="ctip" id="cInfo"></div><div id="cZoom"></div><div id="cFx"></div><div class="frame skp"><div class="cbar" id="cBar" style="display:none"></div><div class="tiles" id="bTiles"></div><div class="skinfo" id="skinfo"></div></div>
       <div class="frame logp"><div class="lg" id="blog"></div></div>
       <div class="bmore" id="bMore"><button class="btn" data-x="move"></button><button class="btn" data-x="pass"></button><button class="btn" id="bItem"></button><button class="btn" id="bFlee"></button></div>
     </div>
@@ -1600,7 +1623,8 @@ function kit(h) {
 /* ---- CARDS (step 1: data layer; spec docs/cards_mock/SPEC.md) ----
    Hero cards come from kit(h) (so gym tiers and paths apply), support cards from enemy stage drops.
    stance: p=💪 พลัง, f=🔥 ร้อน, w=💦 อึด, c=❤️ เสน่ห์, a=⭐ any. Resolving a card is still useSkill(u, sk, t). */
-const STANCE = { p: '💪', f: '🔥', w: '💦', c: '❤️', a: '⭐' };
+const STI = { p: 'M13.5 2 4 14h7l-1.5 8L19 10h-7z', f: 'M12 2c.6 3.6 5.6 5.6 5.6 11a5.6 5.6 0 0 1-11.2 0c0-3 1.8-4.4 2.4-7 1 .9 1.9 2.1 2 3.9C12.3 8 12.4 5 12 2z', w: 'M12 2.5C9.3 7 6.2 10.3 6.2 14.2a5.8 5.8 0 0 0 11.6 0C17.8 10.3 14.7 7 12 2.5z', c: 'M12 20.6S3.6 15.4 3.6 9.6A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8.4 2.4c0 5.8-8.4 11-8.4 11z', a: 'm12 2.3 2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17.2l-6.1 3.4 1.4-6.7-5-4.6 6.8-.8z' };
+const STANCE = Object.fromEntries(Object.entries(STI).map(([k, d]) => [k, `<svg class="sti" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`]));   // own glyphs: bolt, flame, drop, heart, star (were emoji)
 const STN = { p: 'พลัง', f: 'ไฟ', w: 'เหงื่อ', c: 'เสน่ห์', a: 'ดาว' };
 const STC = { p: '#e08a2e', f: '#ef3b2c', w: '#36b8dc', c: '#e45dc0', a: '#f2cc4e' };   // stance colours: card background, burst, chain pips
 const RAR = ['N', 'R', 'SR', 'UR'];
@@ -2180,7 +2204,7 @@ const cardK = id => { const f = FOOT[id] || [4, 176]; return clamp(166 / (f[1] -
 function heroCard(h, extra = '') {
   const busy = h.busy === S.week; seeSpr(h.id, sprKey(h.cloth, h.clothMax));
   return `<div class="hcard ${busy ? 'off' : ''}" data-u="${h.uid}">${extra}<span class="lv">Lv${h.lvl}</span>
-    <img class="px" src="${art(h.id, sprKey(h.cloth, h.clothMax))}" alt="" style="transform:scale(${cardK(h.id)});transform-origin:50% ${((FOOT[h.id] || [4, 176])[1] / 180 * 100).toFixed(1)}%">
+    ${heroImg(h.id, sprKey(h.cloth, h.clothMax), '', `transform:scale(${cardK(h.id)});transform-origin:50% ${((FOOT[h.id] || [4, 176])[1] / 180 * 100).toFixed(1)}%`)}
     <div class="nm">${h.name}</div><div class="cl">${CLS[h.tribe].n}${busy ? (h.down === S.week ? ' · บาดเจ็บ' : ' · พัก') : ''}</div>
     ${RUN && RUN.party.includes(h.uid) ? (st => `<div class="hc-hp"><div class="bar2"><i style="width:${Math.round(h.hp / st.hpMax * 100)}%;background:${h.dd ? '#7a1010' : '#c0392b'}"></i></div><span>${h.dd ? 'ปางตาย' : `HP ${h.hp}/${st.hpMax}`} · ผ้า ${'▮'.repeat(h.cloth)}${'▯'.repeat(h.clothMax - h.cloth)}</span></div>`)(hStats(h)) : ''}
     <div class="bar2"><i style="width:${h.fade / 2}%;background:var(--fade)"></i></div>${fadeTag(h)}</div>`;
@@ -2203,7 +2227,7 @@ function heroSheet(h) {
   const bonds = S.roster.filter(o => o !== h && bondLv(h, o) > 0).sort((a, b) => bondLv(h, b) - bondLv(h, a));
   modal(`<div class="hs">
       <div class="hs-l">
-        <img class="px hs-spr" src="${art(h.id, sprKey(h.cloth, h.clothMax))}" alt="">
+        ${heroImg(h.id, sprKey(h.cloth, h.clothMax), 'hs-spr')}
         <div class="hs-kv"><span>HP</span><b>${st.hpMax}</b><span>พลัง</span><b>${st.dmin}-${st.dmax}</b><span>เร็ว</span><b>${st.spd}</b>
           <span>หลบ</span><b>${st.dodge}</b><span>คริ</span><b>${st.crit}%</b><span>ผ้า</span><b>${h.cloth}/${h.clothMax}</b></div>
       </div>
@@ -2554,7 +2578,7 @@ $('#bEmbark').onclick = async () => {
   const gift = S.gold < 60 && S.giftWeek !== S.week ? { food: 4, oil: 1 } : null;   // a broke camp still eats
   const RK = ['หน้า', 'กลาง', 'หลัง'];
   const slotHtml = r => { const h = slots[r]; const sk = h ? kit(h) : [], ok = sk.filter(x => x.use && x.use.includes(r + 1)).length;
-    return `<div class="fslot ${h ? 'on' : ''}" data-s="${r}"><span class="fs-r">${RK[r]} · ${r + 1}</span>${h ? `<img class="px" src="${art(h.id, sprKey(h.cloth, h.clothMax))}" alt=""><b>${h.name}</b>
+    return `<div class="fslot ${h ? 'on' : ''}" data-s="${r}"><span class="fs-r">${RK[r]} · ${r + 1}</span>${h ? `${heroImg(h.id, sprKey(h.cloth, h.clothMax))}<b>${h.name}</b>
       <span class="fs-k ${ok < 2 ? 'warn' : ''}">ใช้ได้ ${ok}/${sk.length} ท่า</span>` : '<span class="fs-e">ลากมาวาง</span>'}</div>`; };
   const draw = () => {
     const pack = { ...FREE }; [S.items || {}, gift || {}].forEach(o => Object.entries(o).forEach(([k, n]) => pack[k] = (pack[k] || 0) + n));
@@ -2869,7 +2893,7 @@ function renderParty(walk) {
   const sig = ps.map(h => h.uid + h.cloth).join();
   if (box.dataset.sig !== sig) {
     box.dataset.sig = sig;
-    box.innerHTML = ps.map(h => `<div class="u h" data-u="${h.uid}"><div class="body"><div class="flip">${spriteHTML(h.id, sprKey(h.cloth, h.clothMax))}</div></div><div class="bars"><div class="hp"><i></i></div><div class="fd"><i></i></div></div></div>`).join('');
+    box.innerHTML = ps.map(h => `<div class="u h" data-u="${h.uid}"><div class="body"><div class="flip">${heroPaint(h.id, sprKey(h.cloth, h.clothMax)) ? `<img class="xpt" src="${heroPaint(h.id, sprKey(h.cloth, h.clothMax))}" alt="">` : spriteHTML(h.id, sprKey(h.cloth, h.clothMax))}</div></div><div class="bars"><div class="hp"><i></i></div><div class="fd"><i></i></div></div></div>`).join('');
   }
   ps.forEach(h => { const el = box.querySelector(`[data-u="${h.uid}"]`); if (!el) return; const st = hStats(h);
     el.querySelector('.hp i').style.width = (h.hp / st.hpMax * 100) + '%'; el.querySelector('.fd i').style.width = (h.fade / 2) + '%'; el.classList.toggle('dd', !!h.dd); });
@@ -4173,12 +4197,32 @@ function battle(boss) {
     show('battle'); buildBattleDOM(); if (boss && !RUN.spar) narr('boss'); if (RUN.spar) log(`<span class="o">ประลองกับ ${units[0].name} · ไม่มีใครตาย</span>`);
     const f = S.flags || {};
     (async () => {
+      await readyFight();
       setTimeout(() => { const hs = alive('h'); if (hs.length) bark(pick(hs), 'start'); }, 900);
       if (units.some(u => u.story)) { await sleep(300); await vn(STORY_TIGER_PRE()); tipLater('tigerfight'); }
       if (f.dave && !f.jayArrow && (f.jayStage || 0) >= 2 && !RUN.fsDone && !boss) { f.jayArrow = 1; RUN.fsDone = true; RUN.jayShot = true; save(); await sleep(700); await jayArrow(); }
       if (cardsOn()) cardLoop(); else battleLoop();
     })();
   });
+}
+/* READY... FIGHT!: every picture this fight can show is decoded and painted once (hidden) before the first round, so nothing loads mid-fight */
+async function readyFight() {
+  if (window.SPEED === 0 || window.AUTO || window.AUTOASK) return;
+  const src = new Set(), add = x => x && src.add(x);
+  B.units.forEach(u => { if (isPE(u)) ECARD[u.id].forEach(k => add(ecSrc(u.id, k)));
+    else if (u.side === 'h' && PCARD[u.id]) { (PCARD[u.id] === 6 ? PST[u.id].st.map(s => 'm:' + s) : ['S1', 'S2', 'S3', 'S4']).forEach(k => add(pcSrc(u.id, k)));
+      Object.values(SKART[u.id] || {}).flat().forEach(f => [f, ...[].concat(SKSTRIP[f] || [])].forEach(x => add(`../art/skill/${x}.webp`))); } });
+  ((S.deck && S.deck.sup) || []).forEach(id => { const c = supCard(id, 1); if (c) add(`../art/${c.art}.webp`); });
+  Object.keys(VFXM).forEach(k => add(`../art/vfx/${k}.png`));
+  const ov = document.createElement('div'); ov.id = 'rdy';
+  ov.innerHTML = `<b>READY</b><i>เตรียมการต่อสู้…</i><div class="rl-bar"><s></s></div><div class="rdw">${[...src].map(x => `<img src="${x}" alt="">`).join('')}</div>`;
+  $('#battle').appendChild(ov);
+  const bar = ov.querySelector('s'), L = [...src]; let n = 0;
+  const jobs = L.map(x => artImg(x).then(() => { n++; bar.style.width = Math.round(n / L.length * 100) + '%'; }));
+  await Promise.all([Promise.race([Promise.all(jobs), sleep(7000)]), sleep(650)]);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // the hidden strip has been painted: textures are on the GPU
+  ov.classList.add('fight'); ov.querySelector('b').textContent = 'FIGHT!'; ov.querySelector('i').textContent = ''; ov.querySelector('.rl-bar').remove(); sfx('crit');
+  await sleep(700); ov.classList.add('out'); setTimeout(() => ov.remove(), 400);
 }
 /* painted hero cards (generated full-body art, cut out) replace the pixel sprite on the battle card */
 const PCARD = { tiger: 'C', ben: 6, dave: 4, jay: 4, ming: 6 };   // 6: ming, painted stages A A1 A2 A3 B C (`m:<stage>` keys, see mingStage)   // 'C': the file of the bare stage (briefs painted out, mosaic + SECRET); 4: four painted stages A, A1, A2, C (one per cloth layer)
@@ -4188,6 +4232,8 @@ const heroStage = u => { if (u.id === 'ming') return mingStage(u); if (u.cloth <
 const mingStage = u => { if (u.cloth <= 0) return 'C'; const f = u.hp / u.hpMax; if (u.clothMax === 1) return f >= .8 ? 'A' : f >= .6 ? 'A1' : f >= .4 ? 'A2' : f >= .2 ? 'A3' : 'B'; if (u.cloth >= u.clothMax) return f >= .7 ? 'A' : 'A1'; return f >= .2 ? (f >= .5 ? 'A2' : 'A3') : 'B'; };   // 2 layers: A/A1 (full cloth), A2/A3, briefs when nearly down, C when bare
 const pcKey = (k, id) => PCARD[id] === 6 ? (String(k).startsWith('m:') ? k.slice(2) : ({ B: 'C', D: 'C' }[k] || 'A')) : PCARD[id] === 4 ? ({ A: 'A', A1: 'A1', B: 'C', D: 'C', S1: 'A', S2: 'A1', S3: 'A2', S4: 'C' }[k] || 'A') : ({ A: 'A', A1: 'A1', B: 'B', D: 'B', S1: 'A', S2: 'A1', S3: 'A1', S4: 'B' }[k] || 'A');
 const PC_NOBARE = { ben: 'B' };   // ben2_C waits for the user's nude   // jay_C is now the censored card (user's mosaic 2026-12-09); the uncensored one is jay_Cx.webp (bonus, unused)
+const heroPaint = (id, k = 'A') => { if (!PCARD[id]) return null; if (PCARD[id] !== 6) return pcSrc(id, k); const st = PST[id].st, m = k === 'A1' ? st[1] : k === 'B' || k === 'D' ? 'C' : /^S\d/.test(k) ? st[Math.min(st.length - 1, (+k.slice(1) - 1) * 2)] : 'A'; return pcSrc(id, 'm:' + m); };   // painted art for the six heroes wherever a pixel sprite was shown (explore, talk scenes, roster)
+const heroImg = (id, k, cls = '', sty = '') => { const p = heroPaint(id, k); return p ? `<img class="pt ${cls}" src="${p}" alt="">` : `<img class="px ${cls}" src="${art(id, k)}" alt="" style="${sty}">`; };
 const pcSrc = (id, k) => { let st = pcKey(k, id); if (st === 'C' && PC_NOBARE[id]) st = PC_NOBARE[id]; return `../art/pcard/${(PST[id] && PST[id].f) || id}_${st === 'B' && typeof PCARD[id] === 'string' ? PCARD[id] : st}.webp`; };
 /* painted wardens (art/ecard): the stage follows the cloth, and while he is half stripped his HP picks the torn stage */
 const ECARD = { wchain: ['A', 'A1', 'A2', 'C'], wneedle: ['A', 'A1', 'A2', 'C'], wchub: ['A', 'A1', 'A2', 'A3', 'A4', 'C'], wsumo: ['A', 'A1', 'C'] };
@@ -4641,6 +4687,19 @@ function chainNext(c) {
   const ext = l && u && u.uid !== l.hu && (c.stance === 'a' || l.stance === 'a' || c.stance !== l.stance);
   return ext ? cs.chain + 1 : 1;
 }
+/* what playing this card does now: damage range, riders, and where it puts the chain (shown beside the big preview) */
+function cardFxHTML(c) {
+  const cs = B.cs, u = cardActor(c), n = chainNext(c), l = cs.last, lu = l && B.units.find(q => q.uid === l.hu), nc = costNow(c), sk = c.sk, why = cardWhy(c);
+  const dm = u && sk.dmg ? `${Math.max(1, Math.round(u.dmin * sk.dmg))}-${Math.max(1, Math.round(u.dmax * sk.dmg))}` : '';
+  const tags = [sk.aoe || Array.isArray(sk.tgt) && sk.multi ? 'ตีหลายตัว' : '', sk.tear ? 'ฉีกผ้า' : '', sk.bleed ? 'เลือดออก' : '', sk.stun ? 'มึน' : '', sk.mark ? 'ทำเครื่องหมาย' : '', sk.weak ? 'อ่อนแรง' : '', sk.heal ? 'ฮีล' : '', sk.guard ? 'ปกป้อง' : ''].filter(Boolean);
+  const res = n >= 4 ? '<span class="big">BURST!</span> ฉีกผ้าเป้าหมายจนหมด' : n === 3 ? '<span class="big">PUMP!</span> ทุกคนแรง +20% รอบนี้' : n === 2 ? '<span class="big">CHAIN 2</span> ลด 1 SP' : '';
+  const brk = !l ? 'ใบแรกของรอบ = เริ่ม CHAIN' : n > 1 ? '' : `<span class="no">ไม่ต่อ CHAIN</span> (${u && u.uid === l.hu ? `${lu ? lu.name : 'คนเดิม'} เพิ่งลงไป` : `ธาตุ ${STANCE[c.stance]} ซ้ำใบก่อน`})`;
+  const lad = [1, 2, 3, 4].map(k => `<span class="${k === Math.min(4, n) ? 'on' : k < n ? 'was' : ''}" style="--sc:${STC[c.stance]}">${k === 1 ? '1' : k === 2 ? '2<br>−1SP' : k === 3 ? '3<br>PUMP' : '4+<br>BURST'}</span>`).join('');
+  return `<h4>ลงใบนี้แล้ว</h4>${dm ? `<p>ดาเมจ <b class="big">${dm}</b>${tags.length ? ' · ' + tags.join(' · ') : ''}</p>` : tags.length ? `<p>${tags.join(' · ')}</p>` : ''}
+    <p>SP ${cs.sp} → <b>${cs.sp - nc}</b>${nc < c.cost ? ' <span class="ok">(ลด 1)</span>' : ''}</p>
+    <div class="cl">${lad}</div>${res ? `<p class="ok">${res}</p>` : ''}${brk ? `<p>${brk}</p>` : ''}
+    ${why ? `<p class="no">ลงไม่ได้: ${{ SP: 'SP ไม่พอ', 'แถว': 'ยืนผิดแถว / ไม่มีเป้า', 'มึน': 'ตัวมึนอยู่', 'ล้ม': 'ล้มอยู่', 'สวน': 'ใช้ตอนศัตรูตี', 'คู่ไม่ครบ': 'คู่ไม่ครบ' }[why] || why}</p>` : `<p style="color:#8d7d68">ต่อ CHAIN: คนละคน + คนละธาตุ (${STANCE.a} ต่อได้ทุกธาตุ)</p>`}`;
+}
 const costNow = c => c.counter && c.sk.ctr ? c.cost : Math.max(0, c.cost - (chainNext(c) >= 2 ? 1 : 0));
 function cardWhy(c) {     // why a card cannot be played right now ('' = playable)
   const u = cardActor(c); if (!u) return 'ล้ม';
@@ -4963,6 +5022,7 @@ function drawHand() {
   B.prevHand = new Set(cs.hand.map(c => c.cid));   // cards not in the last render fly in from the deck
   const zm = $('#cZoom'); zm.innerHTML = ''; zm.classList.toggle('on', !!sel);
   if (sel) { const z = cardFace(sel, cardArt(sel)); zm.appendChild(z); const nc = costNow(sel); if (nc !== sel.cost) z.querySelector('.gem').textContent = nc; }
+  { const fx = $('#cFx'); fx.classList.toggle('on', !!sel); fx.innerHTML = sel ? cardFxHTML(sel) : ''; }
   if (!cs.hand.length) tl.innerHTML = '<div class="dim" style="padding:8px">ไม่มีการ์ดในมือ</div>';
   const bar = $('#cBar'); bar.style.display = B.over ? 'none' : '';
   const hist = (cs.hist || []).slice(-4), lastU = cs.last && B.units.find(q => q.uid === cs.last.hu);
@@ -5666,9 +5726,9 @@ function vn(steps) {
     const put = c => {
       const k = c.pos || 'c';
       if (k === 'c') { clear('l'); clear('r'); } else clear('c');
-      const src = art(c.id, c.k || 'A');
+      const src = (BYID[c.id] && CORE.includes(c.id) && heroPaint(c.id, c.k || 'A')) || art(c.id, c.k || 'A');
       let sl = slots[k];
-      if (!sl || sl.src !== src) { if (sl) clear(k); const el = document.createElement('div'); el.className = 'vch'; el.innerHTML = `<img src="${src}" alt="">`; v.insertBefore(el, v.querySelector('.lid')); sl = slots[k] = { el, src }; requestAnimationFrame(() => el.classList.add('on')); }
+      if (!sl || sl.src !== src) { if (sl) clear(k); const el = document.createElement('div'); el.className = 'vch'; el.innerHTML = `<img src="${src}" alt=""${/\.webp$/.test(src) ? ' class="pt"' : ''}>`; v.insertBefore(el, v.querySelector('.lid')); sl = slots[k] = { el, src }; requestAnimationFrame(() => el.classList.add('on')); }
       sl.nm = c.nm; sl.el.classList.toggle('close', !!c.close); place(sl.el, c);
       sl.el.querySelector('img').style.filter = c.blur ? `blur(${c.blur}px) brightness(.8)` : c.tint ? 'sepia(.5) hue-rotate(215deg) saturate(1.7) brightness(.72)'
         : c.glaze === 'honey' ? 'sepia(.55) saturate(1.9) hue-rotate(-8deg) brightness(1.08) contrast(1.12) drop-shadow(0 0 6px #ffb84a88)'
