@@ -20,7 +20,7 @@ def stroke(a, b, w0, w1):
 WOB = 1.1 * nz(26); EDGE = .16 * nz(1.3)
 def rune(cx, cy, h):                                    # Laguz: a stave and one falling arm
     x = cx - .17 * h
-    return np.maximum(stroke((x, cy - h / 2), (x, cy + h / 2), .040 * h, .022 * h), stroke((x, cy - h / 2 + 2), (x + .43 * h, cy - .10 * h), .036 * h, .018 * h))
+    return np.maximum(stroke((x, cy - h / 2), (x, cy + h / 2), .040 * h, .022 * h), stroke((x - .012 * h, cy - h / 2 + .018 * h), (x + .43 * h, cy - .10 * h), .034 * h, .018 * h))
 STAR = (572, 500); RUNE = (582, 690, 150)
 def comp():
     F = B.copy(); cx, cy = STAR
