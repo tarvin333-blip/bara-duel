@@ -7,7 +7,7 @@ from scipy import ndimage as N
 import comp as C
 cv2.setNumThreads(1); TAU = 2 * np.pi
 ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--T', type=float, default=8); ap.add_argument('--fps', type=int, default=30)
-ap.add_argument('--size', default='tall'); ap.add_argument('--still', action='store_true'); ap.add_argument('--at', type=float, default=0.); A = ap.parse_args()
+ap.add_argument('--size', default='tall'); ap.add_argument('--still', action='store_true'); ap.add_argument('--notitle', action='store_true'); ap.add_argument('--at', type=float, default=0.); A = ap.parse_args()
 PT, PB, W, H0 = 230, 207, 1125, 2000; HT = H0 + PT + PB                 # painting extended for tall phones
 OW, OH = 1080, 2340; Z = OW / W
 def k(n): return n if A.T > 5 else max(1, round(n * .45))
@@ -15,6 +15,7 @@ def sn(t, n=1, ph=0.): return np.sin(TAU * (k(n) * t + ph))
 def remap(im, x, y, b=cv2.BORDER_CONSTANT): return cv2.remap(im, np.asarray(x, np.float32), np.asarray(y, np.float32), cv2.INTER_LINEAR, borderMode=b)
 def ss(a, b, x): u = np.clip((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u)
 def g(a, s): return cv2.GaussianBlur(a, (0, 0), s)
+TY = 1938                                                                # title top
 CUP = (580, 1890, .272)                                                  # foot centre x, foot y, scale
 
 PROF = [(690, 616, 1313), (740, 627, 1306), (790, 645, 1292), (840, 670, 1268), (880, 700, 1236), (920, 742, 1192), (950, 787, 1143), (975, 842, 1086), (992, 893, 1040), (1004, 901, 1034), (1016, 910, 1026), (1030, 926, 1010), (1060, 936, 1000), (1100, 942, 994), (1140, 938, 1000), (1165, 926, 1008), (1182, 921, 1012), (1196, 930, 1004), (1215, 938, 998), (1260, 942, 996), (1300, 940, 1002), (1340, 930, 1012), (1375, 912, 1030), (1400, 890, 1050)]
@@ -51,6 +52,9 @@ def build():
     # chalice: silhouette from its own light against the black
     c = cv2.imread(C.os.path.dirname(C.os.path.abspath(__file__)) + '/src/cup.webp').astype(np.float32) / 255; c = cv2.resize(c, (1932, 1932)); al = cupmask()
     z = CUP[2]; q = np.dstack([c * al[..., None] * 1.18, al])[480:1620, 560:1370]; q = cv2.resize(q, None, fx=z, fy=z, interpolation=cv2.INTER_AREA); L['cup'] = np.clip(q, 0, 1); L['cupat'] = (965 - 560) * z, (1552 - 480) * z
+    # title (title.js draws the mask): same gold to ember as the rune, dry-brush grain
+    m = cv2.resize(cv2.imread(C.os.path.dirname(C.os.path.abspath(__file__)) + '/src/title.png', 0), (W, 230), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; t = np.linspace(-.1, 1.1, 230)[:, None, None].clip(0, 1); t = np.float32(t)
+    L['ti'] = (m * np.clip(.92 + .09 * C.nz(1.6)[:230] + .05 * C.nz(5)[:230], .5, 1))[..., None] * (C.GOLD * (1 - t) + (C.GOLD * .5 + C.EMB * .5) * t); L['tg'] = g(m, 16)[..., None] * .50 * C.EMB + g(m, 5)[..., None] * .22 * C.EMB
     rng = np.random.default_rng(11); src = [(780, 1040, 90), (780, 1010, 60), (700, 1050, 50), (548, 850, 16), (548, 850, 16), (665, 1330, 30), (345, 1290, 25), (890, 1430, 14), (835, 1090, 30)]
     L['sp'] = [(*src[i % len(src)], rng.uniform(170, 380), rng.uniform(0, 1), rng.uniform(1.5, 3.1), rng.uniform(-40, 50), rng.integers(1, 3)) for i in range(34)]
     f = np.random.default_rng(2).standard_normal((160, 280)).astype(np.float32); f = cv2.GaussianBlur(np.tile(f, (1, 3)), (0, 0), 26, sigmaY=9)[:, 280:560]; f = (f - f.min()) / (f.max() - f.min()); L['fog'] = np.tile(ss(.42, 1., f), (1, 2))
@@ -91,7 +95,7 @@ def frame(t):
     G = cv2.resize(G, (OW, OH))[..., None]; S = cv2.resize(S, (OW, OH))[..., None]; warm = np.clip((F[..., 2:] - F[..., :1]) * 1.8, 0, 1)
     F = F * (1 + .75 * G * warm); add(F, S * np.float32([.012, .045, .105]))
     # low mist sliding along the horizon, wraps once per loop
-    fh = L['fog'].shape[1] // 2; y0, y1 = int(P(0, 1330)[1]), int(P(0, 1560)[1]); fx = (np.arange(OW) / OW * fh * .62)[None, :].astype(np.float32); fy = np.linspace(0, 159, y1 - y0, dtype=np.float32)[:, None]
+    fh = L['fog'].shape[1] // 2; y0, y1 = int(P(0, 1330)[1]), int(P(0, 1560)[1]); fx = (np.arange(OW) / OW * fh * .40)[None, :].astype(np.float32); fy = np.linspace(0, 159, y1 - y0, dtype=np.float32)[:, None]
     env = (np.sin(np.pi * np.linspace(0, 1, y1 - y0)) ** 1.6)[:, None]; M = 0
     for sp_, o in ((1, 0), (-1, 77)): M = M + remap(L['fog'], np.broadcast_to((fx + o + sp_ * t * fh) % fh, (y1 - y0, OW)).astype(np.float32), np.broadcast_to(fy, (y1 - y0, OW)).copy())
     add(F[y0:y1], (M * env * .085)[..., None] * np.float32([1., .80, .62]))
@@ -108,6 +112,10 @@ def frame(t):
     br = np.clip(.42 + .6 * np.sin(X[yb0:] / 41 + 2.1 * np.sin(Yi[yb0:] / 17)) + .3 * np.sin(X[yb0:] / 13), .06, 1)                         # broken like a dry brush
     add(F[yb0:], (cv2.GaussianBlur(R[yb0:], (0, 0), .8) / 255. * br * .62)[..., None] * np.float32([.42, .60, .78]))
     chalice(F, t, P, zm)
+    if not A.notitle:                                                                                                       # lit from below, a slow gleam passes once a loop; it does not zoom with the scene
+        a = int((TY + PT) * Z); b = min(OH, a + int(230 * Z)); mx, my = np.meshgrid((np.arange(OW) + .5) / Z, (np.arange(a, b) + .5) / Z - TY - PT); q = .5 + .5 * sn(t, 2, -.45); d = F[a:b]
+        gl = np.exp(-((mx + (my - 100) * .4 - (150 + 830 * ss(.30, .72, t))) / 55) ** 2) * np.sin(np.pi * np.clip((t - .30) / .42, 0, 1)) ** .5; ti = remap(L['ti'], mx - .5, my - .5)
+        d *= 1 - .45 * remap(L['tg'], mx - .5, my - .5).max(2, keepdims=True); add(d, remap(L['tg'], mx - .5, my - .5) * (.55 + .6 * q)); add(d, np.clip(ti * (.80 + .12 * q + .5 * gl[..., None]), 0, 1))
     # sparks: short dashes that sway, cool and fade
     for x, y, sp_, rise, ph, r, dr, n in L['sp']:
         u = (k(n) * t + ph) % 1; a = np.clip(min(u * 9, (1 - u) * 2.2), 0, 1) * (.72 + .28 * np.sin(TAU * (u * 5 + ph))); sx = x + sp_ * np.sin(ph * 40) + dr * u + 13 * np.sin(TAU * (u * 1.4 + ph)); X0, Y0 = P(sx, y - rise * u ** .85)
@@ -124,7 +132,7 @@ def chalice(F, t, P, zm):
     fire = .5 + .3 * sn(t, 5, .85) + .2 * sn(t, 8, .7); bw, bh = int(w * z) + 40, int(h * z * 1.75) + 20; x0, y0 = int(X0 - ax * z) - 20, int(Y0 - ay * z) - 10
     xx, yy = np.meshgrid(np.arange(bw, dtype=np.float32) + x0 - X0, np.arange(bh, dtype=np.float32) + y0 - Y0); u, v = xx / z + ax, yy / z
     # reflection first: flipped at the foot, squashed, broken by the water
-    dep = np.clip(v / (h * .62), 0, 1); wob = (1.5 + 7 * dep) * (sn(t, 3, v / (15 + 14 * dep)) + .5 * sn(t, 4, -v / 9)); r = remap(c, (u + wob).astype(np.float32), (ay - 12 - v / .62).astype(np.float32)); r = r * ((v > -12) * (1 - dep) ** 1.1 * .55)[..., None]
+    dep = np.clip(v / (h * .40), 0, 1); wob = (1.5 + 7 * dep) * (sn(t, 3, v / (15 + 14 * dep)) + .5 * sn(t, 4, -v / 9)); r = remap(c, (u + wob).astype(np.float32), (ay - 12 - v / .40).astype(np.float32)); r = r * ((v > -12) * (1 - dep) ** 1.1 * .55)[..., None]
     d = F[y0:y0 + bh, x0:x0 + bw]; hh, ww = d.shape[:2]; r = r[:hh, :ww]; d *= 1 - r[..., 3:] * .8; d += r[..., :3]
     m = remap(c, u, (v + ay))[:hh, :ww]; a = m[..., 3:]; rgb = m[..., :3]
     vy = (v[:hh, :ww] + ay) / h; inn = ((vy > .06) & (vy < .20))[..., None] * a; warm = np.clip((rgb[..., 2:] - rgb[..., :1]) * 2.2, 0, 1)                         # the liquid catches the fire
