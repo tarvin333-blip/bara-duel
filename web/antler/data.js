@@ -1,0 +1,91 @@
+// Heroes, cards, enemies, relics. A card's rules text is written from its numbers (see cardText in game.js).
+const HERO = {
+  striker:  { n: 'เรดเบอร์รี', job: 'นักดาบ', about: 'ดาเมจแรง เผาไหม้', frame: 'sel', c: '#ff5a4a', g: '#ffd27a', ult: { n: 'กวางทองทะลวงฟ้า', dmg: 26, all: 1, burn: 3 } },
+  vanguard: { n: 'ลาเวนเดอร์', job: 'อัศวินโล่', about: 'เกราะหนา ทุบพื้น', frame: 'violet', c: '#b48cff', g: '#ffd96b', ult: { n: 'ผนึกโล่ศักดิ์สิทธิ์', dmg: 18, all: 1, blk: 25 } },
+  archer:   { n: 'ฮอลลี', job: 'นักธนู', about: 'ยิงหมู่ ปักเป้า', frame: 'oak', c: '#5fe07a', g: '#f2ff9a', ult: { n: 'ประตูรูน ศรพันธุ์พฤกษา', dmg: 30, all: 1, mark: 2 } },
+  frost:    { n: 'เฟลก', job: 'จอมเวทน้ำแข็ง', about: 'แช่แข็งศัตรู', frame: 'frost', c: '#6fd8ff', g: '#ffffff', ult: { n: 'นาฬิกาหยุดเวลา', dmg: 20, all: 1, chill: 5 } },
+  cleric:   { n: 'นูเอล', job: 'นักบวช', about: 'ฟื้นเลือด', frame: 'gold', c: '#ffdf7a', g: '#fff6d0', ult: { n: 'รุ่งอรุณแรกของปี', dmg: 20, all: 1, heal: 14 } },
+  scythe:   { n: 'ยมทูตเหมันต์', job: 'เคียวน้ำแข็ง', about: 'สาป และปิดฉาก', frame: 'stone', c: '#a58cff', g: '#d8f2ff', ult: { n: 'วิญญาณเก็บเกี่ยว', dmg: 28, all: 1, heal: 8 } },
+};
+const HID = Object.keys(HERO);
+// h hero, c cost, dmg, hits, all, blk, heal, burn, chill, mark, weak, pow, draw, en, ex (once per fight), p pose, start copies in the first deck
+const CARD = {
+  s1: { h: 'striker', n: 'ฟันเบอร์รีแดง', c: 1, dmg: 8, p: 'attack-1', start: 2 },
+  s0: { h: 'striker', n: 'ปัดคมดาบ', c: 1, blk: 6, p: 'battle-worn', start: 1 },
+  s2: { h: 'striker', n: 'กรงเล็บเพลิง', c: 1, dmg: 4, hits: 2, burn: 2, p: 'attack-2', start: 1 },
+  s3: { h: 'striker', n: 'กากบาททอง', c: 2, dmg: 20, p: 'attack-1' },
+  s4: { h: 'striker', n: 'ดาบอัคคี', c: 2, dmg: 9, all: 1, burn: 3, p: 'attack-2' },
+  s5: { h: 'striker', n: 'เลือดนักสู้', c: 1, pow: 2, ex: 1, p: 'victory' },
+  v1: { h: 'vanguard', n: 'กระแทกโล่', c: 1, dmg: 5, blk: 4, p: 'attack-2', start: 2 },
+  v0: { h: 'vanguard', n: 'ตั้งโล่', c: 1, blk: 8, p: 'portrait', start: 1 },
+  v2: { h: 'vanguard', n: 'แผ่นดินแยก', c: 2, dmg: 8, all: 1, weak: 1, p: 'attack-1', start: 1 },
+  v3: { h: 'vanguard', n: 'มงกุฎหิน', c: 1, eqBlk: 1, dmg: 0, p: 'armour-breaks' },
+  v4: { h: 'vanguard', n: 'ป้อมภูผา', c: 2, blk: 20, p: 'victory' },
+  v5: { h: 'vanguard', n: 'อเมทิสต์ปะทุ', c: 2, dmg: 13, blk: 8, p: 'battle-worn' },
+  a1: { h: 'archer', n: 'ศรวายุ', c: 1, dmg: 8, p: 'attack-1', start: 2 },
+  a0: { h: 'archer', n: 'กลิ้งหลบ', c: 1, blk: 6, p: 'battle-worn', start: 1 },
+  a2: { h: 'archer', n: 'กับดักเหมันต์', c: 1, dmg: 3, mark: 2, p: 'victory', start: 1 },
+  a3: { h: 'archer', n: 'ฝนธนู', c: 2, dmg: 4, hits: 3, all: 1, p: 'attack-2' },
+  a4: { h: 'archer', n: 'พายุใบไม้', c: 1, dmg: 6, all: 1, p: 'armour-breaks' },
+  a5: { h: 'archer', n: 'อินทรีทอง', c: 2, dmg: 15, draw: 1, p: 'portrait' },
+  f1: { h: 'frost', n: 'หอกน้ำแข็ง', c: 1, dmg: 6, chill: 1, p: 'attack-2', start: 2 },
+  f0: { h: 'frost', n: 'กำแพงคลื่น', c: 1, blk: 6, p: 'armour-breaks', start: 1 },
+  f2: { h: 'frost', n: 'บัวน้ำแข็ง', c: 2, dmg: 8, all: 1, chill: 1, p: 'attack-1', start: 1 },
+  f3: { h: 'frost', n: 'พายุหิมะ', c: 3, dmg: 5, hits: 3, all: 1, chill: 1, p: 'battle-worn' },
+  f4: { h: 'frost', n: 'เสาแสงเหนือ', c: 2, dmg: 14, chill: 2, p: 'victory' },
+  f5: { h: 'frost', n: 'ลมหายใจแรก', c: 0, draw: 2, ex: 1, p: 'portrait' },
+  c1: { h: 'cleric', n: 'ดาวพุ่งชน', c: 1, dmg: 6, heal: 1, p: 'attack-1', start: 2 },
+  c0: { h: 'cleric', n: 'ปีกคุ้มครอง', c: 1, blk: 7, p: 'armour-breaks', start: 1 },
+  c2: { h: 'cleric', n: 'นมอุ่น', c: 1, heal: 7, ex: 1, p: 'victory', start: 1 },
+  c3: { h: 'cleric', n: 'พิพากษา', c: 2, dmg: 17, weak: 1, p: 'attack-2' },
+  c4: { h: 'cleric', n: 'วงดาว', c: 1, blk: 5, draw: 1, p: 'portrait' },
+  c5: { h: 'cleric', n: 'คำอวยพร', c: 0, en: 1, ex: 1, p: 'battle-worn' },
+  r1: { h: 'scythe', n: 'จันทร์เสี้ยว', c: 1, dmg: 8, p: 'attack-1', start: 2 },
+  r0: { h: 'scythe', n: 'ม่านวิญญาณ', c: 1, blk: 6, p: 'battle-worn', start: 1 },
+  r2: { h: 'scythe', n: 'โซ่ตรึงวิญญาณ', c: 1, dmg: 4, weak: 2, p: 'armour-breaks', start: 1 },
+  r3: { h: 'scythe', n: 'ตรากะโหลก', c: 0, mark: 2, p: 'victory' },
+  r4: { h: 'scythe', n: 'เพลิงม่วง', c: 2, dmg: 5, burn: 8, p: 'attack-2' },
+  r5: { h: 'scythe', n: 'เคียวปิดฉาก', c: 2, dmg: 13, exec: 1, p: 'portrait' },
+};
+// monster: hp, moves [kind, value, times]; el picks the hit effect
+const MON = {
+  'cookie-soldier': { n: 'ทหารคุกกี้', hp: 20, el: 'cookie', mv: [['atk', 6], ['atk', 6], ['blk', 6]] },
+  'candy-jelly-slime': { n: 'สไลม์เยลลี่', hp: 24, el: 'jelly', mv: [['atk', 5], ['weak', 1], ['atk', 7]] },
+  'crumb-cupcake': { n: 'คัพเค้กเกรี้ยว', hp: 18, el: 'cookie', mv: [['atk', 3, 2], ['pow', 2], ['atk', 4, 2]] },
+  'mischief-snow-imp': { n: 'ภูตหิมะ', hp: 18, el: 'snow', mv: [['atk', 3, 2], ['atk', 6], ['weak', 1]] },
+  'frost-wolf': { n: 'หมาป่าเหมันต์', hp: 24, el: 'bite', mv: [['atk', 4, 2], ['atk', 7], ['pow', 2]] },
+  'driftyeti': { n: 'เยติหิมะ', hp: 32, el: 'snow', mv: [['atk', 7], ['blk', 8], ['atk', 9]] },
+  'wind-up-toy-soldier': { n: 'ทหารไขลาน', hp: 22, el: 'cut', mv: [['blk', 6], ['atk', 7], ['atk', 7]] },
+  'mouse-king-knight': { n: 'อัศวินหนู', hp: 26, el: 'cut', mv: [['atk', 4, 2], ['pow', 2], ['atk', 8]] },
+  'cuckoo-clock': { n: 'นาฬิกากุ๊กกู', hp: 24, el: 'gears', mv: [['weak', 1], ['atk', 3, 3], ['atk', 7]] },
+  'ice-light-wisp': { n: 'ดวงไฟน้ำแข็ง', hp: 18, el: 'ice', mv: [['atk', 6], ['weak', 1], ['atk', 6]] },
+  'crystal-guardian-golem': { n: 'โกเลมคริสตัล', hp: 34, el: 'ice', mv: [['blk', 9], ['atk', 9], ['atk', 7]] },
+  'shrine-fox': { n: 'จิ้งจอกศาล', hp: 24, el: 'aurora', mv: [['atk', 3, 3], ['pow', 2], ['atk', 7]] },
+  'blazing-coal-imp': { n: 'ภูตถ่านไฟ', hp: 20, el: 'fire', mv: [['atk', 7], ['atk', 4, 2], ['pow', 2]] },
+  'forkimp': { n: 'ปีศาจส้อม', hp: 24, el: 'dark', mv: [['atk', 7], ['weak', 1], ['atk', 4, 2]] },
+  'lantern-ghost': { n: 'ผีโคมไฟ', hp: 24, el: 'fire', mv: [['weak', 1], ['atk', 7], ['atk', 7]] },
+  'traitor-shadow-elf': { n: 'เอลฟ์เงา', hp: 22, el: 'dark', mv: [['atk', 3, 3], ['atk', 8], ['blk', 6]] },
+};
+const BOSS = {
+  '01-gingerbread-general': { n: 'นายพลขนมปังขิง', hp: 105, el: 'axe', say: 'ใครกล้าเหยียบเศษขนมของข้า!', mv: [['atk', 9], ['blk', 10], ['atk', 5, 2], ['pow', 2], ['big', 16]] },
+  '02-snowman-king': { n: 'ราชามนุษย์หิมะ', hp: 120, el: 'snowboss', say: 'หนาวไหม... เดี๋ยวก็ชิน', mv: [['atk', 8], ['weak', 2], ['atk', 4, 3], ['blk', 14], ['big', 16]] },
+  '03-marshal-nutcracker': { n: 'จอมพลนัทแครกเกอร์', hp: 130, el: 'gearboss', say: 'แถวตรง! แล้วแตกเป็นเสี่ยง!', mv: [['blk', 10], ['atk', 5, 2], ['atk', 11], ['pow', 2], ['big', 16]] },
+  '04-frozen-snow-queen': { n: 'ราชินีหิมะ', hp: 135, el: 'queen', say: 'หัวใจอุ่นๆ แบบนั้น น่าแช่แข็งเก็บไว้', mv: [['weak', 2], ['atk', 4, 3], ['atk', 11], ['blk', 14], ['big', 17]] },
+  '05-demon-lord-krampus': { n: 'จอมมารแครมปัส', hp: 160, el: 'krampus', say: 'ปีนี้พวกเจ้า... อยู่ในบัญชีเด็กดื้อ', mv: [['atk', 10], ['atk', 5, 3], ['pow', 3], ['weak', 2], ['big', 20], ['blk', 14]] },
+};
+const ZONE = [
+  { n: 'หมู่บ้านคุกกี้', bg: '00', bbg: '12', wx: 'snow', mon: ['cookie-soldier', 'candy-jelly-slime', 'crumb-cupcake'], boss: '01-gingerbread-general', hp: 1, at: 1 },
+  { n: 'ยอดเขาหิมะ', bg: '01', bbg: '13', wx: 'snow', mon: ['mischief-snow-imp', 'frost-wolf', 'driftyeti'], boss: '02-snowman-king', hp: 1.3, at: 1.2 },
+  { n: 'ลานจักรกล', bg: '08', bbg: '14', wx: 'ember', mon: ['wind-up-toy-soldier', 'mouse-king-knight', 'cuckoo-clock'], boss: '03-marshal-nutcracker', hp: 1.65, at: 1.4 },
+  { n: 'ถ้ำคริสตัล', bg: '02', bbg: '04', wx: 'glint', mon: ['ice-light-wisp', 'crystal-guardian-golem', 'shrine-fox'], boss: '04-frozen-snow-queen', hp: 2.05, at: 1.6 },
+  { n: 'แดนแครมปัส', bg: '03', bbg: '05', wx: 'ember', mon: ['blazing-coal-imp', 'forkimp', 'lantern-ghost', 'traitor-shadow-elf'], boss: '05-demon-lord-krampus', hp: 2.5, at: 1.8 },
+];
+const NODE = ['fight', 'fight', 'camp', 'boss'];
+const RELIC = {
+  'fire-opal': ['โอปอลไฟ', 'เผาไหม้ที่ใส่ แรงขึ้น +1'], 'golden-bauble': ['ลูกบอลทอง', 'เลือดสูงสุด +15 และฟื้น 15'],
+  'snow-crystal-shield': ['โล่ผลึกหิมะ', 'เริ่มสู้พร้อมเกราะ 10'], 'wolf-fang': ['เขี้ยวหมาป่า', 'เริ่มสู้พร้อมพลัง +1'],
+  'wind-up-key': ['กุญแจไขลาน', 'เทิร์นแรกจั่วเพิ่ม 2 ใบ'], 'jar-of-starlight': ['โหลแสงดาว', 'เริ่มสู้พร้อมเกจท่าไม้ตาย 40%'],
+  'frost-shard': ['เศษน้ำแข็ง', 'เริ่มสู้ ศัตรูทุกตัวหนาว 1'], 'shrine-charm': ['เครื่องรางศาล', 'ชนะแล้วฟื้นเลือด 6'],
+  'aurora-orb': ['ลูกแก้วออโรรา', 'ท่าไม้ตายแรงขึ้น 30%'], 'star-fragment': ['เศษดาว', 'เทิร์นแรกมีพลังงาน +1'],
+  'pastel-warm-cocoa': ['โกโก้อุ่น', 'พักกองไฟฟื้นเพิ่ม 15'], 'glowing-coal': ['ถ่านเรืองแสง', 'โบนัสทีมเวิร์กให้เกราะ 5 ด้วย'],
+};
