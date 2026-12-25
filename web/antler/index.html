@@ -2,8 +2,7 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>สำรับเขากวาง</title><meta name="claude:search" content="Antler Deck, a portrait pixel-art deck-building RPG for phones in the spirit of Slay the Spire. The player picks three of six reindeer heroes, plays cards against snowy monsters, collects cards and relics and fights five bosses with big animated spell effects."><meta name="theme-color" content="#17143a">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Jersey+10&display=swap">
+<link rel="preload" href="a/ui/antler-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css"></head>
 <body data-scr="load"><div id="app">
 <section id="load"><b>กำลังจุดโคมไฟ</b><i><u id="lbar"></u></i></section>
@@ -12,10 +11,10 @@
 <section id="pick"><h2>เลือกฮีโร่ 3 คน</h2><div id="pGrid"></div><div id="pInfo"></div><button id="pGo" class="btn gold">ออกเดินทาง</button></section>
 <section id="map"></section>
 <section id="battle">
-<div class="top"><span id="bWhere"></span><button id="bDeck" class="ic" aria-label="ดูเด็ค"><img src="a/ui/i-bag.webp" alt=""></button><button id="bSnd" class="ic" aria-label="เสียง"></button></div>
+<div class="top"><span id="bWhere"></span><button id="bDeck" class="ic" aria-label="ดูเด็ค"><img src="a/ui/i-bag.webp" alt=""></button><button id="bSpd" class="ic" aria-label="ความเร็ว"></button><button id="bSnd" class="ic" aria-label="เสียง"></button></div>
 <div id="arena"><canvas id="stage"></canvas><div id="huds"></div><div id="banner"></div><div id="hint"></div></div>
 <div id="ultrow"></div>
-<div id="bar"><div id="en"><b></b></div><div id="hp"><i></i><em></em><span></span><div id="buffs"></div></div><button id="end" class="btn">จบเทิร์น</button></div>
+<div id="bar"><div id="en"><b></b></div><div id="vit"><div id="ar"><i class="pi shield"></i><b></b><div class="trk"><i></i><em></em><u></u></div><span id="inc"></span></div><div id="hp"><i></i><em></em><u></u><span></span></div></div><button id="end" class="btn">จบเทิร์น</button><div id="buffs" class="st"></div></div>
 <div id="hand"></div></section>
 <div id="cut"></div><section id="sheet"></section></div>
-<script src="fxdata.js"></script><script src="data.js"></script><script src="fx.js"></script><script src="game.js"></script></body></html>
+<script src="fxdata.js"></script><script src="data.js"></script><script src="icons.js"></script><script src="fx.js"></script><script src="game.js"></script></body></html>

@@ -21,9 +21,18 @@ function cardText(d) {
   if (d.pow) t.push(`พลัง <b>+${d.pow}</b> ทั้งไฟต์`); if (d.draw) t.push(`จั่ว <b>${d.draw}</b>`); if (d.en) t.push(`พลังงาน <b>+${d.en}</b>`); if (d.ex) t.push('ใช้ครั้งเดียว');
   return t.length > 3 ? t.join(' · ') : t.join('<br>');
 }
+// the same rules as icons + numbers, for the face of the card
+function cardIcons(d) {
+  const e = (k, v, x = '') => `<span class="ef">${pi(k)}${v}${x}</span>`, t = [], D = 'sword';
+  if (d.eqBlk) t.push(e(D, '=', pi('shield') + (d.dmg ? '+' + d.dmg : ''))); else if (d.dmg) t.push(e(D, B ? mult(d.dmg) : d.dmg, d.hits > 1 ? `<small>×${d.hits}</small>` : ''));
+  if (d.exec) t.push(e('skull', '×2')); if (d.blk) t.push(e('shield', d.blk)); if (d.heal) t.push(e('heart', d.heal)); for (const k of ['burn', 'chill', 'mark', 'weak']) if (d[k]) t.push(e(k, d[k])); if (d.pow) t.push(e('pow', '+' + d.pow)); if (d.draw) t.push(e('draw', d.draw)); if (d.en) t.push(e('en', '+' + d.en));
+  return t.join('');
+}
+const setH = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
+const jolt = (e, c) => { if (V.speed > 20) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 function cardEl(c) {
   const d = stat(c), h = HERO[d.h], e = document.createElement('div'); e.className = 'card' + (c.up ? ' up' : ''); e.style.cssText = `--f:url(a/ui/slot-${h.frame}.png);--c:${h.c}`;
-  e.innerHTML = `<div class="art"><img ${/portrait|victory/.test(d.p) ? 'class="tall"' : ''} src="a/hero/${d.h}-${d.p}.webp" alt=""></div><div class="nm">${d.n}${c.up ? '+' : ''}</div><div class="cost">${d.c}</div><div class="tx"><span>${cardText(d)}</span></div>`; return e;
+  e.innerHTML = `<div class="art" style="background-image:url(a/card/${d.h}-${d.p}.webp)"></div><div class="nm">${d.n}${c.up ? '+' : ''}</div><div class="cost">${d.c}</div>${d.ex ? '<div class="ex">1 ครั้ง</div>' : d.all ? '<div class="ex al">ทุกตัว</div>' : ''}<div class="tx"></div><div class="fr"></div>`; setH(e.querySelector('.tx'), cardIcons(d)); return e;
 }
 
 // ---- run flow ----
@@ -44,8 +53,8 @@ function showMap() {
 function next() { S.node++; if (S.node >= NODE.length) { S.node = 0; S.zone++; } save(); showMap(); }
 const sheet = h => { const s = $('#sheet'); s.innerHTML = h; s.classList.add('on'); return s; }, closeSheet = () => $('#sheet').classList.remove('on');
 function showDeck(pickFn) {
-  const s = sheet(`<h2>${pickFn ? 'เลือกการ์ดที่จะอัปเกรด' : 'เด็คของทีม'}</h2><div class="cards scr"></div><button class="btn">${pickFn ? 'ย้อนกลับ' : 'ปิด'}</button>`), box = s.querySelector('.cards');
-  [...S.deck].sort((a, b) => a.id < b.id ? -1 : 1).forEach(c => { if (pickFn && c.up) return; const e = cardEl(c); if (pickFn) e.onclick = () => { if (e.classList.contains('pk')) return pickFn(c); box.querySelectorAll('.pk').forEach(x => { x.classList.remove('pk'); x.querySelector('.tx span').innerHTML = x._t; }); e._t = e.querySelector('.tx span').innerHTML; e.classList.add('pk'); e.querySelector('.tx span').innerHTML = cardText(stat({ id: c.id, up: 1 })) + '<br><b>แตะอีกครั้ง</b>'; }; box.append(e); });
+  const s = sheet(`<h2>${pickFn ? 'เลือกการ์ดที่จะอัปเกรด' : 'เด็คของทีม'}</h2><div class="cards scr"></div><p class="desc">${pickFn ? 'แตะการ์ดเพื่อดูผลหลังอัปเกรด' : 'แตะการ์ดเพื่ออ่านคำอธิบาย'}</p><button class="btn">${pickFn ? 'ย้อนกลับ' : 'ปิด'}</button>`), box = s.querySelector('.cards');
+  [...S.deck].sort((a, b) => a.id < b.id ? -1 : 1).forEach(c => { if (pickFn && c.up) return; const e = cardEl(c); e.onclick = () => { if (pickFn && e.classList.contains('pk')) return pickFn(c); box.querySelectorAll('.pk').forEach(x => { x.classList.remove('pk'); setH(x.querySelector('.tx'), cardIcons(stat(x._c))); }); e._c = c; e.classList.add('pk'); sfx('click', .3); const d = stat(pickFn ? { id: c.id, up: 1 } : c); setH(e.querySelector('.tx'), cardIcons(d)); s.querySelector('.desc').innerHTML = cardText(d).replace(/<br>/g, ' · ') + (pickFn ? '<br>แตะอีกครั้งเพื่ออัปเกรด' : ''); }; box.append(e); });
   s.querySelector(':scope>.btn').onclick = () => pickFn ? camp() : closeSheet();
 }
 function camp() {
@@ -57,8 +66,8 @@ function camp() {
 function rewardCards() {
   const pool = Object.keys(CARD).filter(id => S.party.includes(CARD[id].h) && (!CARD[id].start || Math.random() < .12)); const three = shuffle(pool).slice(0, 3).map(id => Math.random() < S.zone * .09 ? { id, up: 1 } : { id });
   return new Promise(res => {
-    const s = sheet('<h2>เลือกการ์ดเข้าเด็ค</h2><div class="cards three"></div><button class="btn frost">ไม่เอา</button>'); let sel;
-    three.forEach(c => { const e = cardEl(c); e.onclick = () => { if (sel === c) { sfx('gold'); S.deck.push(c); closeSheet(); return res(); } sel = c; sfx('click'); s.querySelectorAll('.pk').forEach(x => x.classList.remove('pk')); e.classList.add('pk'); s.querySelector('.btn').textContent = 'แตะการ์ดอีกครั้งเพื่อรับ หรือกดที่นี่เพื่อข้าม'; }; s.querySelector('.cards').append(e); });
+    const s = sheet('<h2>เลือกการ์ดเข้าเด็ค</h2><div class="cards three"></div><p class="desc">แตะเพื่ออ่าน</p><button class="btn frost">ไม่เอา</button>'); let sel;
+    three.forEach(c => { const e = cardEl(c); e.onclick = () => { if (sel === c) { sfx('gold'); S.deck.push(c); closeSheet(); return res(); } sel = c; sfx('click'); s.querySelectorAll('.pk').forEach(x => x.classList.remove('pk')); e.classList.add('pk'); s.querySelector('.desc').innerHTML = cardText(stat(c)).replace(/<br>/g, ' · ') + '<br>แตะอีกครั้งเพื่อรับ'; }; s.querySelector('.cards').append(e); });
     s.querySelector('.btn').onclick = () => { closeSheet(); res(); };
   });
 }
@@ -79,8 +88,8 @@ function place() {
 async function startBattle() {
   const z = ZONE[S.zone], boss = NODE[S.node] === 'boss'; let ids = [z.boss];
   if (!boss) { const n = S.node ? 3 : 2; ids = []; while (ids.length < n) { const m = pick(z.mon); if (ids.filter(x => x === m).length < 1 || ids.length >= z.mon.length) ids.push(m); } }
-  ACT.length = SPR.length = PAR.length = NUM.length = LIT.length = RING.length = 0; V.dim = V.dimTo = 0; V.zoom = V.zoomTo = 1;
-  B = { foes: [], heroes: [], draw: shuffle(S.deck.map(c => ({ ...c }))), hand: [], disc: [], en: 0, blk: has('snow-crystal-shield') ? 10 : 0, pow: has('wolf-fang') ? 1 : 0, weak: 0, ult: has('jar-of-starlight') ? 40 : 0, turn: 0, acted: new Set(), busy: true, boss };
+  ACT.length = SPR.length = PAR.length = NUM.length = LIT.length = RING.length = GLI.length = 0; V.imp = null; V.stop = 0; V.dim = V.dimTo = 0; V.zoom = V.zoomTo = 1;
+  B = { foes: [], heroes: [], draw: shuffle(S.deck.map(c => ({ ...c }))), hand: [], disc: [], en: 0, blk: has('snow-crystal-shield') ? 10 : 0, pow: has('wolf-fang') ? 1 : 0, weak: 0, ult: has('jar-of-starlight') ? 40 : 0, turn: 0, acted: new Set(), busy: true, foeTurn: true, q: [], boss };
   B.heroes = S.party.map(id => mkActor({ kind: 'hero', id }));
   B.foes = ids.map((id, i) => { const d = boss ? BOSS[id] : MON[id], hp = Math.round(d.hp * (boss ? 1 + S.zone * .28 : z.hp * (ids.length > 2 ? .78 : 1))); return mkActor({ kind: 'mon', id, boss, n: d.n, el: d.el, mv: d.mv, mi: boss ? 0 : i % d.mv.length, hp, max: hp, blk: 0, pow: 0, burn: 0, chill: has('frost-shard') ? 1 : 0, mark: 0, weak: 0, hpShown: hp }); });
   B.tg = B.foes[0]; V.bg = 'bg/' + (boss ? z.bbg : z.bg); V.weather = z.wx; music(boss ? 'm-boss' : 'm-battle');
@@ -94,44 +103,53 @@ async function startBattle() {
 function banner(t, sub = '') { const b = $('#banner'); if (V.speed > 20) return; b.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
 
 // ---- HUD ----
-const chips = o => [['burn', 'ไฟ'], ['chill', 'หนาว'], ['mark', 'หมาย'], ['weak', 'อ่อน'], ['pow', 'พลัง'], ['blk', 'เกราะ']].filter(([k]) => o[k] > 0).map(([k, n]) => `<b class="${k}">${n} ${o[k]}</b>`).join('');
+const chips = o => ['burn', 'chill', 'mark', 'weak', 'pow'].filter(k => o[k] > 0).map(k => `<b>${pi(k)}${o[k]}</b>`).join('');
 const foeAtk = (f, v) => Math.max(1, Math.round((v * ZONE[S.zone].at * (f.boss && S.zone ? .92 : 1) + f.pow) * (f.weak ? .75 : 1)));
 function intent(f) {
-  if (f.frozen) return ['fz', 'แข็งค้าง']; const [k, v, n] = f.mv[f.mi % f.mv.length];
-  return k === 'atk' ? ['', foeAtk(f, v) + (n ? '×' + n : '')] : k === 'big' ? ['big', '!! ' + foeAtk(f, v)] : k === 'blk' ? ['blk', 'ป้องกัน'] : k === 'pow' ? ['pow', 'รวมพลัง'] : ['weak', 'คำสาป'];
+  if (f.frozen) return ['fz', pi('chill') + 'แข็ง']; const [k, v, n] = f.mv[f.mi % f.mv.length];
+  return k === 'atk' ? ['', pi('sword') + foeAtk(f, v) + (n ? '×' + n : '')] : k === 'big' ? ['big', pi('skull') + foeAtk(f, v)] : [k, pi({ blk: 'shield', pow: 'pow', weak: 'weak' }[k])];
+}
+// what the enemies are about to do to us, if nothing changes
+const incoming = () => alive().reduce((s, f) => { const [k, v, n = 1] = f.mv[f.mi % f.mv.length]; return s + (f.frozen || f.burn >= f.hp || (k !== 'atk' && k !== 'big') ? 0 : foeAtk(f, v) * n); }, 0);
+function preview(f) { // damage the card in hand would do to f, armour counted
+  if (!B.sel || B.foeTurn) return 0; const d = stat(B.sel._c); if (!d.all && f !== B.tg) return 0; const dm = d.eqBlk ? B.blk + d.dmg : d.dmg; if (!dm) return 0; let v = mult(dm, f); if (d.exec && f.hp < f.max / 2) v *= 2; return Math.max(0, v * d.hits - f.blk);
 }
 function sync() {
   if (!B) return; const c = V.css;
   for (const f of B.foes) {
-    if (!f.el_) { f.el_ = document.createElement('div'); f.el_.className = 'fh'; f.el_.innerHTML = `<button aria-label="เล็ง ${f.n}"></button><div class="int"></div><div class="hb"><i></i><em></em><span></span></div><div class="st"></div>`; f.el_.querySelector('button').onclick = () => tapFoe(f); $('#huds').append(f.el_); }
+    if (!f.el_) { f.el_ = document.createElement('div'); f.el_.className = 'fh'; f.el_.innerHTML = `<button aria-label="เล็ง ${f.n}"></button><div class="int"></div><div class="ab">${pi('shield')}<div><i></i></div><b></b></div><div class="hb"><i></i><em></em><u></u><span></span></div><div class="st"></div>`; f.el_.querySelector('button').onclick = () => tapFoe(f); $('#huds').append(f.el_); }
     const e = f.el_, H = f.boss ? 54 : 38, q = s => e.querySelector(s); e.style.display = f.hp > 0 ? '' : 'none'; e.style.left = f.x * c + 'px'; e.style.top = (f.y + 4) * c + 'px'; e.style.zIndex = f.y | 0; if (f.boss) { e.style.width = '124px'; e.style.marginLeft = '-62px'; }
-    q('button').style.cssText = `height:${(H + 4) * c}px;top:${-(H + 4) * c}px`; const [k, t] = intent(f), I = q('.int'); I.className = 'int ' + k; I.textContent = t; I.style.top = -(H + 5) * c + 'px'; I.style.visibility = B.busy && B.foeTurn ? 'hidden' : '';
-    const p = Math.max(0, f.hp / f.max * 100) + '%'; q('i').style.width = q('em').style.width = p; q('.hb span').textContent = Math.max(0, f.hp); q('.st').innerHTML = chips(f); e.classList.toggle('tg', f === B.tg && alive().length > 1);
+    q('button').style.cssText = `height:${(H + 4) * c}px;top:${-(H + 4) * c}px`; const [k, t] = intent(f), I = q('.int'); I.className = 'int ' + k; setH(I, t); I.style.top = -(H + 5) * c + 'px'; I.style.visibility = B.busy ? 'hidden' : '';
+    const p = Math.max(0, f.hp / f.max * 100) + '%'; q('.hb i').style.width = q('em').style.width = p; setH(q('.st'), chips(f));
+    f.blkMax = f.blk ? Math.max(f.blkMax || 0, f.blk) : 0; q('.ab').classList.toggle('on', f.blk > 0); q('.ab div i').style.width = (f.blkMax ? f.blk / f.blkMax * 100 : 0) + '%'; q('.ab b').textContent = f.blk || '';
+    const pv = Math.min(f.hp, preview(f)); q('u').style.cssText = `width:${pv / f.max * 100}%;left:${(f.hp - pv) / f.max * 100}%`; const ko = pv > 0 && pv >= f.hp; e.classList.toggle('ko', ko); setH(q('.hb span'), (ko ? pi('skull') : '') + Math.max(0, f.hp)); e.classList.toggle('tg', f === B.tg && alive().length > 1);
   }
-  const p = Math.max(0, S.hp / S.max * 100) + '%'; $('#hp i').style.width = $('#hp em').style.width = p; $('#hp span').textContent = `${Math.max(0, S.hp)} / ${S.max}` + (B.blk ? `   เกราะ ${B.blk}` : ''); $('#hp').classList.toggle('sh', B.blk > 0); $('#buffs').innerHTML = `<div class="st">${chips({ pow: B.pow, weak: B.weak })}</div>`;
-  $('#en b').textContent = B.en; $('#en').classList.toggle('no', !B.en); $('#end').disabled = B.busy;
+  const p = Math.max(0, S.hp / S.max * 100) + '%'; $('#hp i').style.width = $('#hp em').style.width = p; $('#hp span').textContent = `${Math.max(0, S.hp)}/${S.max}`; $('#hp').classList.toggle('low', S.hp < S.max * .3); setH($('#buffs'), chips({ pow: B.pow, weak: B.weak }));
+  const inc = B.foeTurn ? 0 : incoming(), ar = $('#ar'), max = B.arMax = Math.max(20, B.blk, inc, B.foeTurn ? B.arMax || 0 : 0), loss = Math.min(S.hp, Math.max(0, inc - B.blk)); ar.classList.toggle('on', B.blk > 0); ar.style.setProperty('--seg', 500 / max + '%'); $('#ar .trk i').style.width = $('#ar .trk em').style.width = B.blk / max * 100 + '%'; $('#ar b').textContent = B.blk;
+  $('#ar u').style.cssText = inc ? `left:${inc / max * 100}%` : 'display:none'; const nc = $('#inc'); nc.className = !inc ? 'none' : loss ? '' : 'safe'; setH(nc, inc ? pi('sword') + inc : ''); $('#hp u').style.cssText = `width:${loss / S.max * 100}%;left:${(S.hp - loss) / S.max * 100}%`;
+  $('#en b').textContent = B.en; $('#en').classList.toggle('no', !B.en); $('#end').disabled = B.foeTurn; const free = B.en - B.q.reduce((s, x) => s + (x.c ? stat(x.c).c : 0), 0);
   const u = $('#ultrow'), full = B.ult >= 100; u.classList.toggle('full', full);
   if (u.dataset.p !== S.party.join()) { u.dataset.p = S.party.join(); u.innerHTML = S.party.map(h => `<button class="uh" data-h="${h}" aria-label="ท่าไม้ตาย ${HERO[h].n}" style="--c:${HERO[h].c};background-image:url(a/hero/${h}-battle.webp)"></button>`).join('') + '<div class="ug"><i></i><span></span></div>'; u.querySelectorAll('.uh').forEach(b => b.onclick = () => castUlt(b.dataset.h)); }
-  u.querySelectorAll('.uh').forEach(b => b.classList.toggle('acted', B.acted.has(b.dataset.h))); u.querySelector('.ug i').style.width = Math.min(100, B.ult) + '%'; u.querySelector('.ug span').textContent = full ? 'แตะฮีโร่ ปล่อยท่าไม้ตาย' : `ท่าไม้ตาย ${B.ult | 0}%`;
-  for (const e of $('#hand').children) if (e._c) { const d = stat(e._c); e.classList.toggle('no', d.c > B.en || B.busy); e.querySelector('.tx span').innerHTML = cardText(d); }
+  u.querySelectorAll('.uh').forEach(b => b.classList.toggle('acted', B.acted.has(b.dataset.h))); u.querySelector('.ug i').style.width = Math.min(100, B.ult) + '%'; u.querySelector('.ug span').textContent = full ? 'แตะฮีโร่ ปล่อยท่าไม้ตาย!' : `ท่าไม้ตาย ${B.ult | 0}%`;
+  for (const e of $('#hand').children) if (e._c) { const d = stat(e._c); e.classList.toggle('no', !e.classList.contains('q') && d.c > free); setH(e.querySelector('.tx'), cardIcons(d)); }
 }
-const hint = t => $('#hint').textContent = t || '';
+const hint = t => { const h = $('#hint'); setH(h, t || ''); h.classList.toggle('on', !!t); };
 function layHand(fresh = []) {
   const H = $('#hand'), n = B.hand.length, step = Math.min(98, (app.clientWidth - (n > 6 ? 172 : 152)) / Math.max(1, n - 1));
   for (const e of [...H.children]) if (!B.hand.includes(e._c) && !e.classList.contains('go')) e.remove();
   B.hand.forEach((c, i) => {
     let e = [...H.children].find(x => x._c === c && !x.classList.contains('go')); if (!e) { e = cardEl(c); e._c = c; bindCard(e); if (fresh.includes(c)) { e.classList.add('new'); e.style.animationDelay = fresh.indexOf(c) * 60 + 'ms'; } H.append(e); }
-    const k = i - (n - 1) / 2; e.style.setProperty('--x', k * step + 'px'); e.style.setProperty('--y', Math.abs(k) ** 1.7 * 2.6 + 'px'); e.style.setProperty('--r', k * 2.6 + 'deg'); e.style.zIndex = i;
+    const k = i - (n - 1) / 2; { const m = app.clientWidth / 2 - 84, x = Math.round(k * step); e.style.setProperty('--x', x + 'px'); e.style.setProperty('--sx', Math.max(-m, Math.min(m, x)) + 'px'); } e.style.setProperty('--y', Math.round(Math.abs(k) ** 1.6 * 1.5) * 2 + 'px'); e.style.zIndex = i;
   });
 }
-function selCard(e) { $('#hand').querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); B.sel = e; if (e) { e.classList.add('sel'); const d = stat(e._c), one = (d.dmg || d.eqBlk || d.mark) && !d.all && alive().length > 1; hint(one ? 'แตะศัตรูที่จะโจมตี หรือลากการ์ดขึ้น' : 'แตะการ์ดอีกครั้ง หรือลากขึ้นเพื่อใช้'); sfx('click', .3); } else hint(); }
+function selCard(e) { $('#hand').querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); B.sel = e; if (e) { e.classList.add('sel'); const d = stat(e._c), one = (d.dmg || d.eqBlk || d.mark) && !d.all && alive().length > 1; hint(cardText(d).replace(/<br>/g, ' · ') + `<br><small>${one ? 'แตะศัตรู หรือลากการ์ดขึ้น' : 'แตะการ์ดอีกครั้ง หรือลากขึ้น'}</small>`); sfx('click', .3); } else hint(); sync(); }
 function bindCard(e) {
-  let s = null; e.onpointerdown = v => { if (B.busy) return; s = { x: v.clientX, y: v.clientY, sel: B.sel === e }; e.setPointerCapture(v.pointerId); if (!s.sel) selCard(e); };
-  e.onpointermove = v => { if (!s) return; const dx = v.clientX - s.x, dy = v.clientY - s.y; if (s.mv || Math.hypot(dx, dy) > 9) { s.mv = true; s.dy = dy; e.classList.add('drag'); e.style.transform = `translate(calc(var(--x) + ${dx}px),${dy - 44}px) scale(1.15) rotate(${Math.max(-14, Math.min(14, dx / 9))}deg)`; const f = foeAt(v.clientX, v.clientY); if (f && f !== B.tg) { B.tg = f; sync(); } } };
+  let s = null; e.onpointerdown = v => { if (!B || B.foeTurn || B.over || e.classList.contains('q')) return; s = { x: v.clientX, y: v.clientY, sel: B.sel === e }; e.setPointerCapture(v.pointerId); if (!s.sel) selCard(e); };
+  e.onpointermove = v => { if (!s) return; const dx = v.clientX - s.x, dy = v.clientY - s.y; if (s.mv || Math.hypot(dx, dy) > 9) { s.mv = true; s.dy = dy; e.classList.add('drag'); e.style.transform = `translate(calc(var(--x) + ${dx}px),${dy - 44}px) scale(1.3333)`; const f = foeAt(v.clientX, v.clientY); if (f && f !== B.tg) { B.tg = f; sync(); } } };
   e.onpointerup = e.onpointercancel = v => { if (!s) return; const t = s; s = null; e.classList.remove('drag'); e.style.transform = ''; if (v.type === 'pointercancel') return; if (t.mv) { if (t.dy < -70) playCard(e._c, e); } else if (t.sel) playCard(e._c, e); };
 }
 function foeAt(x, y) { const r = cv.getBoundingClientRect(); return alive().find(f => Math.abs((x - r.left) / V.css - f.x) < (f.boss ? 30 : 20) && Math.abs((y - r.top) / V.css - f.y + 18) < 30); }
-function tapFoe(f) { if (B.busy) return; B.tg = f; if (B.sel) { const e = B.sel; playCard(e._c, e); } else { sfx('click', .3); sync(); } }
+function tapFoe(f) { if (B.foeTurn || B.over) return; B.tg = f; if (B.sel) { const e = B.sel; playCard(e._c, e); } else { sfx('click', .3); sync(); } }
 
 // ---- turn loop ----
 function drawN(n) { const got = []; while (n-- > 0 && B.hand.length < 8) { if (!B.draw.length) { if (!B.disc.length) break; B.draw = shuffle(B.disc); B.disc = []; } const c = B.draw.pop(); B.hand.push(c); got.push(c); } layHand(got); if (got.length) sfx('drop', .25, 1.5); }
@@ -141,72 +159,87 @@ function startTurn() {
   hint(!S.won && B.turn === 1 ? 'แตะการ์ดเพื่อดู แล้วแตะศัตรูเพื่อโจมตี' : !S.won && B.turn === 2 ? 'ใช้การ์ดครบทั้ง 3 ฮีโร่ในเทิร์นเดียว ได้พลังงานเพิ่ม 1' : '');
 }
 async function playCard(c, el) {
-  const d = stat(c); if (B.busy) return; if (d.c > B.en) { sfx('deny', .4); hint('พลังงานไม่พอ'); return; }
-  const run = B; B.busy = true; B.sel = null; hint(); B.en -= d.c; if (!B.tg || B.tg.hp <= 0) B.tg = alive()[0]; B.hand.splice(B.hand.indexOf(c), 1); if (!d.ex) B.disc.push(c);
-  if (el) { el.classList.remove('sel', 'new'); el.classList.add('go'); setTimeout(() => el.remove(), 350); } layHand(); sync(); await wait(200);
-  B.ult += 7 + d.c * 5; const eqB = B.blk, dm = d.eqBlk ? eqB + d.dmg : d.dmg, T = d.all ? alive() : [B.tg], A = B.heroes[S.party.indexOf(d.h)]; let done = 0;
-  const hit = () => { if (done >= d.hits || !dm) return; done++; const last = done === d.hits; for (const t of T) if (t.hp > 0) { let v = mult(dm, t); if (d.exec && t.hp < t.max / 2) v *= 2; strike(t, v, d.h); if (last) afflict(t, d); } sync(); };
+  const d = stat(c); if (!B || B.over || B.foeTurn) return; const poor = () => { sfx('deny', .4); hint('พลังงานไม่พอ'); jolt($('#en'), 'jolt'); if (el) el.classList.remove('q'); };
+  if (B.busy) { // tap ahead: the card waits its turn while the last one is still landing
+    if (B.q.length > 3 || B.q.some(x => x.c === c || x.fn)) return; if (d.c > B.en - B.q.reduce((s, x) => s + (x.c ? stat(x.c).c : 0), 0)) return poor();
+    B.q.push({ c, el, tg: B.tg }); if (B.sel === el) selCard(null); if (el) el.classList.add('q'); sfx('click', .3); return sync(); }
+  if (d.c > B.en) return poor();
+  const run = B; B.busy = true; if (!el || B.sel === el) selCard(null); B.en -= d.c; if (!B.tg || B.tg.hp <= 0) B.tg = alive()[0]; B.hand.splice(B.hand.indexOf(c), 1); if (!d.ex) B.disc.push(c);
+  if (el) { el.classList.remove('sel', 'new', 'q'); el.classList.add('go'); setTimeout(() => el.remove(), 350); } layHand(); sync(); await wait(90);
+  B.ult += 7 + d.c * 5; const eqB = B.blk, dm = d.eqBlk ? eqB + d.dmg : d.dmg, T = d.all ? alive() : [B.tg], A = B.heroes[S.party.indexOf(d.h)]; let done = 0, sum = 0;
+  const hit = () => { if (done >= d.hits || !dm) return; done++; const last = done === d.hits; B.multi = d.hits > 1 && !last; for (const t of T) if (t.hp > 0) { let v = mult(dm, t); if (d.exec && t.hp < t.max / 2) v *= 2; sum += v; strike(t, v, d.h); if (last) afflict(t, d); } if (last && d.hits > 1) { const p = pt(T[0]); num(T.length > 1 ? V.w * .7 : p.x, Math.max(40, Math.min(...T.map(t => pt(t).y)) - 44), sum, 'crit', 1, null, 320); } sync(); };
   await VFX[c.id]({ A, T, t: T[0], hit, d }); while (dm && done < d.hits) hit(); if (!dm) for (const t of T) afflict(t, d);
   if (d.blk) addBlk(d.blk); if (d.heal) heal(d.heal); if (d.pow) B.pow += d.pow; if (d.en) B.en += d.en; if (d.draw) drawN(d.draw);
   B.acted.add(d.h); dim(0); if (B.acted.size === 3 && !B.team) { B.team = true; B.en++; if (has('glowing-coal')) addBlk(5); banner('ทีมเวิร์ก', 'พลังงาน +1'); sfx('ready', .6); for (const a of B.heroes) { fx('starRing', a.x, a.y - 14); light(a.x, a.y - 14, 34, '#ffe08a'); } }
   sync(); await settle(run);
 }
 async function settle(run) {
-  if (B !== run) return true; await wait(180); if (!alive().length) { win(); return true; } if (S.hp <= 0) { lose(); return true; }
-  if (B.tg.hp <= 0) B.tg = alive()[0]; if (!B.foeTurn) B.busy = false; sync(); return false;
+  if (B !== run) return true; await wait(80); if (!alive().length) { win(); return true; } if (S.hp <= 0) { lose(); return true; }
+  if (B.tg.hp <= 0) B.tg = alive()[0]; if (B.foeTurn) { sync(); return false; } B.busy = false; sync();
+  while (!B.busy && B.q.length) { const x = B.q.shift(); if (x.fn) x.fn(); else { if (x.tg && x.tg.hp > 0) B.tg = x.tg; playCard(x.c, x.el); } } return false;
 }
 function strike(t, v, by) {
-  const p = pt(t), ab = Math.min(t.blk, v); t.blk -= ab; v -= ab; t.hp -= v; const big = v >= 16; num(p.x, p.y - 12, v || 'กัน', v ? big ? '#ffd670' : '#fff' : '#9fe4ff', big);
-  t.flash = V.t; t.flashC = v ? '#fff' : '#9fe4ff'; play(t, 'hurt'); setBack(t); shake(big ? 5 : 2.5); if (big) { hitstop(110); flash('#fff', .28); ring(p.x, p.y, 46, HERO[by]?.g || '#fff'); } else hitstop(45); sfx(big ? 'crit' : 'hit', .45);
-  t.ox = big ? 7 : 4; tween(220, q => t.ox = (big ? 7 : 4) * (1 - q)); if (t.hp <= 0 && !t.dead) die(t);
+  const p = pt(t), had = t.blk, ab = Math.min(had, v), H = HERO[by] || { c: '#fff', g: '#fff' }; t.blk -= ab; const big = v >= 16; v -= ab; t.hp -= v; const kill = t.hp <= 0 && !t.dead;
+  if (ab) { num(p.x - (v ? big ? 34 : 22 : 0), p.y - 4, ab, 'ice', 0, 'shield'); fx('shield', p.x - 8, p.y, { sc: .5, fps: 20, flip: 1 }); if (!t.blk) guardBreak(p); else sfx('shield', .5); }
+  if (v) num(p.x, p.y - 14, v, big ? 'crit' : 'hit', big);
+  t.flash = V.t; t.flashC = v ? '#fff' : '#9fe4ff'; play(t, 'hurt'); setBack(t); shake(kill || big ? 7 : 3); sfx(big ? 'crit' : 'hit', .5, B.multi ? 1.15 : 1);
+  sparks(big ? 26 : 12, p.x, p.y, ['#fff', H.g, H.c], big ? 300 : 210, big ? 0 : 1); light(p.x, p.y, big ? 60 : 34, H.g, 240); if (big || kill) { ring(p.x, p.y, big ? 50 : 34, H.g, 380, 4); impact([t], p.x, p.y, H.c); }
+  hitstop((kill ? 210 : big ? 170 : B.multi ? 60 : 95) + (t.boss && kill ? 160 : 0), [t]); if (t.el_) jolt(t.el_, 'jolt');
+  const kb = t.boss ? 5 : big ? 13 : 7; t.ox = kb; tween(260, q => t.ox = kb * (1 - q) ** 2); if (kill) die(t);
 }
+function guardBreak(p) { sfx('shatter', .7); num(p.x, p.y - 46, 'เกราะแตก', 'ice'); sparks(22, p.x, p.y, ['#fff', '#a5ecff', '#4f8fff'], 260); for (let i = 0; i < 12; i++) PAR.push({ x: p.x + rnd(-8, 8), y: p.y + rnd(-9, 9), vx: rnd(-90, 90), vy: rnd(-130, -20), g: 420, dr: 1, c: pick(['#a5ecff', '#4f8fff', '#fff']), s: 2, t: V.t, ms: rnd(400, 700) }); ring(p.x, p.y, 30, '#a5ecff', 300, 3); shake(4); }
 function setBack(a) { const at = a.at; tween(260, () => {}).then(() => { if (a.at === at) a.anim = 'idle'; }); }
 function die(t) { t.dead = true; sfx(t.boss ? 'boom' : 'shatter', .6); const p = pt(t); tween(t.boss ? 650 : 160, () => { if (t.boss) { shake(4); if (Math.random() < .25) { fx(pick(['smash', 'holy', 'smashBig']), p.x + rnd(-18, 18), p.y + rnd(-18, 18)); light(p.x, p.y, 60, '#ffd27a', 200); } } }).then(() => { shatter(t); light(p.x, p.y, t.boss ? 120 : 50, '#ffffff', 500); ring(p.x, p.y, t.boss ? 110 : 40, '#fff', 600, 4); if (t.boss) { flash('#fff', .9); shake(9); fx('nova', p.x, p.y); } }); B.ult += 8; }
-function afflict(t, d) { if (t.hp <= 0) return; const p = pt(t); if (d.burn) t.burn += d.burn + (has('fire-opal') ? 1 : 0); if (d.mark) t.mark = Math.max(t.mark, d.mark) + (t.mark ? 1 : 0); if (d.weak) t.weak += d.weak; if (d.chill) { t.chill += d.chill; const need = t.boss ? 5 : 3; if (t.chill >= need && !t.frozen) { t.frozen = true; t.chill = 0; sfx('freeze', .7); fx('ice-freeze', t.x, t.y + 2, { sc: t.boss ? 2 : 1, fps: 7 }); fx('stormIce', p.x, p.y); light(p.x, p.y, 60, '#8fe6ff'); num(p.x, p.y - 34, 'แช่แข็ง', '#9fe4ff'); } } }
-function addBlk(n) { B.blk += n; sfx('shield', .45); for (const a of B.heroes) { ring(a.x, a.y - 14, 20, '#9fe4ff', 380, 2); } num(V.w * .22, V.h - 78, '+' + n, '#9fe4ff'); }
-function heal(n) { n = Math.min(n, S.max - S.hp); if (n <= 0) return; S.hp += n; sfx('heal', .5); for (const a of B.heroes) { fx('wreath', a.x, a.y - 2, { life: 600, fps: 10 }); for (let i = 0; i < 5; i++) fx(pick(['plus', 'heart']), a.x + rnd(-12, 12), a.y - rnd(0, 14), { life: rnd(500, 900), vy: rnd(-34, -16), delay: i * 70 }); light(a.x, a.y - 12, 30, '#a8ff9a', 600); } num(V.w * .22, V.h - 70, '+' + n, '#a8ff9a'); }
+function afflict(t, d) {
+  if (t.hp <= 0) return; const p = pt(t); let i = 0; const tag = (k, v, r) => num(p.x + 14, p.y - 2 + i * 10, '+' + v, r, 0, k, 160 + i++ * 110);
+  if (d.burn) { const v = d.burn + (has('fire-opal') ? 1 : 0); t.burn += v; tag('burn', v, 'burn'); } if (d.mark) { const o = t.mark; t.mark = Math.max(t.mark, d.mark) + (t.mark ? 1 : 0); tag('mark', t.mark - o, 'hurt'); } if (d.weak) { t.weak += d.weak; tag('weak', d.weak, 'vio'); }
+  if (d.chill) { t.chill += d.chill; const need = t.boss ? 5 : 3; if (t.chill >= need && !t.frozen) { t.frozen = true; t.chill = 0; sfx('freeze', .7); fx('ice-freeze', t.x, t.y + 2, { sc: t.boss ? 2 : 1, fps: 7 }); fx('stormIce', p.x, p.y); light(p.x, p.y, 60, '#8fe6ff'); sparks(18, p.x, p.y, ['#fff', '#8fe6ff'], 200); num(p.x, p.y - 34, 'แช่แข็ง', 'ice'); hitstop(90); } else tag('chill', d.chill, 'ice'); }
+}
+function addBlk(n) { B.blk += n; sfx('shield', .45); for (const a of B.heroes) { ring(a.x, a.y - 14, 20, '#9fe4ff', 380, 2); a.flash = V.t; a.flashC = '#a5ecff'; } num(V.w * .24, V.h - 78, '+' + n, 'ice', 0, 'shield'); jolt($('#ar'), 'gain'); }
+function heal(n) { n = Math.min(n, S.max - S.hp); if (n <= 0) return; S.hp += n; sfx('heal', .5); for (const a of B.heroes) { fx('wreath', a.x, a.y - 2, { life: 600, fps: 10 }); for (let i = 0; i < 5; i++) fx(pick(['plus', 'heart']), a.x + rnd(-12, 12), a.y - rnd(0, 14), { life: rnd(500, 900), vy: rnd(-34, -16), delay: i * 70 }); light(a.x, a.y - 12, 30, '#a8ff9a', 600); } num(V.w * .24, V.h - 66, '+' + n, 'heal', 0, 'heart'); jolt($('#hp'), 'gain'); }
 function hurtUs(v, a) {
-  const ab = Math.min(B.blk, v); B.blk -= ab; v -= ab; S.hp -= v; B.ult += 4; const p = pt(a); num(p.x, p.y - 14, v || 'กัน', v ? '#ff8b8b' : '#9fe4ff', v > 14); a.flash = V.t; a.flashC = v ? '#ff5a5a' : '#9fe4ff';
-  if (v) { a.anim = 'hurt'; a.at = V.t; setBack(a); shake(v > 14 ? 7 : 3.5); flash('#ff2a3a', Math.min(.45, v / 40)); hitstop(v > 14 ? 120 : 50); sfx(v > 14 ? 'hurt-heavy' : 'hit', .5); a.ox = -5; tween(240, q => a.ox = -5 * (1 - q)); } else { fx('shield', p.x + 8, p.y, { sc: .5, fps: 16 }); shake(1.5); sfx('shield', .5); } sync();
+  const had = B.blk, ab = Math.min(had, v); B.blk -= ab; v -= ab; S.hp -= v; B.ult += 4; const p = pt(a), big = v > 14; a.flash = V.t; a.flashC = v ? '#fff' : '#9fe4ff';
+  if (ab) { num(p.x + (v ? big ? 34 : 22 : 0), p.y - 4, ab, 'ice', 0, 'shield'); fx('shield', p.x + 8, p.y, { sc: .5, fps: 16 }); jolt($('#ar'), 'jolt'); if (!B.blk) { guardBreak(p); jolt($('#ar'), 'brk'); } else sfx('shield', .5); }
+  if (v) { num(p.x, p.y - 14, v, 'hurt', big); a.anim = 'hurt'; a.at = V.t; setBack(a); shake(big ? 7 : 4); flash('#ff2a3a', Math.min(.5, .15 + v / 40)); sparks(big ? 24 : 12, p.x, p.y, ['#fff', '#ff8b8b', '#ff3a4a'], 230, -1); hitstop(big ? 170 : 90, [a]); sfx(big ? 'hurt-heavy' : 'hit', .5); const kb = big ? 10 : 6; a.ox = -kb; tween(260, q => a.ox = -kb * (1 - q) ** 2); jolt($('#hp'), 'jolt'); } else { shake(2); hitstop(70, [a]); } sync();
 }
 async function endTurn() {
-  if (B.busy) return; const run = B; B.busy = B.foeTurn = true; selCard(null); B.disc.push(...B.hand); B.hand = []; layHand(); sync(); await wait(250);
+  if (!B || B.over || B.foeTurn) return; if (B.busy) { if (!B.q.some(x => x.fn)) B.q.push({ fn: endTurn }); return; } const run = B; B.busy = B.foeTurn = true; selCard(null); B.disc.push(...B.hand); B.hand = []; layHand(); sync(); await wait(140);
   for (const f of B.foes) {
     if (f.hp <= 0) continue; f.blk = 0;
-    if (f.burn) { const p = pt(f); fx('flame', f.x, f.y + 1, { fps: 20 }); fx('fire', p.x, p.y); light(p.x, p.y, 40, '#ff8a3a'); puffs(14, p.x, p.y, ['#ffb24d', '#ff5a3a'], { up: 1, g: -60 }); f.hp -= f.burn; num(p.x, p.y - 10, f.burn, '#ffb24d'); f.burn = Math.floor(f.burn / 2); f.flash = V.t; f.flashC = '#ffb24d'; if (f.hp <= 0) die(f); sync(); await wait(420); if (f.hp <= 0) continue; }
-    if (f.frozen) { f.frozen = false; const p = pt(f); sfx('shatter', .5); fx('iceBig', p.x, p.y); puffs(20, p.x, p.y, ['#fff', '#8fe6ff'], { v: 120 }); num(p.x, p.y - 12, 'ขยับไม่ได้', '#9fe4ff'); f.weak = Math.max(0, f.weak - 1); f.mark = Math.max(0, f.mark - 1); sync(); await wait(420); continue; }
+    if (f.burn) { const p = pt(f); fx('flame', f.x, f.y + 1, { fps: 20 }); fx('fire', p.x, p.y); light(p.x, p.y, 40, '#ff8a3a'); puffs(14, p.x, p.y, ['#ffb24d', '#ff5a3a'], { up: 1, g: -60 }); f.hp -= f.burn; num(p.x, p.y - 10, f.burn, 'burn', 0, 'burn'); play(f, 'hurt'); setBack(f); hitstop(60, [f]); f.burn = Math.floor(f.burn / 2); f.flash = V.t; f.flashC = '#ffb24d'; if (f.hp <= 0) die(f); sync(); await wait(420); if (f.hp <= 0) continue; }
+    if (f.frozen) { f.frozen = false; const p = pt(f); sfx('shatter', .5); fx('iceBig', p.x, p.y); puffs(20, p.x, p.y, ['#fff', '#8fe6ff'], { v: 120 }); num(p.x, p.y - 12, 'ขยับไม่ได้', 'ice'); f.weak = Math.max(0, f.weak - 1); f.mark = Math.max(0, f.mark - 1); sync(); await wait(420); continue; }
     await foeAct(f); if (S.hp <= 0) break; f.mi++; f.weak = Math.max(0, f.weak - 1); f.mark = Math.max(0, f.mark - 1); sync(); await wait(160);
   }
   if (B !== run) return; B.weak = Math.max(0, B.weak - (B.weakNew ? 0 : 1)); B.weakNew = false; dim(0); if (await settle(run)) return; banner('ตาของเรา'); await wait(350); startTurn();
 }
 async function foeAct(f) {
   const [k, v, n = 1] = f.mv[f.mi % f.mv.length], p = pt(f); play(f, 'wind');
-  if (k === 'blk') { await wait(200); fx('f_wall', f.x, f.y, { flip: 1 }); fx('stormIce', p.x, p.y); f.blk += Math.round(v * ZONE[S.zone].at); sfx('shield', .5); await wait(300); f.anim = 'idle'; return; }
-  if (k === 'pow') { await gather(p.x, p.y, ['#ff5a6a', '#ffd27a']); f.pow += v; fx('aura', f.x, f.y + 1, { sc: f.boss ? 1.5 : 1, life: 700, fps: 14, back: 1 }); light(p.x, p.y, 50, '#ff5a4a'); sfx('enrage', .4); num(p.x, p.y - 14, 'พลัง +' + v, '#ffb24d'); shake(2); await wait(420); f.anim = 'idle'; return; }
-  if (k === 'weak') { await gather(p.x, p.y, ['#b06bff', '#fff']); for (const a of B.heroes) { fx('dark', a.x, a.y - 14); fx('skull-mark', a.x, a.y - 22, { sc: .5 }); } sfx('gale', .5); B.weak = Math.max(B.weak, v); B.weakNew = true; num(V.w * .22, V.h - 76, 'อ่อนแรง', '#cba8ff'); await wait(520); f.anim = 'idle'; return; }
+  if (k === 'blk') { await wait(200); fx('f_wall', f.x, f.y, { flip: 1 }); fx('stormIce', p.x, p.y); { const g = Math.round(v * ZONE[S.zone].at); f.blk += g; num(p.x, p.y - 14, '+' + g, 'ice', 0, 'shield'); f.flash = V.t; f.flashC = '#a5ecff'; sync(); } sfx('shield', .5); await wait(300); f.anim = 'idle'; return; }
+  if (k === 'pow') { await gather(p.x, p.y, ['#ff5a6a', '#ffd27a']); f.pow += v; fx('aura', f.x, f.y + 1, { sc: f.boss ? 1.5 : 1, life: 700, fps: 14, back: 1 }); light(p.x, p.y, 50, '#ff5a4a'); sfx('enrage', .4); num(p.x, p.y - 14, '+' + v, 'burn', 0, 'pow'); shake(2); await wait(420); f.anim = 'idle'; return; }
+  if (k === 'weak') { await gather(p.x, p.y, ['#b06bff', '#fff']); for (const a of B.heroes) { fx('dark', a.x, a.y - 14); fx('skull-mark', a.x, a.y - 22, { sc: .5 }); } sfx('gale', .5); B.weak = Math.max(B.weak, v); B.weakNew = true; num(V.w * .22, V.h - 76, 'อ่อนแรง', 'vio'); await wait(520); f.anim = 'idle'; return; }
   if (k === 'big') { dim(.6); zoomAt(p.x, p.y, 1.25); sfx('skill-charge', .6); await gather(p.x, p.y, ['#ff5a6a', '#fff', '#ffd27a'], 700); zoomAt(p.x, p.y, 1); }
-  else await wait(170); let i = 0; const tg = pick(B.heroes), dmg = foeAtk(f, v);
+  else await wait(120); glint(f, '#ff6a5a', -8); await wait(90); let i = 0; const tg = pick(B.heroes), dmg = foeAtk(f, v);
   await FOEFX(f, k === 'big' ? B.heroes : [tg], () => { if (i++ < n) hurtUs(dmg, tg); }, n, k === 'big'); while (i < n) { i++; hurtUs(dmg, tg); } f.anim = 'idle'; dim(0); await wait(200);
 }
 async function castUlt(h) {
-  if (B.busy) return; if (B.ult < 100) { hint(`${HERO[h].n}: ${HERO[h].ult.n} ใช้ได้เมื่อเกจเต็ม`); return; }
-  const run = B, u = HERO[h].ult, A = B.heroes[S.party.indexOf(h)]; B.busy = true; selCard(null); B.ult = 0; sync(); dim(.72); sfx('skill-charge', .7);
-  if (V.speed < 20) { const c = $('#cut'); c.style.cssText = `--c:${HERO[h].c};--g:${HERO[h].g}`; c.innerHTML = `<div class="bd"></div><img src="a/hero/${h}-attack-2.webp" alt=""><b>${u.n}</b>`; c.classList.add('on'); sfx('skill-' + h, .8); await wait(1330); c.classList.remove('on'); }
+  if (!B || B.over || B.foeTurn) return; if (B.ult < 100) { hint(`${HERO[h].n}: ${HERO[h].ult.n} ใช้ได้เมื่อเกจเต็ม`); return; }
+  if (B.busy) { if (!B.q.some(x => x.fn)) B.q.push({ fn: () => castUlt(h) }); return; } const run = B, u = HERO[h].ult, A = B.heroes[S.party.indexOf(h)]; B.busy = true; selCard(null); B.ult = 0; sync(); dim(.72); sfx('skill-charge', .7);
+  if (V.speed < 20) { const c = $('#cut'); c.style.cssText = `--c:${HERO[h].c};--g:${HERO[h].g}`; c.innerHTML = `<div class="bd"></div><img src="a/hero/${h}-attack-2.webp" alt=""><b>${u.n}</b>`; c.style.setProperty('--sp', V.speed); c.classList.add('on'); sfx('skill-' + h, .8); await wait(1330); c.classList.remove('on'); }
   play(A, 'cast'); const T = alive(); let done; const hit = () => { if (done) return; done = 1; flash(HERO[h].g, .75); shake(10); for (const t of T) if (t.hp > 0) { strike(t, Math.floor(mult(u.dmg * (1 + S.zone * .15), t) * (has('aurora-orb') ? 1.3 : 1)), h); afflict(t, u); } sync(); };
   await ULT[h]({ A, T, hit, mid: { x: T.reduce((s, t) => s + t.x, 0) / T.length, y: T.reduce((s, t) => s + t.y, 0) / T.length } }); hit(); if (u.blk) addBlk(u.blk); if (u.heal) heal(u.heal); A.anim = 'idle'; dim(0); await settle(run);
 }
 async function win() {
-  B.busy = true; const boss = B.boss, end = S.zone === 4 && boss; S.won++; for (const a of B.heroes) play(a, 'cast'); sfx('win', .6); banner('ชนะแล้ว'); for (let i = 0; i < 5; i++) { fx(pick(['star-burst', 'starRing', 'candy']), rnd(.15, .85) * V.w, rnd(.2, .55) * V.h, { delay: i * 170 }); } await wait(boss ? 1900 : 1250);
+  B.busy = B.over = true; const boss = B.boss, end = S.zone === 4 && boss; S.won++; for (const a of B.heroes) play(a, 'cast'); sfx('win', .6); banner('ชนะแล้ว'); for (let i = 0; i < 5; i++) { fx(pick(['star-burst', 'starRing', 'candy']), rnd(.15, .85) * V.w, rnd(.2, .55) * V.h, { delay: i * 170 }); } await wait(boss ? 1900 : 1250);
   if (has('shrine-charm')) S.hp = Math.min(S.max, S.hp + 6); B = null; if (end) return finale(); await rewardCards(); if (boss) { await rewardRelic(); S.hp = Math.min(S.max, S.hp + Math.round(S.max * .4)); } next();
 }
 function clearRun() { try { localStorage.removeItem('antlerRun'); } catch {} }
 function finale() { clearRun(); music('m-victory'); sheet(`<div class="hero3">${S.party.map(h => `<img src="a/hero/${h}-victory.webp" alt="">`).join('')}</div><h2>คริสต์มาสกลับมาแล้ว</h2><p>แครมปัสยอมคืนถุงของขวัญ ทั้งสามเดินกลับหมู่บ้าน มีไฟในหน้าต่างรออยู่ทุกหลัง</p><p>เด็ค ${S.deck.length} ใบ · เลือดเหลือ ${S.hp}/${S.max}</p><button class="btn gold">กลับหน้าแรก</button>`).querySelector('.btn').onclick = () => { closeSheet(); title(); }; window.RESULT = 'win'; }
-async function lose() { B.busy = true; clearRun(); dim(.8); sfx('lose', .7); V.ts = .4; await wait(500); V.ts = 1; const p = S.party; window.RESULT = 'lose'; const s = sheet(`<div class="hero3 sleep">${p.map(h => `<img src="a/hero/${h}-defeated-asleep.webp" alt="">`).join('')}</div><h2>หมดแรงแล้ว</h2><p>ทีมล้มลงที่${ZONE[S.zone].n} หิมะค่อยๆ ห่มให้จนหลับ</p><button class="btn gold">ลองใหม่ด้วยทีมเดิม</button><button class="btn frost">กลับหน้าแรก</button>`), b = s.querySelectorAll('.btn'); b[0].onclick = () => { closeSheet(); newRun(); }; b[1].onclick = () => { closeSheet(); title(); }; }
+async function lose() { B.busy = B.over = true; clearRun(); dim(.8); sfx('lose', .7); V.ts = .4; await wait(500); V.ts = 1; const p = S.party; window.RESULT = 'lose'; const s = sheet(`<div class="hero3 sleep">${p.map(h => `<img src="a/hero/${h}-defeated-asleep.webp" alt="">`).join('')}</div><h2>หมดแรงแล้ว</h2><p>ทีมล้มลงที่${ZONE[S.zone].n} หิมะค่อยๆ ห่มให้จนหลับ</p><button class="btn gold">ลองใหม่ด้วยทีมเดิม</button><button class="btn frost">กลับหน้าแรก</button>`), b = s.querySelectorAll('.btn'); b[0].onclick = () => { closeSheet(); newRun(); }; b[1].onclick = () => { closeSheet(); title(); }; }
 
 // ---- choreography: hero cards ----
 const SEQ = {
-  async melee(o, col, fn) { const { A, t } = o; play(A, 'wind'); sfx('atk-' + A.id, .5); await wait(110); await dash(A, t.x - A.x - (t.boss ? 30 : 22), t.y - A.y + 1, 150, col); play(A, 'strike'); await wait(110); await fn(pt(t)); await wait(170); A.anim = 'idle'; dash(A, 0, 0, 260); await wait(180); },
-  async cast(o, cols, fn, ms = 300) { const { A } = o, p = pt(A); play(A, 'cast'); dim(.45); sfx('atk-' + A.id, .5); fx('seal', A.x, A.y - 4, { sc: .8, fps: 34, back: 1 }); light(p.x, p.y, 40, cols[0], 600); await gather(p.x + 6, p.y - 4, cols, ms); await fn(p); await wait(260); A.anim = 'idle'; },
+  async melee(o, col, fn) { const { A, t } = o; play(A, 'wind'); sfx('atk-' + A.id, .5); glint(A, HERO[A.id].g, 8, -2); await wait(130); await dash(A, t.x - A.x - (t.boss ? 30 : 22), t.y - A.y + 1, 150, col); play(A, 'strike'); await wait(70); await fn(pt(t)); await wait(150); A.anim = 'idle'; dash(A, 0, 0, 260); await wait(180); },
+  async cast(o, cols, fn, ms = 300) { const { A } = o, p = pt(A); play(A, 'cast'); glint(A, cols[1] || cols[0], 8, -8); dim(.45); sfx('atk-' + A.id, .5); fx('seal', A.x, A.y - 4, { sc: .8, fps: 34, back: 1 }); light(p.x, p.y, 40, cols[0], 600); await gather(p.x + 6, p.y - 4, cols, ms * .8); await fn(p); await wait(200); A.anim = 'idle'; },
 };
 const sweep = async (T, fn, gap = 110) => { for (const t of [...T].sort((a, b) => a.x - b.x)) { fn(t, pt(t)); await wait(gap); } };
 const guard = (cols, fn) => o => SEQ.cast(o, cols, async () => { for (const a of B.heroes) { fn(a, pt(a)); await wait(60); } await wait(240); }, 200);
@@ -286,12 +319,14 @@ function pickScreen() {
   g.querySelectorAll('.pc').forEach(b => b.onclick = () => { const h = b.dataset.h, i = picks.indexOf(h); if (i >= 0) picks.splice(i, 1); else { if (picks.length === 3) picks.shift(); picks.push(h); } sfx('click', .4); draw(h); }); draw(); $('#pGo').onclick = () => { sfx('ready', .6); newRun(); };
 }
 $('#end').onclick = () => { sfx('click', .4); endTurn(); }; $('#bDeck').onclick = () => showDeck();
-const sndL = () => $('#bSnd').textContent = SND.on ? 'เสียง' : 'ปิด'; $('#bSnd').onclick = () => { toggleSnd(); sndL(); }; sndL();
+const sndL = () => setH($('#bSnd'), pi(SND.on ? 'snd' : 'mute')); $('#bSnd').onclick = () => { toggleSnd(); sndL(); }; sndL();
+const spd = f => { V.speed = f ? 2 : 1.1; $('#bSpd').textContent = f ? '×2' : '×1'; $('#bSpd').classList.toggle('on', f); try { localStorage.antlerSpd = f ? '1' : ''; } catch {} }; let fast = false; try { fast = !!localStorage.antlerSpd; } catch {} spd(fast); $('#bSpd').onclick = () => { sfx('click', .3); spd(fast = !fast); };
 addEventListener('pointerdown', audioOn, true); addEventListener('resize', () => { fit(); if (B) { place(); layHand(); sync(); } });
 document.addEventListener('visibilitychange', () => { if (mus) document.hidden ? mus.pause() : SND.on && ac && mus.play().catch(() => {}); });
 (async () => {
-  const L = [...Object.keys(FXD).map(k => 'fx/' + k), ...HID.flatMap(h => ['battle', 'action', 'portrait', 'attack-1', 'attack-2', 'victory', 'battle-worn', 'armour-breaks'].map(p => `hero/${h}-${p}`)), 'bg/title']; let n = 0;
+  const L = [...Object.keys(FXD).map(k => 'fx/' + k), ...HID.flatMap(h => ['battle', 'action', 'portrait', 'attack-1', 'attack-2'].map(p => `hero/${h}-${p}`)), 'bg/title']; let n = 0;
+  for (const f of Object.values(CARD)) (window.KEEP = window.KEEP || []).push(Object.assign(new Image(), { src: `a/card/${f.h}-${f.p}.webp` }));
   for (const f of ['btn-berry', 'btn-gold', 'btn-frost', 'btn-sage', ...HID.map(h => 'slot-' + HERO[h].frame)]) (window.KEEP = window.KEEP || []).push(Object.assign(new Image(), { src: `a/ui/${f}.png` }));
-  await Promise.all([...L.map(s => load(s).then(() => $('#lbar').style.width = ++n / L.length * 100 + '%')), Promise.race([document.fonts.load('20px "Jersey 10"'), new Promise(r => setTimeout(r, 2500))]).catch(() => {})]);
+  await Promise.all([...L.map(s => load(s).then(() => $('#lbar').style.width = ++n / L.length * 100 + '%')), Promise.race([document.fonts.load('16px "Antler Pixel"', 'กำ1'), new Promise(r => setTimeout(r, 2500))]).catch(() => {})]);
   requestAnimationFrame(loop); title(); window.READY = true;
 })();
